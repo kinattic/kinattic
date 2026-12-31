@@ -65,8 +65,10 @@ class DeviceLinkTest {
         scanner.scanCallbacks.forEach { it.onScanResult(1, ScanResult(d, 0, 1, 0, 0, 0, -50, 0, null, 0L)) }
     }
 
-    private fun answer(gatt: BluetoothGatt, status: Int, state: Int) = shadowOf(gatt).gattCallback.onConnectionStateChange(gatt, status, state)
-    private fun connect(gatt: BluetoothGatt) = shadowOf(gatt).gattCallback.onServicesDiscovered(gatt, BluetoothGatt.GATT_SUCCESS)
+    /** The shadow lists a connection a moment before it holds its callback. */
+    private fun callback(gatt: BluetoothGatt) = shadowOf(gatt).let { s -> waitFor("callback") { s.gattCallback != null }; s.gattCallback }
+    private fun answer(gatt: BluetoothGatt, status: Int, state: Int) = callback(gatt).onConnectionStateChange(gatt, status, state)
+    private fun connect(gatt: BluetoothGatt) = callback(gatt).onServicesDiscovered(gatt, BluetoothGatt.GATT_SUCCESS)
 
     @Test fun `what a search heard is connected when the address alone leads nowhere`() {
         link.start()

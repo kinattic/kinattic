@@ -92,7 +92,11 @@ class PickWorkoutsTest {
     private val list get() = compose.onAllNodes(hasScrollToNodeAction() and SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange)).let { n ->
         n[n.fetchSemanticsNodes().indexOfFirst { it.positionInRoot.x in 0f..100f }]
     }
-    private fun scrollTo(text: String) { list.performScrollToNode(hasText(text)); compose.waitForIdle() }
+    /** Pages fill their lists in the background, so the text may come a moment later. */
+    private fun scrollTo(text: String) {
+        compose.waitUntil(10_000) { runCatching { list.performScrollToNode(hasText(text)) }.isSuccess }
+        compose.waitForIdle()
+    }
     private fun SemanticsNodeInteraction.hold() { performTouchInput { longClick() }; compose.waitForIdle() }
     private fun box(title: String) = compose.onNode(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Checkbox) and SemanticsMatcher.expectValue(SemanticsProperties.ContentDescription, listOf(title)))
     private fun gone(text: String) = compose.onNodeWithText(text).assertDoesNotExist()
