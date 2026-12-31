@@ -1,0 +1,314 @@
+== run with the band's route (run with the band's route)
+SPEED_AVG 11.157
+DISTANCE 5578.358
+HEART_RATE_AVG 145.000
+HEART_RATE_MAX 156.000
+BODY_WEIGHT 78.000
+ACTIVE_ENERGY_BURNED 394.378
+ELEVATION_GAINED 33.040
+tag devices = Band (Huawei Band 4 Pro)
+tag distance_from = Band (Huawei Band 4 Pro)
+tag energy_source = heart_rate
+tag run_kind = outdoor
+series HEART_RATE Band (Huawei Band 4 Pro) ble_sensor: 361, sum 52335.000
+series SPEED null null: 180, sum 1944.025
+series SPEED phone gps: 180, sum 2008.209
+
+== run with a strap (run with a strap)
+SPEED_AVG 10.840
+DISTANCE 4516.843
+HEART_RATE_AVG 151.000
+HEART_RATE_MAX 161.000
+BODY_WEIGHT 78.000
+ACTIVE_ENERGY_BURNED 352.996
+ELEVATION_GAINED 27.020
+tag devices = Strap, Band (Huawei Band 4 Pro)
+tag energy_source = heart_rate
+tag run_kind = outdoor
+series HEART_RATE Band (Huawei Band 4 Pro) ble_sensor: 301, sum 36547.000
+series HEART_RATE Strap ble_sensor: 301, sum 45577.000
+series SPEED null null: 150, sum 1626.063
+series SPEED phone gps: 150, sum 1626.063
+
+== walk, beats once a minute (walk, beats once a minute)
+SPEED_AVG 5.070
+DISTANCE 3380.323
+HEART_RATE_AVG 105.000
+HEART_RATE_MAX 116.000
+BODY_WEIGHT 78.000
+ACTIVE_ENERGY_BURNED 283.871
+ELEVATION_GAINED 45.040
+tag devices = Band (Gadgetbridge)
+tag energy_source = heart_rate
+tag run_kind = walk
+series HEART_RATE Band (Gadgetbridge) ble_sensor: 41, sum 4305.000
+series SPEED null null: 240, sum 1216.916
+series SPEED phone gps: 240, sum 1216.916
+
+== treadmill (treadmill)
+CADENCE_AVG 155.000
+SPEED_AVG 9.282
+DISTANCE 3094.000
+HEART_RATE_AVG 150.000
+HEART_RATE_MAX 161.000
+BODY_WEIGHT 78.000
+ACTIVE_ENERGY_BURNED 278.187
+STEPS 3094.000
+ELEVATION_GAINED 0.000
+tag devices = Band (Gadgetbridge)
+tag energy_source = heart_rate
+tag run_kind = treadmill
+series CADENCE null null: 240, sum 37169.000
+series CADENCE phone gps: 240, sum 37169.000
+series HEART_RATE Band (Gadgetbridge) ble_sensor: 241, sum 36150.000
+series SPEED null null: 120, sum 1113.840
+series SPEED phone gps: 120, sum 1113.840
+
+== ride (ride)
+SPEED_AVG 25.715
+DISTANCE 17143.065
+HEART_RATE_AVG 135.000
+HEART_RATE_MAX 146.000
+BODY_WEIGHT 78.000
+ACTIVE_ENERGY_BURNED 467.000
+ELEVATION_GAINED 117.050
+tag devices = Band (Huawei Band 4 Pro)
+tag distance_from = Band (Huawei Band 4 Pro)
+tag energy_source = heart_rate
+tag outdoor = true
+series HEART_RATE Band (Huawei Band 4 Pro) ble_sensor: 241, sum 32540.000
+series SPEED null null: 240, sum 6084.581
+series SPEED phone gps: 240, sum 6171.503
+
+== ride with power (ride with power)
+POWER_AVG 181.000
+POWER_MAX 200.000
+SPEED_AVG 25.200
+DISTANCE 12600.159
+HEART_RATE_AVG 140.000
+HEART_RATE_MAX 151.000
+ENERGY 326.053
+BODY_WEIGHT 78.000
+ACTIVE_ENERGY_BURNED 326.000
+ELEVATION_GAINED 87.050
+tag devices = Pedals, Band (Huawei Band 4 Pro)
+tag energy_source = power
+tag outdoor = true
+series HEART_RATE Band (Huawei Band 4 Pro) ble_sensor: 181, sum 25342.000
+series POWER Pedals ble_sensor: 361, sum 65210.699
+series SPEED null null: 180, sum 4536.057
+series SPEED phone gps: 180, sum 4536.057
+
+== trainer (trainer)
+POWER_AVG 170.000
+POWER_MAX 170.000
+CADENCE_AVG 85.000
+SPEED_AVG 28.800
+DISTANCE 14400.000
+HEART_RATE_AVG 142.000
+HEART_RATE_MAX 153.000
+ENERGY 306.000
+FTP 200.000
+tag devices = Band (Huawei Band 4 Pro)
+series CADENCE null null: 1800, sum 153000.000
+series DISTANCE null null: 1800, sum 12952800.000
+series POWER null null: 1800, sum 306000.000
+series SPEED null null: 1800, sum 51840.000
+
+== trainer without power (trainer without power)
+POWER_AVG 0.000
+POWER_MAX 0.000
+SPEED_AVG 28.800
+DISTANCE 14400.000
+HEART_RATE_AVG 128.000
+HEART_RATE_MAX 139.000
+ENERGY 0.000
+FTP 200.000
+ACTIVE_ENERGY_BURNED 317.000
+tag devices = Band (Gadgetbridge)
+tag energy_source = heart_rate
+series DISTANCE null null: 1800, sum 12952800.000
+series POWER null null: 1800, sum 0.000
+series SPEED null null: 1800, sum 51840.000
+
+== gym (gym)
+HEART_RATE_AVG 119.000
+HEART_RATE_MAX 129.000
+BODY_WEIGHT 78.000
+ACTIVE_ENERGY_BURNED 414.000
+STRENGTH_VOLUME 2500.000
+SETS 5.000
+REPETITIONS 25.000
+tag devices = Band (Gadgetbridge)
+tag energy_source = heart_rate
+
+== Basketball (by hand)
+HEART_RATE_AVG 140.000
+HEART_RATE_MAX 151.000
+ACTIVE_ENERGY_BURNED 744.000
+tag band_heart_rate = Band (Huawei Band 4 Pro)
+tag devices = Band (Huawei Band 4 Pro)
+tag energy_source = heart_rate
+tag intensity = MODERATE
+tag sport = Basketball
+
+== Soccer (match, band's route)
+DISTANCE 5313.890
+HEART_RATE_AVG 149.000
+HEART_RATE_MAX 161.000
+ACTIVE_ENERGY_BURNED 509.000
+tag band = hb-ex-7:GPS
+tag bandFrom = GPS
+tag devices = Huawei Band 4 Pro
+tag energy_source = heart_rate
+tag input.breaks = 0
+tag input.format = 11v11
+tag input.game = friendly
+tag input.phone = away
+tag intensity = MODERATE
+tag live = true
+tag pauses = 1200000-1380000
+tag result.accelerations = 0.000
+tag result.averagePower = 10.055
+tag result.averageSpeed = 8.617
+tag result.decelerations = 0.000
+tag result.fastM = 0.000
+tag result.fastMin = 0.000
+tag result.fastRuns = 0.000
+tag result.hardMinutes = 17.750
+tag result.highPowerM = 310.520
+tag result.joggedM = 4403.860
+tag result.joggedMin = 28.417
+tag result.kcalEasy = 118.949
+tag result.kcalFast = 0.000
+tag result.kcalJogging = 390.509
+tag result.metersPerMinute = 143.619
+tag result.paceChanges = 342.000
+tag result.ranM = 0.000
+tag result.ranMin = 0.000
+tag result.sprintedM = 0.000
+tag result.sprints = 0.000
+tag result.stoodMin = 0.000
+tag result.topSpeed = 13.500
+tag result.walkedM = 910.030
+tag result.walkedMin = 8.583
+tag sport = Soccer
+series SPEED Huawei Band 4 Pro band: 1110, sum 9563.832
+
+== Soccer (match, band's speed)
+DISTANCE 5360.458
+HEART_RATE_AVG 149.000
+HEART_RATE_MAX 161.000
+ACTIVE_ENERGY_BURNED 511.000
+tag band = hb-ex-8:SPEED
+tag bandFrom = SPEED
+tag devices = Huawei Band 4 Pro
+tag energy_source = heart_rate
+tag input.breaks = 0
+tag input.format = 11v11
+tag input.game = friendly
+tag input.phone = away
+tag intensity = MODERATE
+tag live = true
+tag pauses = 1200000-1380000
+tag result.accelerations = 0.000
+tag result.averagePower = 10.099
+tag result.averageSpeed = 8.693
+tag result.decelerations = 0.000
+tag result.fastM = 0.000
+tag result.fastMin = 0.000
+tag result.fastRuns = 0.000
+tag result.hardMinutes = 18.467
+tag result.highPowerM = 0.000
+tag result.joggedM = 4307.772
+tag result.joggedMin = 27.617
+tag result.kcalEasy = 130.222
+tag result.kcalFast = 0.000
+tag result.kcalJogging = 381.239
+tag result.metersPerMinute = 144.877
+tag result.paceChanges = 18.000
+tag result.ranM = 0.000
+tag result.ranMin = 0.000
+tag result.sprintedM = 0.000
+tag result.sprints = 0.000
+tag result.stoodMin = 0.000
+tag result.topSpeed = 10.800
+tag result.walkedM = 1052.685
+tag result.walkedMin = 9.383
+tag sport = Soccer
+series SPEED Huawei Band 4 Pro band: 1110, sum 9649.214
+
+== Soccer (match, band's steps)
+DISTANCE 3694.017
+HEART_RATE_AVG 147.000
+HEART_RATE_MAX 159.000
+ACTIVE_ENERGY_BURNED 501.000
+STEPS 4784.000
+tag band = steps:5330
+tag bandFrom = STEPS
+tag devices = Gadgetbridge
+tag energy_source = estimate
+tag input.breaks = 0
+tag input.format = 11v11
+tag input.game = friendly
+tag input.phone = away
+tag intensity = MODERATE
+tag live = true
+tag pauses = 1200000-1380000
+tag result.averageSpeed = 5.990
+tag result.hardMinutes = 15.983
+tag result.joggedM = 1447.483
+tag result.joggedMin = 10.017
+tag result.kcalEasy = 365.001
+tag result.kcalFast = 0.000
+tag result.kcalJogging = 136.168
+tag result.metersPerMinute = 99.838
+tag result.paceChanges = 3.000
+tag result.ranM = 0.000
+tag result.ranMin = 0.000
+tag result.stoodMin = 0.983
+tag result.walkedM = 2246.533
+tag result.walkedMin = 26.000
+tag sport = Soccer
+series SPEED Gadgetbridge band: 1110, sum 6644.340
+
+== Soccer (match with the phone)
+DISTANCE 4884.000
+HEART_RATE_AVG 151.000
+HEART_RATE_MAX 163.000
+ACTIVE_ENERGY_BURNED 523.000
+STEPS 5460.000
+tag devices = Band (Huawei Band 4 Pro)
+tag energy_source = heart_rate
+tag input.breaks = 0
+tag input.format = 11v11
+tag input.game = friendly
+tag input.phone = outdoors
+tag intensity = MODERATE
+tag live = true
+tag pauses = 1200000-1380000
+tag result.accelerations = 0.000
+tag result.averagePower = 8.353
+tag result.averageSpeed = 7.920
+tag result.decelerations = 0.000
+tag result.fastM = 0.000
+tag result.fastMin = 0.000
+tag result.fastRuns = 0.000
+tag result.highPowerM = 0.000
+tag result.joggedM = 4884.000
+tag result.joggedMin = 37.000
+tag result.kcalEasy = 0.000
+tag result.kcalFast = 0.000
+tag result.kcalJogging = 345.693
+tag result.metersPerMinute = 132.000
+tag result.paceChanges = 0.000
+tag result.ranM = 0.000
+tag result.ranMin = 0.000
+tag result.sprintedM = 0.000
+tag result.sprints = 0.000
+tag result.stoodMin = 0.000
+tag result.topSpeed = 7.920
+tag result.walkedM = 0.000
+tag result.walkedMin = 0.000
+tag sport = Soccer
+series SPEED phone phone: 1110, sum 8791.200

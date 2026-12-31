@@ -1,0 +1,206 @@
+{
+ "format": "fittrack-pack",
+ "formatVersion": 1,
+ "id": "chest-triceps-core",
+ "version": 3,
+ "name": "Chest, triceps and core",
+ "description": "4 chest, 3 triceps and 4 core exercises with 45 seconds of rest. No bench or incline presses.",
+ "author": "KinAttic",
+ "content": {
+  "routines": [
+   {
+    "id": "chest-triceps-core-v2",
+    "name": "Chest, triceps and core",
+    "notes": "Start with a few easy dips to warm up. Pick weights that leave 1 to 2 reps in reserve, and add weight once you reach every rep. Russian twist: 20 turns in total. Pallof press: 10 reps on each side. If dips are too hard, use a band for help.",
+    "exercises": [
+     {
+      "exerciseId": "dip_chest",
+      "restSeconds": 45,
+      "sets": [
+       {
+        "reps": 8
+       },
+       {
+        "reps": 8
+       },
+       {
+        "reps": 8
+       },
+       {
+        "reps": 8
+       }
+      ]
+     },
+     {
+      "exerciseId": "captains_chair_raise",
+      "restSeconds": 45,
+      "sets": [
+       {
+        "reps": 12
+       },
+       {
+        "reps": 12
+       }
+      ]
+     },
+     {
+      "exerciseId": "fly_db",
+      "restSeconds": 45,
+      "sets": [
+       {
+        "reps": 12
+       },
+       {
+        "reps": 12
+       },
+       {
+        "reps": 12
+       },
+       {
+        "reps": 12
+       }
+      ]
+     },
+     {
+      "exerciseId": "kb_russian_twist",
+      "restSeconds": 45,
+      "sets": [
+       {
+        "reps": 20
+       },
+       {
+        "reps": 20
+       }
+      ]
+     },
+     {
+      "exerciseId": "cable_crossover",
+      "restSeconds": 45,
+      "sets": [
+       {
+        "reps": 12
+       },
+       {
+        "reps": 12
+       },
+       {
+        "reps": 12
+       },
+       {
+        "reps": 12
+       }
+      ]
+     },
+     {
+      "exerciseId": "pallof_press",
+      "restSeconds": 45,
+      "sets": [
+       {
+        "reps": 10
+       },
+       {
+        "reps": 10
+       }
+      ]
+     },
+     {
+      "exerciseId": "cable_fly_low",
+      "restSeconds": 45,
+      "sets": [
+       {
+        "reps": 12
+       },
+       {
+        "reps": 12
+       },
+       {
+        "reps": 12
+       },
+       {
+        "reps": 12
+       }
+      ]
+     },
+     {
+      "exerciseId": "skull_crusher",
+      "restSeconds": 45,
+      "sets": [
+       {
+        "reps": 10
+       },
+       {
+        "reps": 10
+       },
+       {
+        "reps": 10
+       },
+       {
+        "reps": 10
+       }
+      ]
+     },
+     {
+      "exerciseId": "rope_pushdown",
+      "restSeconds": 45,
+      "sets": [
+       {
+        "reps": 12
+       },
+       {
+        "reps": 12
+       },
+       {
+        "reps": 12
+       },
+       {
+        "reps": 12
+       }
+      ]
+     },
+     {
+      "exerciseId": "sit_up",
+      "restSeconds": 45,
+      "sets": [
+       {
+        "reps": 15
+       },
+       {
+        "reps": 15
+       }
+      ]
+     },
+     {
+      "exerciseId": "overhead_extension_cable",
+      "restSeconds": 45,
+      "sets": [
+       {
+        "reps": 12
+       },
+       {
+        "reps": 12
+       },
+       {
+        "reps": 12
+       },
+       {
+        "reps": 12
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "translations": {
+  "es-419": {
+   "Chest, triceps and core": "Pecho, tríceps y core",
+   "4 chest, 3 triceps and 4 core exercises with 45 seconds of rest. No bench or incline presses.": "4 ejercicios de pecho, 3 de tríceps y 4 de core con 45 segundos de descanso. Sin press de banca ni inclinado.",
+   "Start with a few easy dips to warm up. Pick weights that leave 1 to 2 reps in reserve, and add weight once you reach every rep. Russian twist: 20 turns in total. Pallof press: 10 reps on each side. If dips are too hard, use a band for help.": "Calienta con unos fondos fáciles. Elige pesos que te dejen 1 o 2 repeticiones de reserva y sube el peso cuando completes todas las repeticiones. Giro ruso: 20 giros en total. Press Pallof: 10 repeticiones por lado. Si los fondos son muy difíciles, ayúdate con una banda."
+  },
+  "de": {
+   "Chest, triceps and core": "Brust, Trizeps und Core",
+   "4 chest, 3 triceps and 4 core exercises with 45 seconds of rest. No bench or incline presses.": "4 Übungen für die Brust, 3 für den Trizeps und 4 für den Core mit 45 Sekunden Pause. Ohne Bankdrücken und Schrägbankdrücken.",
+   "Start with a few easy dips to warm up. Pick weights that leave 1 to 2 reps in reserve, and add weight once you reach every rep. Russian twist: 20 turns in total. Pallof press: 10 reps on each side. If dips are too hard, use a band for help.": "Wärm dich mit ein paar leichten Dips auf. Wähle Gewichte, bei denen noch 1 bis 2 Wiederholungen möglich wären, und steigere sie, sobald du alle Wiederholungen schaffst. Russian Twist: insgesamt 20 Drehungen. Pallof Press: 10 Wiederholungen pro Seite. Wenn Dips zu schwer sind, nimm ein Band zur Hilfe."
+  }
+ }
+}

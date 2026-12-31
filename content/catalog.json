@@ -1,0 +1,147 @@
+{
+  "format": "fittrack-catalog",
+  "formatVersion": 1,
+  "packs": [
+    {
+      "id": "rides-starter",
+      "version": 1,
+      "file": "external/standard/rides-starter.json",
+      "sha256": "ed5cfd4a6a9d69b13a43547904073e108c1793b27217acc7a8b3b4ca1b896081",
+      "contents": {
+        "rideWorkouts": 4
+      },
+      "external": true
+    },
+    {
+      "id": "rides-short",
+      "version": 1,
+      "file": "external/standard/rides-short.json",
+      "sha256": "87543bbdeecdbf5068e82a5ea6d5ef60837f8ea253802fb7905b793b1ac63ab3",
+      "contents": {
+        "rideWorkouts": 5
+      },
+      "external": true
+    },
+    {
+      "id": "runs-standard",
+      "version": 1,
+      "file": "external/standard/runs-standard.json",
+      "sha256": "152a7be66acb84cd4108612941eb47de7692866a15c9bb94eb825977bcc0d91c",
+      "contents": {
+        "runWorkouts": 11
+      },
+      "external": true
+    },
+    {
+      "id": "run-plans-standard",
+      "version": 1,
+      "file": "external/standard/run-plans-standard.json",
+      "sha256": "e40e5e8dccfa4d7a414445f9c2257b33db0a13644b44434ef829e674d69f4e5a",
+      "contents": {
+        "runPlans": 2
+      },
+      "external": true
+    },
+    {
+      "id": "exercises-standard",
+      "version": 4,
+      "file": "external/standard/exercises-standard.json",
+      "sha256": "c94a252bbef89849acb9f635fb27599a0a5d7bc708b9d0d07733e15caf1658dd",
+      "contents": {
+        "exercises": 560
+      },
+      "external": true
+    },
+    {
+      "id": "foods-common",
+      "version": 1,
+      "file": "external/standard/foods-common.json",
+      "sha256": "a5ef5c737cf281ccc0e22bab2cb57826584eafd4f105fcd28f04d30b84aa9f18",
+      "contents": {
+        "foods": 78
+      },
+      "external": true
+    },
+    {
+      "id": "activities-standard",
+      "version": 2,
+      "file": "external/standard/activities-standard.json",
+      "sha256": "aa33a6f085c55356afcf2ad61fff45cd857e060f8cbe2fcf6aa73e5fa3dbf1c9",
+      "contents": {
+        "activities": 16
+      },
+      "external": true
+    },
+    {
+      "id": "training-rules-standard",
+      "version": 2,
+      "file": "external/standard/training-rules-standard.json",
+      "sha256": "e7664ea70ccd22aa18342b9c95cf6f78e063e65283f03f0f716b6a4fe4f48733",
+      "contents": {
+        "trackingRules": 3,
+        "heartRateZones": 5,
+        "recordDistances": 7
+      },
+      "external": true
+    },
+    {
+      "id": "ai-planner-standard",
+      "version": 2,
+      "file": "external/standard/ai-planner-standard.json",
+      "sha256": "8202bc8d274b5d62b319e0c240f30057979c19cb7d8ef3384a85c5b4559c0945",
+      "contents": {
+        "aiModels": 13,
+        "planIdeas": 4
+      },
+      "external": true
+    },
+    {
+      "id": "workout-sources-standard",
+      "version": 2,
+      "file": "external/standard/workout-sources-standard.json",
+      "sha256": "248e3e7178ee6925a8bbded43101b7277d74fef1515d39c554df56b8a976aee9",
+      "contents": {
+        "workoutSources": 4
+      },
+      "external": true
+    },
+    {
+      "id": "food-sources-standard",
+      "version": 1,
+      "file": "external/standard/food-sources-standard.json",
+      "sha256": "4df935f0002cc85ce824c4d582917a45f9b590e632cff33b8c33ca7ebed151e2",
+      "contents": {
+        "foodSources": 2
+      },
+      "external": true
+    },
+    {
+      "id": "exercise-sources-standard",
+      "version": 1,
+      "file": "external/standard/exercise-sources-standard.json",
+      "sha256": "b59e7b3ba1f4c578151789cdc0910f71e2dd650b4343f41d7550430d5c8f3e30",
+      "contents": {
+        "exerciseSources": 2
+      },
+      "external": true
+    },
+    {
+      "id": "language-de",
+      "version": 106,
+      "file": "packs/language-de.json",
+      "sha256": "0ed145da59d55b2c991df78bf5e72e8910b07c59b05cda8fa7d8c6e6379b74a7",
+      "contents": {
+        "languages": 1
+      }
+    },
+    {
+      "id": "language-es-419",
+      "version": 106,
+      "file": "packs/language-es-419.json",
+      "sha256": "04f475a8a5416544c41ee65e8c1fe01d596a755eb03c7edff17742d09c5e0995",
+      "contents": {
+        "languages": 1
+      }
+    }
+  ]
+}

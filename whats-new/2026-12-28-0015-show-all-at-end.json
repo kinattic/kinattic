@@ -1,0 +1,6 @@
+{
+  "kind": "fixed",
+  "en": "\"Show all\" no longer floats over the cards while you scroll. It shows only at the end of the list. \"Show fewer\" still stays in view.",
+  "es-419": "\"Mostrar todo\" ya no flota sobre las tarjetas mientras te desplazas. Solo aparece al final de la lista. \"Mostrar menos\" sigue a la vista.",
+  "de": "\"Alle anzeigen\" schwebt beim Scrollen nicht mehr über den Karten. Es erscheint nur am Ende der Liste. \"Weniger anzeigen\" bleibt weiter sichtbar."
+}

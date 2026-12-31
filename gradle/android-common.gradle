@@ -1,0 +1,10 @@
+// What every Android module shares. Applied from the root build file. A Groovy script, because the
+// root build file must also load without the Android plugin (-PjvmOnly=true).
+android {
+    compileSdk { version = release(37) { minorApiLevel = 2 } }
+    defaultConfig { minSdk = 26 }
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+}

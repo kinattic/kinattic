@@ -1,0 +1,6 @@
+{
+  "kind": "new",
+  "en": "Several controllers: an action can have buttons on several controllers, and a controller plugin can pair more than one device (Pair another, Rename).",
+  "es-419": "Varios controles: una acción puede tener botones en varios controles, y un plugin de control puede vincular más de un dispositivo (Vincular otra, Renombrar).",
+  "de": "Mehrere Controller: Eine Aktion kann Tasten an mehreren Controllern haben, und ein Controller-Plugin kann mehr als ein Gerät koppeln (Weitere koppeln, Umbenennen)."
+}

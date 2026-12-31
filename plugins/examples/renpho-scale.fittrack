@@ -1,0 +1,197 @@
+{
+  "format": "fittrack-pack",
+  "formatVersion": 1,
+  "id": "example-scale",
+  "version": 4,
+  "name": "Renpho scale (code example)",
+  "description": "Weight from a Renpho or QN-Scale bathroom scale that speaks its own language over Bluetooth.",
+  "author": "KinAttic",
+  "attribution": "Protocol and recorded packets from github.com/ronnnnnnnnnnnnn/renpho-escs20m (MIT licence). The app's own Smart scale also reads body fat; turn it off to try this one.",
+  "content": {
+    "devices": [
+      {
+        "api": 10,
+        "name": "Renpho scale",
+        "models": ["Renpho ES-CS20M and others that show up as QN-Scale"],
+        "marker": { "key": "weight", "name": "Weight", "unit": "kg", "min": 10, "max": 250, "normal": 70, "decimals": 1, "measurement": "BODY_WEIGHT" },
+        "code": {
+          "find": {
+            "names": ["QN-Scale", "Renpho"]
+          },
+          "characteristics": {
+            "notify": { "service": "FFF0", "characteristic": "FFF1" },
+            "command": { "service": "FFF0", "characteristic": "FFF2" },
+            "notifyB": { "service": "FFE0", "characteristic": "FFE1" },
+            "commandB": { "service": "FFE0", "characteristic": "FFE3" },
+            "clockB": { "service": "FFE0", "characteristic": "FFE4" }
+          },
+          "script": [
+            "// The scale leads: it asks for the unit, the time and a person, then weighs.",
+            "// Every packet is: kind, length, maker, ..., and what we send and the weights end in the sum of all bytes before.",
+            "var maker, answered, done;",
+            "",
+            "function onConnect() {",
+            "  maker = 0xFF;",
+            "  answered = {};",
+            "  done = false;",
+            "  // Some of these scales use one pair of characteristics, some another.",
+            "  device.subscribe(device.has(\"notify\") ? \"notify\" : \"notifyB\");",
+            "}",
+            "",
+            "function send(body, other) {",
+            "  var sum = body.reduce(function (a, b) { return a + b; }, 0) & 0xFF;",
+            "  var to = device.has(\"command\") ? \"command\" : other ? \"clockB\" : \"commandB\";",
+            "  device.write(to, body.concat(sum));",
+            "}",
+            "",
+            "function onNotify(from, p) {",
+            "  if (p.length < 5 || p.length < p[1]) return;",
+            "  if (p[0] !== 0x10) {",
+            "    if (answered[p[0]]) return;",
+            "    answered[p[0]] = true;",
+            "    maker = p[2];",
+            "  }",
+            "  if (p[0] === 0x12) {",
+            "    send([0x13, 9, maker, 1, 0x10, 0, 0, 0]);",
+            "  } else if (p[0] === 0x14) {",
+            "    var t = Math.floor(device.now() / 1000) - 946656000;",
+            "    send([0x20, 8, maker, t & 0xFF, (t >> 8) & 0xFF, (t >> 16) & 0xFF, (t >> 24) & 0xFF], true);",
+            "  } else if (p[0] === 0x21 && maker === 0xFF) {",
+            "    // A guest without height and age: enough to be weighed.",
+            "    send([0xA0, 13, 2, 0xFE, 0xFF, 0xEE, 0, 0, 0, 0, 0, 2]);",
+            "  } else if (p[0] === 0x10) {",
+            "    var sum = 0;",
+            "    for (var i = 0; i < p[1] - 1; i++) sum += p[i];",
+            "    if (p[1] < 11 || (sum & 0xFF) !== p[p[1] - 1]) return; // damaged",
+            "    var long = p[1] >= 14;",
+            "    var steady = long ? p[4] === 2 : p[5] === 1;",
+            "    if (!steady || done) return;",
+            "    done = true;",
+            "    send([0x1F, 5, p[2], 0x10]);",
+            "    device.reading((long ? p[5] * 256 + p[6] : p[3] * 256 + p[4]) / 100);",
+            "  }",
+            "}"
+          ],
+          "tests": [
+            {
+              "name": "a whole weigh-in",
+              "steps": [
+                { "on": "connect" },
+                { "expect": "subscribe", "at": "notify" },
+                { "on": "notify", "at": "notify", "hex": "12 05 FF 01 15" },
+                { "expect": "write", "at": "command", "hex": "13 09 FF 01 10 00 00 00 2C" },
+                { "on": "notify", "at": "notify", "hex": "14 05 FF 01 17" },
+                { "expect": "write", "at": "command", "hex": "20 08 FF 00 E6 E8 30 25" },
+                { "on": "notify", "at": "notify", "hex": "21 05 FF 01 26" },
+                { "expect": "write", "at": "command", "hex": "A0 0D 02 FE FF EE 00 00 00 00 00 02 9C" },
+                { "on": "notify", "at": "notify", "hex": "10 0E FF FE 00 1D 47 00 00 00 00 00 00 7F" },
+                { "on": "notify", "at": "notify", "hex": "10 0E FF 01 02 1D B5 01 FE 01 FC 00 D8 C6" },
+                { "expect": "write", "at": "command", "hex": "1F 05 FF 10 33" },
+                { "expect": "reading", "value": 76.05 },
+                { "on": "notify", "at": "notify", "hex": "10 0E FF 01 02 1D B5 01 FE 01 FC 00 D8 C6" }
+              ]
+            },
+            {
+              "name": "the other characteristics and a short packet",
+              "missing": ["notify", "command"],
+              "steps": [
+                { "on": "connect" },
+                { "expect": "subscribe", "at": "notifyB" },
+                { "on": "notify", "at": "notifyB", "hex": "14 05 FF 01 17" },
+                { "expect": "write", "at": "clockB", "hex": "20 08 FF 00 E6 E8 30 25" },
+                { "on": "notify", "at": "notifyB", "hex": "10 0B 15 1C 66 01 01 FA 01 EE 9D" },
+                { "expect": "write", "at": "commandB", "hex": "1F 05 15 10 49" },
+                { "expect": "reading", "value": 72.7 }
+              ]
+            }
+          ]
+        },
+        "manualEntry": true,
+        "ui": {
+          "icon": "scale",
+          "colors": { "light": "#0A6C8C", "dark": "#3CC8F0" },
+          "homeCard": {
+            "stats": [
+              { "label": "Latest", "value": "latest", "unit": "kg", "decimals": 1 },
+              { "label": "Week average", "value": "weekAverage", "unit": "kg", "decimals": 1 },
+              { "label": "Month average", "value": "monthAverage", "unit": "kg", "decimals": 1 }
+            ]
+          }
+        },
+        "guide": {
+          "en": [
+            "This plugin reads your weight from a Renpho ES-CS20M or another scale that shows up as QN-Scale. It is an example of a",
+            "plugin with code; the app's own Smart scale reads the same scale and body fat too.",
+            "",
+            "## Pairing",
+            "",
+            "1. Turn the app's own **Smart scale** off under **Plugins**, as a scale talks to one plugin at a time.",
+            "2. Step on the scale to wake it, and tap **Pair a device** on this plugin's page.",
+            "3. From then on, open KinAttic and step on the scale. The weight arrives once it is steady.",
+            "",
+            "Each weigh-in counts towards your weight goal like any other. You can also type one in with **Add a reading**, and delete",
+            "one by tapping it. Body fat and the other values of the scale are not read."
+          ],
+          "es-419": [
+            "Este plugin lee tu peso de una Renpho ES-CS20M u otra báscula que aparece como QN-Scale. Es un ejemplo de un plugin con",
+            "código; la Báscula inteligente de la app lee la misma báscula y también la grasa corporal.",
+            "",
+            "## Vincularla",
+            "",
+            "1. Apaga la **Báscula inteligente** de la app en **Plugins**, porque una báscula habla con un solo plugin a la vez.",
+            "2. Súbete a la báscula para despertarla y toca **Vincular un dispositivo** en la página de este plugin.",
+            "3. Desde entonces, abre KinAttic y súbete a la báscula. El peso llega cuando está estable.",
+            "",
+            "Cada pesaje cuenta para tu meta de peso como cualquier otro. También puedes escribir uno con **Agregar una lectura** y borrar",
+            "uno tocándolo. La grasa corporal y los demás valores de la báscula no se leen."
+          ],
+          "de": [
+            "Dieses Plugin liest dein Gewicht von einer Renpho ES-CS20M oder einer anderen Waage, die als QN-Scale erscheint. Es ist ein",
+            "Beispiel für ein Plugin mit Code; die Smarte Waage der App liest dieselbe Waage und dazu den Körperfettanteil.",
+            "",
+            "## Koppeln",
+            "",
+            "1. Schalte die **Smarte Waage** der App unter **Plugins** aus, denn eine Waage spricht nur mit einem Plugin.",
+            "2. Stell dich auf die Waage, um sie zu wecken, und tippe auf der Seite dieses Plugins auf **Gerät koppeln**.",
+            "3. Danach öffnest du KinAttic und stellst dich auf die Waage. Das Gewicht kommt an, sobald es ruhig steht.",
+            "",
+            "Jede Wiegung zählt für dein Gewichtsziel wie jede andere. Mit **Messwert hinzufügen** gibst du eine von Hand ein, und durch",
+            "Antippen löschst du eine. Körperfett und die anderen Werte der Waage werden nicht gelesen."
+          ]
+        },
+        "prompt": {
+          "label": "Weight from the scale",
+          "about": "Body weight from a bathroom scale. Judge the trend over weeks; single days vary with water and food.",
+          "stats": [
+            { "label": "Latest", "value": "latest", "unit": "kg", "decimals": 1 },
+            { "label": "Week average", "value": "weekAverage", "unit": "kg", "decimals": 1 }
+          ]
+        }
+      }
+    ]
+  },
+  "translations": {
+    "es-419": {
+      "Renpho scale (code example)": "Balanza Renpho (ejemplo con código)",
+      "Renpho scale": "Balanza Renpho",
+      "Weight": "Peso",
+      "Latest": "Último",
+      "Week average": "Promedio semanal",
+      "Month average": "Promedio mensual",
+      "Weight from the scale": "Peso de la balanza",
+      "Renpho ES-CS20M and others that show up as QN-Scale": "Renpho ES-CS20M y otras que aparecen como QN-Scale",
+      "Weight from a Renpho or QN-Scale bathroom scale that speaks its own language over Bluetooth.": "Peso de una balanza Renpho o QN-Scale que habla su propio idioma por Bluetooth."
+    },
+    "de": {
+      "Renpho scale (code example)": "Renpho-Waage (Code-Beispiel)",
+      "Renpho scale": "Renpho-Waage",
+      "Weight": "Gewicht",
+      "Latest": "Letzter Wert",
+      "Week average": "Wochenmittel",
+      "Month average": "Monatsmittel",
+      "Weight from the scale": "Gewicht von der Waage",
+      "Renpho ES-CS20M and others that show up as QN-Scale": "Renpho ES-CS20M und andere, die als QN-Scale erscheinen",
+      "Weight from a Renpho or QN-Scale bathroom scale that speaks its own language over Bluetooth.": "Gewicht von einer Renpho- oder QN-Scale-Waage, die über Bluetooth ihre eigene Sprache spricht."
+    }
+  }
+}

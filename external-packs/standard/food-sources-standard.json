@@ -1,0 +1,39 @@
+{
+ "format": "fittrack-pack",
+ "formatVersion": 1,
+ "id": "food-sources-standard",
+ "version": 1,
+ "name": "Food sources",
+ "description": "Free public food databases that the food search looks in.",
+ "author": "FitTrack",
+ "content": {
+  "foodSources": [
+   {
+    "id": "open-food-facts",
+    "name": "Open Food Facts",
+    "kind": "OPEN_FOOD_FACTS",
+    "address": "https://world.openfoodfacts.org"
+   },
+   {
+    "id": "usda",
+    "name": "USDA",
+    "kind": "USDA",
+    "address": "https://api.nal.usda.gov/fdc/v1"
+   }
+  ]
+ },
+ "translations": {
+  "es-419": {
+   "Food sources": "Fuentes de alimentos",
+   "Free public food databases that the food search looks in.": "Bases de datos de alimentos públicas y gratuitas donde busca el buscador de alimentos.",
+   "Open Food Facts": "Open Food Facts",
+   "USDA": "USDA"
+  },
+  "de": {
+   "Food sources": "Lebensmittelquellen",
+   "Free public food databases that the food search looks in.": "Freie öffentliche Lebensmitteldatenbanken, die die Lebensmittelsuche durchsucht.",
+   "Open Food Facts": "Open Food Facts",
+   "USDA": "USDA"
+  }
+ }
+}

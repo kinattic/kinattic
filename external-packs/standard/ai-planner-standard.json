@@ -1,0 +1,148 @@
+{
+ "format": "fittrack-pack",
+ "formatVersion": 1,
+ "id": "ai-planner-standard",
+ "version": 2,
+ "name": "AI assistant",
+ "description": "The AI models the assistant offers with their prices, and the example requests on the Assistant tab.",
+ "author": "FitTrack",
+ "content": {
+  "aiModels": [
+   {
+    "id": "claude-opus-5-5",
+    "provider": "ANTHROPIC",
+    "label": "Claude Opus 5.5",
+    "inputPerMTok": 4.0,
+    "outputPerMTok": 20.0,
+    "default": true
+   },
+   {
+    "id": "claude-sonnet-5-5",
+    "provider": "ANTHROPIC",
+    "label": "Claude Sonnet 5.5",
+    "inputPerMTok": 2.0,
+    "outputPerMTok": 10.0
+   },
+   {
+    "id": "claude-haiku-5-5",
+    "provider": "ANTHROPIC",
+    "label": "Claude Haiku 5.5",
+    "inputPerMTok": 0.1,
+    "outputPerMTok": 0.5
+   },
+   {
+    "id": "gpt-6.2-sol",
+    "provider": "OPENAI",
+    "label": "GPT-6.2 Sol",
+    "inputPerMTok": 2.0,
+    "outputPerMTok": 10.0,
+    "default": true
+   },
+   {
+    "id": "gpt-6.3-astra",
+    "provider": "OPENAI",
+    "label": "GPT-6.3 Astra",
+    "inputPerMTok": 8.0,
+    "outputPerMTok": 40.0
+   },
+   {
+    "id": "gpt-6-luna",
+    "provider": "OPENAI",
+    "label": "GPT-6 Luna",
+    "inputPerMTok": 0.1,
+    "outputPerMTok": 0.5
+   },
+   {
+    "id": "gemini-3.8-flash",
+    "provider": "GEMINI",
+    "label": "Gemini 3.8 Flash",
+    "inputPerMTok": 0.75,
+    "outputPerMTok": 3.75,
+    "default": true
+   },
+   {
+    "id": "gemini-4-carbon",
+    "provider": "GEMINI",
+    "label": "Gemini 4 Carbon",
+    "inputPerMTok": 4.0,
+    "outputPerMTok": 20.0
+   },
+   {
+    "id": "gemini-3.1-flash-lite",
+    "provider": "GEMINI",
+    "label": "Gemini 3.1 Flash-Lite",
+    "inputPerMTok": 0.25,
+    "outputPerMTok": 1.5
+   },
+   {
+    "id": "anthropic/claude-opus-5-5",
+    "provider": "OPENROUTER",
+    "label": "Claude Opus 5.5",
+    "inputPerMTok": 4.0,
+    "outputPerMTok": 20.0,
+    "default": true
+   },
+   {
+    "id": "openai/gpt-6.2-sol",
+    "provider": "OPENROUTER",
+    "label": "GPT-6.2 Sol",
+    "inputPerMTok": 2.0,
+    "outputPerMTok": 10.0
+   },
+   {
+    "id": "google/gemini-3.8-flash",
+    "provider": "OPENROUTER",
+    "label": "Gemini 3.8 Flash",
+    "inputPerMTok": 0.75,
+    "outputPerMTok": 3.75
+   },
+   {
+    "id": "openai/gpt-6-luna",
+    "provider": "OPENROUTER",
+    "label": "GPT-6 Luna",
+    "inputPerMTok": 0.1,
+    "outputPerMTok": 0.5
+   }
+  ],
+  "planIdeas": [
+   {
+    "id": "today",
+    "text": "Workout for today",
+    "horizon": "TODAY"
+   },
+   {
+    "id": "lose-fat",
+    "text": "A week to lose fat while keeping strength",
+    "horizon": "WEEK"
+   },
+   {
+    "id": "ftp",
+    "text": "4 weeks to raise my FTP",
+    "horizon": "MONTH"
+   },
+   {
+    "id": "protein",
+    "text": "High-protein meals for the next 3 days",
+    "horizon": "THREE_DAYS"
+   }
+  ]
+ },
+ "translations": {
+  "es-419": {
+   "Workout for today": "Entrenamiento para hoy",
+   "A week to lose fat while keeping strength": "Una semana para perder grasa sin perder fuerza",
+   "4 weeks to raise my FTP": "4 semanas para subir mi FTP",
+   "High-protein meals for the next 3 days": "Comidas altas en proteína para los próximos 3 días",
+   "AI assistant": "Asistente de IA",
+   "The AI models the assistant offers with their prices, and the example requests on the Assistant tab.": "Los modelos de IA que ofrece el asistente con sus precios, y los pedidos de ejemplo de la pestaña Asistente."
+  },
+  "de": {
+   "Workout for today": "Training für heute",
+   "A week to lose fat while keeping strength": "Eine Woche Fett verlieren und Kraft halten",
+   "4 weeks to raise my FTP": "4 Wochen, um meine FTP zu steigern",
+   "High-protein meals for the next 3 days": "Eiweißreiche Mahlzeiten für die nächsten 3 Tage",
+   "AI assistant": "KI-Assistent",
+   "The AI models the assistant offers with their prices, and the example requests on the Assistant tab.": "Die KI-Modelle des Assistenten mit ihren Preisen und die Beispielanfragen im Tab Assistent."
+  }
+ }
+}

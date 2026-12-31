@@ -1,0 +1,72 @@
+{
+ "format": "fittrack-pack",
+ "formatVersion": 1,
+ "id": "activities-standard",
+ "version": 2,
+ "name": "Standard activities",
+ "description": "Sports and activities to log by hand, with their typical effort.",
+ "author": "FitTrack",
+ "attribution": "Effort values (MET) from the 2024 Adult Compendium of Physical Activities.",
+ "content": {
+  "activities": [
+   { "name": "Soccer", "countsAs": "RUNNING", "met": 7 },
+   { "name": "Futsal", "countsAs": "RUNNING", "met": 7.8 },
+   { "name": "Basketball", "countsAs": "RUNNING", "met": 7.5 },
+   { "name": "Tennis", "countsAs": "OTHER", "met": 6.8 },
+   { "name": "Padel", "countsAs": "OTHER", "met": 6 },
+   { "name": "Volleyball", "countsAs": "OTHER", "met": 4 },
+   { "name": "Badminton", "countsAs": "OTHER", "met": 5.5 },
+   { "name": "Swimming", "countsAs": "SWIMMING", "met": 6 },
+   { "name": "Hiking", "countsAs": "HIKING", "met": 6 },
+   { "name": "Walking", "countsAs": "WALKING", "met": 3.8 },
+   { "name": "Cycling", "countsAs": "CYCLING", "met": 7 },
+   { "name": "Dancing", "countsAs": "OTHER", "met": 5 },
+   { "name": "Yoga", "countsAs": "OTHER", "met": 2.3 },
+   { "name": "Martial arts", "countsAs": "OTHER", "met": 7.5 },
+   { "name": "Climbing", "countsAs": "OTHER", "met": 7 },
+   { "name": "Other", "countsAs": "OTHER", "met": 5 }
+  ]
+ },
+ "translations": {
+  "es-419": {
+   "Soccer": "Fútbol",
+   "Futsal": "Fútbol sala",
+   "Basketball": "Básquetbol",
+   "Tennis": "Tenis",
+   "Padel": "Pádel",
+   "Volleyball": "Vóleibol",
+   "Badminton": "Bádminton",
+   "Swimming": "Natación",
+   "Hiking": "Senderismo",
+   "Walking": "Caminata",
+   "Cycling": "Ciclismo",
+   "Dancing": "Baile",
+   "Yoga": "Yoga",
+   "Martial arts": "Artes marciales",
+   "Climbing": "Escalada",
+   "Other": "Otro",
+   "Standard activities": "Actividades estándar",
+   "Sports and activities to log by hand, with their typical effort.": "Deportes y actividades para registrar a mano, con su esfuerzo típico."
+  },
+  "de": {
+   "Soccer": "Fußball",
+   "Futsal": "Futsal",
+   "Basketball": "Basketball",
+   "Tennis": "Tennis",
+   "Padel": "Padel",
+   "Volleyball": "Volleyball",
+   "Badminton": "Badminton",
+   "Swimming": "Schwimmen",
+   "Hiking": "Wandern",
+   "Walking": "Gehen",
+   "Cycling": "Radfahren",
+   "Dancing": "Tanzen",
+   "Yoga": "Yoga",
+   "Martial arts": "Kampfsport",
+   "Climbing": "Klettern",
+   "Other": "Sonstiges",
+   "Standard activities": "Standardaktivitäten",
+   "Sports and activities to log by hand, with their typical effort.": "Sportarten und Aktivitäten zum Eintragen von Hand, mit ihrem typischen Aufwand."
+  }
+ }
+}

@@ -1,0 +1,206 @@
+{
+ "format": "fittrack-pack",
+ "formatVersion": 1,
+ "id": "back-biceps-core",
+ "version": 2,
+ "name": "Back, biceps and core",
+ "description": "4 back, 3 biceps and 4 core exercises with 45 seconds of rest.",
+ "author": "KinAttic",
+ "content": {
+  "routines": [
+   {
+    "id": "back-biceps-core-routine",
+    "name": "Back, biceps and core",
+    "notes": "Start with an easy set of rows to warm up. Pick weights that leave 1 to 2 reps in reserve, and add weight once you reach every rep. Pull-ups: use a band for help if you can't reach every rep. Dead bug and plank drag: count both sides together. Woodchop: 10 reps on each side. Straight-arm pulldown: the rope works too.",
+    "exercises": [
+     {
+      "exerciseId": "pull_up",
+      "restSeconds": 45,
+      "sets": [
+       {
+        "reps": 6
+       },
+       {
+        "reps": 6
+       },
+       {
+        "reps": 6
+       },
+       {
+        "reps": 6
+       }
+      ]
+     },
+     {
+      "exerciseId": "dead_bug",
+      "restSeconds": 45,
+      "sets": [
+       {
+        "reps": 16
+       },
+       {
+        "reps": 16
+       }
+      ]
+     },
+     {
+      "exerciseId": "bent_over_row_bb",
+      "restSeconds": 45,
+      "sets": [
+       {
+        "reps": 10
+       },
+       {
+        "reps": 10
+       },
+       {
+        "reps": 10
+       },
+       {
+        "reps": 10
+       }
+      ]
+     },
+     {
+      "exerciseId": "kb_plank_drag",
+      "restSeconds": 45,
+      "sets": [
+       {
+        "reps": 16
+       },
+       {
+        "reps": 16
+       }
+      ]
+     },
+     {
+      "exerciseId": "kneeling_high_row_cable",
+      "restSeconds": 45,
+      "sets": [
+       {
+        "reps": 12
+       },
+       {
+        "reps": 12
+       },
+       {
+        "reps": 12
+       },
+       {
+        "reps": 12
+       }
+      ]
+     },
+     {
+      "exerciseId": "woodchop_cable",
+      "restSeconds": 45,
+      "sets": [
+       {
+        "reps": 10
+       },
+       {
+        "reps": 10
+       }
+      ]
+     },
+     {
+      "exerciseId": "straight_arm_pulldown",
+      "restSeconds": 45,
+      "sets": [
+       {
+        "reps": 12
+       },
+       {
+        "reps": 12
+       },
+       {
+        "reps": 12
+       },
+       {
+        "reps": 12
+       }
+      ]
+     },
+     {
+      "exerciseId": "curl_ez",
+      "restSeconds": 45,
+      "sets": [
+       {
+        "reps": 10
+       },
+       {
+        "reps": 10
+       },
+       {
+        "reps": 10
+       },
+       {
+        "reps": 10
+       }
+      ]
+     },
+     {
+      "exerciseId": "incline_curl_db",
+      "restSeconds": 45,
+      "sets": [
+       {
+        "reps": 10
+       },
+       {
+        "reps": 10
+       },
+       {
+        "reps": 10
+       },
+       {
+        "reps": 10
+       }
+      ]
+     },
+     {
+      "exerciseId": "reverse_crunch",
+      "restSeconds": 45,
+      "sets": [
+       {
+        "reps": 15
+       },
+       {
+        "reps": 15
+       }
+      ]
+     },
+     {
+      "exerciseId": "rope_hammer_curl",
+      "restSeconds": 45,
+      "sets": [
+       {
+        "reps": 12
+       },
+       {
+        "reps": 12
+       },
+       {
+        "reps": 12
+       },
+       {
+        "reps": 12
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "translations": {
+  "es-419": {
+   "Back, biceps and core": "Espalda, bíceps y core",
+   "4 back, 3 biceps and 4 core exercises with 45 seconds of rest.": "4 ejercicios de espalda, 3 de bíceps y 4 de core con 45 segundos de descanso.",
+   "Start with an easy set of rows to warm up. Pick weights that leave 1 to 2 reps in reserve, and add weight once you reach every rep. Pull-ups: use a band for help if you can't reach every rep. Dead bug and plank drag: count both sides together. Woodchop: 10 reps on each side. Straight-arm pulldown: the rope works too.": "Calienta con una serie fácil de remo. Elige pesos que te dejen 1 o 2 repeticiones de reserva y sube el peso cuando completes todas las repeticiones. Dominadas: ayúdate con una banda si no llegas a todas las repeticiones. Dead bug y plancha arrastrando la pesa rusa: cuenta los dos lados juntos. Leñador: 10 repeticiones por lado. Jalón con brazos rectos: también sirve la cuerda."
+  },
+  "de": {
+   "Back, biceps and core": "Rücken, Bizeps und Core",
+   "4 back, 3 biceps and 4 core exercises with 45 seconds of rest.": "4 Übungen für den Rücken, 3 für den Bizeps und 4 für den Core mit 45 Sekunden Pause.",
+   "Start with an easy set of rows to warm up. Pick weights that leave 1 to 2 reps in reserve, and add weight once you reach every rep. Pull-ups: use a band for help if you can't reach every rep. Dead bug and plank drag: count both sides together. Woodchop: 10 reps on each side. Straight-arm pulldown: the rope works too.": "Wärm dich mit einem leichten Satz Rudern auf. Wähle Gewichte, bei denen noch 1 bis 2 Wiederholungen möglich wären, und steigere sie, sobald du alle Wiederholungen schaffst. Klimmzüge: Nimm ein Band zur Hilfe, wenn du nicht alle Wiederholungen schaffst. Dead Bug und Plank mit Kettlebell-Ziehen: beide Seiten zusammen zählen. Holzhacker: 10 Wiederholungen pro Seite. Latzug mit gestreckten Armen: Das Seil geht auch."
+  }
+ }
+}

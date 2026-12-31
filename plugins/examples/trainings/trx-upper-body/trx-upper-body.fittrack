@@ -1,0 +1,382 @@
+{
+ "format": "fittrack-pack",
+ "formatVersion": 1,
+ "id": "trx-upper-body",
+ "version": 2,
+ "name": "TRX upper body",
+ "description": "Chest, back, shoulders and arms on a suspension trainer, 4 sets each, with core in between. About 1 hour and 15 minutes, 45 seconds of rest.",
+ "author": "KinAttic",
+ "content": {
+  "exercises": [
+   {
+    "id": "trx-upper-face-pull",
+    "name": "Suspension Face Pull",
+    "muscle": "SHOULDERS",
+    "secondary": [
+     "TRAPS",
+     "BACK"
+    ],
+    "equipment": "SUSPENSION",
+    "kind": "BODYWEIGHT_REPS",
+    "met": 3.8,
+    "keywords": [
+     "TRX",
+     "suspension trainer"
+    ],
+    "steps": [
+     "Face the anchor, hold the handles with your palms facing down and lean back with straight arms.",
+     "Pull the handles toward your forehead with your elbows high and wide.",
+     "Squeeze your shoulder blades together at the end.",
+     "Lower yourself slowly until your arms are straight.",
+     "Tip: Step further in to make it harder, further out to make it easier."
+    ]
+   },
+   {
+    "id": "trx-upper-one-arm-row",
+    "name": "Single-Arm Suspension Row",
+    "muscle": "BACK",
+    "secondary": [
+     "BICEPS",
+     "CORE",
+     "OBLIQUES"
+    ],
+    "equipment": "SUSPENSION",
+    "kind": "BODYWEIGHT_REPS",
+    "met": 3.8,
+    "keywords": [
+     "TRX",
+     "suspension trainer"
+    ],
+    "steps": [
+     "Hold both handles together in one hand and lean back with a straight body.",
+     "Pull your chest to your hand and keep your hips and shoulders facing the anchor.",
+     "Lower yourself slowly until your arm is straight.",
+     "Do all reps on one side, then switch.",
+     "Tip: Step further in to make it harder, further out to make it easier."
+    ]
+   },
+   {
+    "id": "trx-upper-t-fly",
+    "name": "Suspension Reverse Fly",
+    "muscle": "SHOULDERS",
+    "secondary": [
+     "BACK",
+     "TRAPS"
+    ],
+    "equipment": "SUSPENSION",
+    "kind": "BODYWEIGHT_REPS",
+    "met": 3.8,
+    "keywords": [
+     "TRX",
+     "suspension trainer"
+    ],
+    "steps": [
+     "Face the anchor, hold the handles with your palms facing each other and lean back with straight arms.",
+     "Open your arms out to the sides into a T, with a soft bend in your elbows.",
+     "Pull yourself upright with the backs of your shoulders.",
+     "Return slowly to the start.",
+     "Tip: Step further in to make it harder, further out to make it easier."
+    ]
+   },
+   {
+    "id": "trx-upper-body-saw",
+    "name": "Suspension Body Saw",
+    "muscle": "CORE",
+    "secondary": [
+     "SHOULDERS",
+     "OBLIQUES"
+    ],
+    "equipment": "SUSPENSION",
+    "kind": "BODYWEIGHT_REPS",
+    "met": 3.8,
+    "keywords": [
+     "TRX",
+     "suspension trainer"
+    ],
+    "steps": [
+     "Put your feet in the loops and get into a forearm plank, elbows under your shoulders.",
+     "Push your body back with your forearms, a few centimeters at a time.",
+     "Pull yourself forward again without letting your hips sag.",
+     "Tip: The further you go back, the harder it gets."
+    ]
+   }
+  ],
+  "routines": [
+   {
+    "id": "trx-upper-body-v1",
+    "name": "TRX upper body",
+    "notes": "Change the difficulty with your feet: step closer to the anchor to make an exercise harder, further away to make it easier. Pick a position that leaves 1 to 2 reps in reserve. Keep your body straight like a plank in every exercise. Single-arm row: 10 reps on each side.",
+    "exercises": [
+     {
+      "exerciseId": "trx_row",
+      "restSeconds": 45,
+      "sets": [
+       {
+        "reps": 12
+       },
+       {
+        "reps": 12
+       },
+       {
+        "reps": 12
+       },
+       {
+        "reps": 12
+       }
+      ]
+     },
+     {
+      "exerciseId": "trx_knee_tuck",
+      "restSeconds": 45,
+      "sets": [
+       {
+        "reps": 12
+       },
+       {
+        "reps": 12
+       }
+      ]
+     },
+     {
+      "exerciseId": "trx_push_up",
+      "restSeconds": 45,
+      "sets": [
+       {
+        "reps": 12
+       },
+       {
+        "reps": 12
+       },
+       {
+        "reps": 12
+       },
+       {
+        "reps": 12
+       }
+      ]
+     },
+     {
+      "exerciseId": "trx-upper-face-pull",
+      "restSeconds": 45,
+      "sets": [
+       {
+        "reps": 15
+       },
+       {
+        "reps": 15
+       },
+       {
+        "reps": 15
+       },
+       {
+        "reps": 15
+       }
+      ]
+     },
+     {
+      "exerciseId": "trx_fallout",
+      "restSeconds": 45,
+      "sets": [
+       {
+        "reps": 10
+       },
+       {
+        "reps": 10
+       }
+      ]
+     },
+     {
+      "exerciseId": "trx-upper-one-arm-row",
+      "restSeconds": 45,
+      "sets": [
+       {
+        "reps": 10
+       },
+       {
+        "reps": 10
+       },
+       {
+        "reps": 10
+       },
+       {
+        "reps": 10
+       }
+      ]
+     },
+     {
+      "exerciseId": "trx_chest_fly",
+      "restSeconds": 45,
+      "sets": [
+       {
+        "reps": 12
+       },
+       {
+        "reps": 12
+       },
+       {
+        "reps": 12
+       },
+       {
+        "reps": 12
+       }
+      ]
+     },
+     {
+      "exerciseId": "trx_pike",
+      "restSeconds": 45,
+      "sets": [
+       {
+        "reps": 10
+       },
+       {
+        "reps": 10
+       }
+      ]
+     },
+     {
+      "exerciseId": "trx-upper-t-fly",
+      "restSeconds": 45,
+      "sets": [
+       {
+        "reps": 12
+       },
+       {
+        "reps": 12
+       },
+       {
+        "reps": 12
+       },
+       {
+        "reps": 12
+       }
+      ]
+     },
+     {
+      "exerciseId": "trx_y_fly",
+      "restSeconds": 45,
+      "sets": [
+       {
+        "reps": 12
+       },
+       {
+        "reps": 12
+       },
+       {
+        "reps": 12
+       },
+       {
+        "reps": 12
+       }
+      ]
+     },
+     {
+      "exerciseId": "trx_biceps_curl",
+      "restSeconds": 45,
+      "sets": [
+       {
+        "reps": 12
+       },
+       {
+        "reps": 12
+       },
+       {
+        "reps": 12
+       },
+       {
+        "reps": 12
+       }
+      ]
+     },
+     {
+      "exerciseId": "trx-upper-body-saw",
+      "restSeconds": 45,
+      "sets": [
+       {
+        "reps": 10
+       },
+       {
+        "reps": 10
+       }
+      ]
+     },
+     {
+      "exerciseId": "trx_triceps",
+      "restSeconds": 45,
+      "sets": [
+       {
+        "reps": 12
+       },
+       {
+        "reps": 12
+       },
+       {
+        "reps": 12
+       },
+       {
+        "reps": 12
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "translations": {
+  "es-419": {
+   "TRX": "TRX",
+   "suspension trainer": "entrenador de suspensión",
+   "Suspension Face Pull": "Face pull en suspensión",
+   "Face the anchor, hold the handles with your palms facing down and lean back with straight arms.": "Ponte de frente al anclaje, toma las asas con las palmas hacia abajo e inclínate hacia atrás con los brazos rectos.",
+   "Pull the handles toward your forehead with your elbows high and wide.": "Lleva las asas hacia la frente con los codos altos y abiertos.",
+   "Squeeze your shoulder blades together at the end.": "Al final, junta los omóplatos.",
+   "Lower yourself slowly until your arms are straight.": "Baja despacio hasta que los brazos queden rectos.",
+   "Tip: Step further in to make it harder, further out to make it easier.": "Consejo: Acerca los pies al anclaje para hacerlo más difícil y aléjalos para hacerlo más fácil.",
+   "Single-Arm Suspension Row": "Remo a una mano en suspensión",
+   "Hold both handles together in one hand and lean back with a straight body.": "Toma las dos asas juntas con una mano e inclínate hacia atrás con el cuerpo recto.",
+   "Pull your chest to your hand and keep your hips and shoulders facing the anchor.": "Lleva el pecho hacia la mano y mantén la cadera y los hombros de frente al anclaje.",
+   "Lower yourself slowly until your arm is straight.": "Baja despacio hasta que el brazo quede recto.",
+   "Do all reps on one side, then switch.": "Haz todas las repeticiones de un lado y luego cambia.",
+   "Suspension Reverse Fly": "Apertura invertida en suspensión",
+   "Face the anchor, hold the handles with your palms facing each other and lean back with straight arms.": "Ponte de frente al anclaje, toma las asas con las palmas enfrentadas e inclínate hacia atrás con los brazos rectos.",
+   "Open your arms out to the sides into a T, with a soft bend in your elbows.": "Abre los brazos hacia los lados formando una T, con los codos un poco doblados.",
+   "Pull yourself upright with the backs of your shoulders.": "Sube el cuerpo usando la parte de atrás de los hombros.",
+   "Return slowly to the start.": "Regresa despacio al inicio.",
+   "Suspension Body Saw": "Sierra en suspensión",
+   "Put your feet in the loops and get into a forearm plank, elbows under your shoulders.": "Pon los pies en las asas y apóyate en los antebrazos en plancha, con los codos bajo los hombros.",
+   "Push your body back with your forearms, a few centimeters at a time.": "Empuja el cuerpo hacia atrás con los antebrazos, unos centímetros.",
+   "Pull yourself forward again without letting your hips sag.": "Vuelve hacia adelante sin dejar caer la cadera.",
+   "Tip: The further you go back, the harder it gets.": "Consejo: Cuanto más lejos vayas hacia atrás, más difícil.",
+   "TRX upper body": "Tren superior con TRX",
+   "Chest, back, shoulders and arms on a suspension trainer, 4 sets each, with core in between. About 1 hour and 15 minutes, 45 seconds of rest.": "Pecho, espalda, hombros y brazos en el entrenador de suspensión, 4 series cada uno, con core entre medio. Cerca de 1 hora y 15 minutos, 45 segundos de descanso.",
+   "Change the difficulty with your feet: step closer to the anchor to make an exercise harder, further away to make it easier. Pick a position that leaves 1 to 2 reps in reserve. Keep your body straight like a plank in every exercise. Single-arm row: 10 reps on each side.": "Cambia la dificultad con los pies: acércate al anclaje para hacer un ejercicio más difícil y aléjate para hacerlo más fácil. Elige una posición que te deje 1 o 2 repeticiones de reserva. Mantén el cuerpo recto como en una plancha en todos los ejercicios. Remo a una mano: 10 repeticiones por lado."
+  },
+  "de": {
+   "TRX": "TRX",
+   "suspension trainer": "Schlingentrainer",
+   "Suspension Face Pull": "Face Pull am Schlingentrainer",
+   "Face the anchor, hold the handles with your palms facing down and lean back with straight arms.": "Stell dich mit dem Gesicht zum Ankerpunkt, greif die Griffe mit den Handflächen nach unten und lehn dich mit gestreckten Armen zurück.",
+   "Pull the handles toward your forehead with your elbows high and wide.": "Zieh die Griffe zur Stirn, die Ellbogen hoch und weit außen.",
+   "Squeeze your shoulder blades together at the end.": "Zieh am Ende die Schulterblätter zusammen.",
+   "Lower yourself slowly until your arms are straight.": "Lass dich langsam ab, bis die Arme gestreckt sind.",
+   "Tip: Step further in to make it harder, further out to make it easier.": "Tipp: Geh näher an den Ankerpunkt, um es schwerer zu machen, weiter weg, um es leichter zu machen.",
+   "Single-Arm Suspension Row": "Einarmiges Rudern am Schlingentrainer",
+   "Hold both handles together in one hand and lean back with a straight body.": "Nimm beide Griffe zusammen in eine Hand und lehn dich mit geradem Körper zurück.",
+   "Pull your chest to your hand and keep your hips and shoulders facing the anchor.": "Zieh die Brust zur Hand, Hüfte und Schultern bleiben zum Ankerpunkt gerichtet.",
+   "Lower yourself slowly until your arm is straight.": "Lass dich langsam ab, bis der Arm gestreckt ist.",
+   "Do all reps on one side, then switch.": "Mach alle Wiederholungen auf einer Seite, dann wechsle.",
+   "Suspension Reverse Fly": "Reverse Fly am Schlingentrainer",
+   "Face the anchor, hold the handles with your palms facing each other and lean back with straight arms.": "Stell dich mit dem Gesicht zum Ankerpunkt, Handflächen zueinander, und lehn dich mit gestreckten Armen zurück.",
+   "Open your arms out to the sides into a T, with a soft bend in your elbows.": "Öffne die Arme seitlich zu einem T, die Ellbogen leicht gebeugt.",
+   "Pull yourself upright with the backs of your shoulders.": "Zieh dich mit den hinteren Schultern nach oben.",
+   "Return slowly to the start.": "Kehr langsam zur Ausgangsposition zurück.",
+   "Suspension Body Saw": "Body Saw am Schlingentrainer",
+   "Put your feet in the loops and get into a forearm plank, elbows under your shoulders.": "Stell die Füße in die Schlaufen und geh in den Unterarmstütz, Ellbogen unter den Schultern.",
+   "Push your body back with your forearms, a few centimeters at a time.": "Schieb den Körper mit den Unterarmen ein paar Zentimeter nach hinten.",
+   "Pull yourself forward again without letting your hips sag.": "Zieh dich wieder nach vorn, ohne dass die Hüfte durchhängt.",
+   "Tip: The further you go back, the harder it gets.": "Tipp: Je weiter du nach hinten gehst, desto schwerer wird es.",
+   "TRX upper body": "Oberkörper mit TRX",
+   "Chest, back, shoulders and arms on a suspension trainer, 4 sets each, with core in between. About 1 hour and 15 minutes, 45 seconds of rest.": "Brust, Rücken, Schultern und Arme am Schlingentrainer, je 4 Sätze, dazwischen Core. Etwa 1 Stunde und 15 Minuten, 45 Sekunden Pause.",
+   "Change the difficulty with your feet: step closer to the anchor to make an exercise harder, further away to make it easier. Pick a position that leaves 1 to 2 reps in reserve. Keep your body straight like a plank in every exercise. Single-arm row: 10 reps on each side.": "Die Schwierigkeit stellst du mit den Füßen ein: Geh näher an den Ankerpunkt, damit eine Übung schwerer wird, weiter weg, damit sie leichter wird. Wähle eine Position, bei der noch 1 bis 2 Wiederholungen möglich wären. Halte den Körper bei jeder Übung gerade wie im Unterarmstütz. Einarmiges Rudern: 10 Wiederholungen pro Seite."
+  }
+ }
+}

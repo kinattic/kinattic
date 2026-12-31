@@ -1,0 +1,155 @@
+{
+ "format": "fittrack-pack",
+ "formatVersion": 1,
+ "id": "training-rules-standard",
+ "version": 2,
+ "name": "Training rules",
+ "description": "How runs, walks and rides are measured: auto-pause, split length, heart rate zones and the distances records are kept for.",
+ "author": "FitTrack",
+ "content": {
+  "trackingRules": [
+   {
+    "id": "run",
+    "name": "Run",
+    "maxAccuracyM": 25,
+    "maxSpeedMps": 11,
+    "pauseBelowMps": 0.6,
+    "resumeAboveMps": 1.2,
+    "pauseAfterS": 8,
+    "climbStepM": 3,
+    "splitUnits": 1
+   },
+   {
+    "id": "walk",
+    "name": "Walk",
+    "maxAccuracyM": 25,
+    "maxSpeedMps": 5,
+    "pauseBelowMps": 0.3,
+    "resumeAboveMps": 0.6,
+    "pauseAfterS": 10,
+    "climbStepM": 3,
+    "splitUnits": 1
+   },
+   {
+    "id": "ride",
+    "name": "Outdoor ride",
+    "maxAccuracyM": 25,
+    "maxSpeedMps": 30,
+    "pauseBelowMps": 1,
+    "resumeAboveMps": 2,
+    "pauseAfterS": 5,
+    "climbStepM": 3,
+    "splitUnits": 5
+   }
+  ],
+  "heartRateZones": [
+   {
+    "id": "z1",
+    "name": "Z1 Recovery",
+    "fromPercent": 50,
+    "color": "#8E9AAF"
+   },
+   {
+    "id": "z2",
+    "name": "Z2 Endurance",
+    "fromPercent": 60,
+    "color": "#3CC8F0"
+   },
+   {
+    "id": "z3",
+    "name": "Z3 Tempo",
+    "fromPercent": 70,
+    "color": "#2FD27A"
+   },
+   {
+    "id": "z4",
+    "name": "Z4 Threshold",
+    "fromPercent": 80,
+    "color": "#FFC145"
+   },
+   {
+    "id": "z5",
+    "name": "Z5 Max",
+    "fromPercent": 90,
+    "color": "#FF4D4D"
+   }
+  ],
+  "recordDistances": [
+   {
+    "id": "400m",
+    "name": "400 m",
+    "meters": 400
+   },
+   {
+    "id": "1k",
+    "name": "1K",
+    "meters": 1000
+   },
+   {
+    "id": "1mi",
+    "name": "1 mile",
+    "meters": 1609.344
+   },
+   {
+    "id": "5k",
+    "name": "5K",
+    "meters": 5000
+   },
+   {
+    "id": "10k",
+    "name": "10K",
+    "meters": 10000
+   },
+   {
+    "id": "half",
+    "name": "Half marathon",
+    "meters": 21097.5
+   },
+   {
+    "id": "marathon",
+    "name": "Marathon",
+    "meters": 42195
+   }
+  ]
+ },
+ "translations": {
+  "es-419": {
+   "Z1 Recovery": "Z1 Recuperación",
+   "Z2 Endurance": "Z2 Resistencia",
+   "Z3 Tempo": "Z3 Tempo",
+   "Z4 Threshold": "Z4 Umbral",
+   "Z5 Max": "Z5 Máximo",
+   "1 mile": "1 milla",
+   "Half marathon": "Media maratón",
+   "Marathon": "Maratón",
+   "Training rules": "Reglas de entrenamiento",
+   "Run": "Correr",
+   "Outdoor ride": "Rodada al aire libre",
+   "400 m": "400 m",
+   "1K": "1K",
+   "5K": "5K",
+   "10K": "10K",
+   "How runs, walks and rides are measured: auto-pause, split length, heart rate zones and the distances records are kept for.": "Cómo se miden las carreras, las caminatas y los paseos: pausa automática, largo de los parciales, zonas de frecuencia cardíaca y las distancias con récord.",
+   "Walk": "Caminar"
+  },
+  "de": {
+   "Z1 Recovery": "Z1 Erholung",
+   "Z2 Endurance": "Z2 Ausdauer",
+   "Z3 Tempo": "Z3 Tempo",
+   "Z4 Threshold": "Z4 Schwelle",
+   "Z5 Max": "Z5 Maximum",
+   "1 mile": "1 Meile",
+   "Half marathon": "Halbmarathon",
+   "Marathon": "Marathon",
+   "Training rules": "Trainingsregeln",
+   "Run": "Laufen",
+   "Outdoor ride": "Outdoor-Fahrt",
+   "400 m": "400 m",
+   "1K": "1K",
+   "5K": "5K",
+   "10K": "10K",
+   "How runs, walks and rides are measured: auto-pause, split length, heart rate zones and the distances records are kept for.": "Wie Läufe, Spaziergänge und Fahrten gemessen werden: Auto-Pause, Länge der Abschnitte, Herzfrequenzzonen und die Distanzen für Rekorde.",
+   "Walk": "Gehen"
+  }
+ }
+}

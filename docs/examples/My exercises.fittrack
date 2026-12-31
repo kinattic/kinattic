@@ -1,0 +1,53 @@
+{
+  "format": "fittrack-pack",
+  "formatVersion": 1,
+  "id": "my-exercises",
+  "version": 1,
+  "name": "My exercises",
+  "description": "A starting point for your own exercise file. Change the items, raise the version and add it again.",
+  "author": "KinAttic",
+  "content": {
+    "exercises": [
+      {
+        "id": "my-towel-row",
+        "name": "Towel Row",
+        "muscle": "BACK",
+        "equipment": "BODYWEIGHT",
+        "kind": "BODYWEIGHT_REPS",
+        "met": 3.8,
+        "steps": [
+          "Loop a towel around a sturdy post and lean back.",
+          "Pull your chest to the post.",
+          "Lower yourself slowly.",
+          "Tip: Check that the post and the towel hold your weight."
+        ]
+      },
+      {
+        "id": "my-backpack-squat",
+        "name": "Backpack Squat",
+        "muscle": "QUADS",
+        "equipment": "OTHER",
+        "kind": "WEIGHT_REPS",
+        "met": 5,
+        "steps": [
+          "Put on a loaded backpack and stand shoulder width apart.",
+          "Bend your knees until your thighs are about level.",
+          "Stand back up."
+        ]
+      },
+      {
+        "id": "my-sandbag-carry",
+        "name": "Sandbag Carry",
+        "muscle": "FULL_BODY",
+        "equipment": "OTHER",
+        "kind": "DURATION",
+        "met": 5,
+        "steps": [
+          "Hug a sandbag to your chest.",
+          "Walk with short, steady steps.",
+          "Put it down with a flat back."
+        ]
+      }
+    ]
+  }
+}

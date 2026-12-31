@@ -1,0 +1,2402 @@
+{
+ "format": "fittrack-pack",
+ "formatVersion": 1,
+ "id": "amazfit-watch",
+ "version": 3,
+ "name": "Amazfit watch",
+ "description": "Live heart rate for every workout, and the steps, heart rate, sleep, stress, blood oxygen and workouts with their GPS routes, straight from an Amazfit watch with Zepp OS over Bluetooth. Needs the watch's auth key from your Zepp account once.",
+ "author": "KinAttic",
+ "attribution": "Based on Gadgetbridge (gadgetbridge.org), Copyright (C) 2022-2026 Andreas Shimokawa, José Rebelo and others; key exchange after tiny-ECDH-c by kokke. License: AGPL-3.0-or-later, https://www.gnu.org/licenses/agpl-3.0.html; source in plugins/watches of KinAttic. Not made or supported by Zepp Health or Amazfit.",
+ "content": {
+  "devices": [
+   {
+    "api": 13,
+    "name": "Amazfit watch",
+    "models": [
+     "Amazfit Active Max",
+     "Amazfit Balance 2 and Balance 2 XT",
+     "Other Amazfit watches with Zepp OS: Active, Balance, T-Rex, Cheetah, GTR, GTS, Bip (not confirmed)"
+    ],
+    "watch": {
+     "pairing": [
+      "Pair the watch once with the Zepp app and an Amazfit account. Never remove it from Zepp later: that makes a new auth key.",
+      "Get the watch's auth key from your Zepp account. The guide of this plugin shows how; it takes a computer and a few minutes.",
+      "The watch talks to one app at a time: take away the Zepp app's Nearby devices permission, or uninstall it.",
+      "Keep the watch next to the phone, tap Search, then tap your watch and type the auth key."
+     ],
+     "note": "Made for the Amazfit Active Max and Balance 2 from Gadgetbridge's work, and not yet tried on a real watch. Firmware updates still come through the Zepp app: allow it again for those, without removing the watch there."
+    },
+    "code": {
+     "find": {
+      "names": [
+       "Amazfit",
+       "Active Max"
+      ]
+     },
+     "characteristics": {
+      "write": {
+       "service": "FEE0",
+       "characteristic": "00000016-0000-3512-2118-0009AF100700"
+      },
+      "read": {
+       "service": "FEE0",
+       "characteristic": "00000017-0000-3512-2118-0009AF100700"
+      },
+      "fetch": {
+       "service": "FEE0",
+       "characteristic": "00000004-0000-3512-2118-0009AF100700"
+      },
+      "data": {
+       "service": "FEE0",
+       "characteristic": "00000005-0000-3512-2118-0009AF100700"
+      },
+      "heart": {
+       "service": "180D",
+       "characteristic": "2A37"
+      },
+      "time": {
+       "service": "1805",
+       "characteristic": "2A2B"
+      },
+      "name": {
+       "service": "1800",
+       "characteristic": "2A00"
+      },
+      "software": {
+       "service": "180A",
+       "characteristic": "2A26"
+      }
+     },
+     "gives": [
+      "HEART_RATE"
+     ],
+     "wrist": true,
+     "freshSeconds": 15,
+     "mtu": 247,
+     "script": [
+      "// How Amazfit watches with Zepp OS talk (Active Max, Active 2, Balance, T-Rex 3, Bip 5 and others), ported to",
+      "// JavaScript from Gadgetbridge (AGPL-3.0-or-later). The watch only lets in who knows its auth key, which the Zepp app",
+      "// made when it was paired. Messages go in chunks on one pair of characteristics, most of them encrypted with a key",
+      "// both sides work out from the auth key and an elliptic curve key exchange. What the watch saved is fetched on two",
+      "// other characteristics, one kind at a time, from a time on.",
+      "",
+      "const SERVICES = 0x0000, CONNECTION = 0x0015, HEART = 0x001D, BATTERY = 0x0029, AUTH = 0x0082;",
+      "const ANSWER_MS = 10000, FETCH_MS = 20000;",
+      "const DAY_S = 86400, FIRST_DAYS = 7;",
+      "",
+      "const ASK_KEY = \"Type your watch's auth key: 32 letters and digits from your Zepp account. The guide shows how to get it.\";",
+      "const BAD_KEY = \"That isn't an auth key. It has 32 letters (a to f) and digits, sometimes with 0x in front. Tap Try again and type it again.\";",
+      "const NO_KEY = \"KinAttic doesn't know the auth key of this watch. Forget the watch here and pair it again.\";",
+      "const WRONG_KEY = \"The watch refused the auth key. Get it again from your Zepp account: it changes when the watch is reset or paired again in Zepp. Then forget the watch here and pair it again.\";",
+      "const NOT_ZEPP = \"This watch doesn't speak the Zepp OS protocol.\";",
+      "const NO_ANSWER = \"The watch didn't answer. Keep it near the phone, and make sure the Zepp app isn't connected to it.\";",
+      "const UNKNOWN = \"The watch answered in a way KinAttic doesn't know.\";",
+      "const SYNC_FAILED = \"The sync didn't finish. Keep the watch near the phone and try again.\";",
+      "",
+      "// ---- numbers, least significant byte first ----",
+      "",
+      "function le(b, at, n) { let v = 0; for (let i = n - 1; i >= 0; i--) v = v * 256 + b[at + i]; return v; }",
+      "function signed(v, bits) { return v >= Math.pow(2, bits - 1) ? v - Math.pow(2, bits) : v; }",
+      "function le16(v) { return [v & 255, (v >> 8) & 255]; }",
+      "function le32(v) { return [v & 255, (v >>> 8) & 255, (v >>> 16) & 255, (v >>> 24) & 255]; }",
+      "function seconds() { return Math.floor(device.now() / 1000); }",
+      "",
+      "let crcTable = null;",
+      "function crc32(crc, b) {",
+      "  if (crcTable === null) {",
+      "    crcTable = [];",
+      "    for (let n = 0; n < 256; n++) {",
+      "      let c = n;",
+      "      for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1;",
+      "      crcTable.push(c);",
+      "    }",
+      "  }",
+      "  let c = ~crc;",
+      "  for (let i = 0; i < b.length; i++) c = crcTable[(c ^ b[i]) & 255] ^ (c >>> 8);",
+      "  return ~c >>> 0;",
+      "}",
+      "",
+      "// ---- the key exchange: elliptic curve Diffie-Hellman on NIST B-163 ----",
+      "// Numbers of the field GF(2^163) are six 32-bit words, least significant first, as Gadgetbridge's ECDH_B163 keeps them.",
+      "// Points are worked out with the Montgomery ladder of Lopez and Dahab, which needs one division at the end only.",
+      "",
+      "const CURVE_B = [0x4a3205fd, 0x512f7874, 0x1481eb10, 0xb8c953ca, 0x0a601907, 0x00000002].map(w => w | 0);",
+      "const BASE_X = [0xe8343e36, 0xd4994637, 0xa0991168, 0x86a2d57e, 0xf0eba162, 0x00000003].map(w => w | 0);",
+      "const BASE_Y = [0x797324f1, 0xb11c5c0c, 0xa2cdd545, 0x71a0094f, 0xd51fbc6c, 0x00000000].map(w => w | 0);",
+      "// Bits of the ladder worked out in one go: the app gives a call a few seconds at most.",
+      "const LADDER_BITS = 8;",
+      "",
+      "function fadd(a, b) { return [a[0] ^ b[0], a[1] ^ b[1], a[2] ^ b[2], a[3] ^ b[3], a[4] ^ b[4], a[5] ^ b[5]]; }",
+      "function fzero(a) { return (a[0] | a[1] | a[2] | a[3] | a[4] | a[5]) === 0; }",
+      "",
+      "// Multiplies four bits at a time (the comb method), then reduces by z^163 + z^7 + z^6 + z^3 + 1.",
+      "function fmul(a, b) {",
+      "  let t = new Array(16);",
+      "  t[0] = [0, 0, 0, 0, 0, 0];",
+      "  t[1] = a;",
+      "  for (let u = 2; u < 16; u += 2) {",
+      "    let h = t[u >> 1];",
+      "    t[u] = [h[0] << 1, (h[1] << 1) | (h[0] >>> 31), (h[2] << 1) | (h[1] >>> 31), (h[3] << 1) | (h[2] >>> 31), (h[4] << 1) | (h[3] >>> 31), (h[5] << 1) | (h[4] >>> 31)];",
+      "    t[u + 1] = fadd(t[u], a);",
+      "  }",
+      "  let c = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];",
+      "  for (let k = 28; k >= 0; k -= 4) {",
+      "    for (let j = 0; j < 6; j++) {",
+      "      let u = (b[j] >>> k) & 15;",
+      "      if (u !== 0) {",
+      "        let v = t[u];",
+      "        c[j] ^= v[0]; c[j + 1] ^= v[1]; c[j + 2] ^= v[2]; c[j + 3] ^= v[3]; c[j + 4] ^= v[4]; c[j + 5] ^= v[5];",
+      "      }",
+      "    }",
+      "    if (k !== 0) {",
+      "      for (let i = 11; i > 0; i--) c[i] = (c[i] << 4) | (c[i - 1] >>> 28);",
+      "      c[0] = c[0] << 4;",
+      "    }",
+      "  }",
+      "  return reduce(c);",
+      "}",
+      "",
+      "// Reduces a product of up to 325 bits.",
+      "function reduce(c) {",
+      "  for (let i = 10; i >= 6; i--) {",
+      "    let w = c[i];",
+      "    c[i - 6] ^= w << 29;",
+      "    c[i - 5] ^= (w << 4) ^ (w << 3) ^ w ^ (w >>> 3);",
+      "    c[i - 4] ^= (w >>> 28) ^ (w >>> 29);",
+      "  }",
+      "  let w = c[5] >>> 3;",
+      "  c[0] ^= (w << 7) ^ (w << 6) ^ (w << 3) ^ w;",
+      "  c[1] ^= (w >>> 25) ^ (w >>> 26);",
+      "  return [c[0], c[1], c[2], c[3], c[4], c[5] & 7];",
+      "}",
+      "",
+      "// Squaring only spreads the bits apart: 1011 becomes 1000101.",
+      "const SPREAD = [];",
+      "for (let i = 0; i < 256; i++) { let v = 0; for (let j = 0; j < 8; j++) if (i & (1 << j)) v |= 1 << (2 * j); SPREAD.push(v); }",
+      "",
+      "function fsq(a) {",
+      "  let c = new Array(12);",
+      "  for (let j = 0; j < 6; j++) {",
+      "    let w = a[j];",
+      "    c[2 * j] = SPREAD[w & 255] | (SPREAD[(w >>> 8) & 255] << 16);",
+      "    c[2 * j + 1] = SPREAD[(w >>> 16) & 255] | (SPREAD[w >>> 24] << 16);",
+      "  }",
+      "  return reduce(c);",
+      "}",
+      "",
+      "// 1 / a as a^(2^163 - 2), with the chain of Itoh and Tsujii: b(k) = a^(2^k - 1), b(i + j) = b(i)^(2^j) * b(j).",
+      "function finv(a) {",
+      "  let up = (x, n) => { for (let i = 0; i < n; i++) x = fsq(x); return x; };",
+      "  let b2 = fmul(up(a, 1), a);",
+      "  let b4 = fmul(up(b2, 2), b2);",
+      "  let b5 = fmul(up(b4, 1), a);",
+      "  let b10 = fmul(up(b5, 5), b5);",
+      "  let b20 = fmul(up(b10, 10), b10);",
+      "  let b40 = fmul(up(b20, 20), b20);",
+      "  let b80 = fmul(up(b40, 40), b40);",
+      "  let b81 = fmul(up(b80, 1), a);",
+      "  return fsq(fmul(up(b81, 81), b81));",
+      "}",
+      "",
+      "function words(b, at) {",
+      "  let w = [];",
+      "  for (let i = 0; i < 6; i++) w.push(b[at + 4 * i] | (b[at + 4 * i + 1] << 8) | (b[at + 4 * i + 2] << 16) | (b[at + 4 * i + 3] << 24));",
+      "  return w;",
+      "}",
+      "function wordBytes(w) { let b = []; w.forEach(v => { b = b.concat(le32(v)); }); return b; }",
+      "function bit(k, i) { return (k[i >> 5] >>> (i & 31)) & 1; }",
+      "function degree(k) { for (let i = 191; i >= 0; i--) if (bit(k, i)) return i + 1; return 0; }",
+      "",
+      "// The private key as Gadgetbridge uses it: 24 bytes, of which bit 162 and up are left out.",
+      "function scalar(priv) { let k = words(priv, 0); k[5] &= 3; return k; }",
+      "",
+      "// k * (x, y): [x] or, with needY, [x, y]. Waits a little between parts.",
+      "function* multiply(k, x, y, needY) {",
+      "  var top = degree(k) - 1;",
+      "  var x1 = x, z1 = [1, 0, 0, 0, 0, 0], z2 = fsq(x), x2 = fadd(fsq(z2), CURVE_B);",
+      "  for (var i = top - 1; i >= 0; i--) {",
+      "    var t1, t2, zz, xx;",
+      "    if (bit(k, i)) {",
+      "      t1 = fmul(x1, z2); t2 = fmul(x2, z1);",
+      "      z1 = fsq(fadd(t1, t2)); x1 = fadd(fmul(x, z1), fmul(t1, t2));",
+      "      xx = fsq(x2); zz = fsq(z2);",
+      "      z2 = fmul(xx, zz); x2 = fadd(fsq(xx), fmul(CURVE_B, fsq(zz)));",
+      "    } else {",
+      "      t1 = fmul(x2, z1); t2 = fmul(x1, z2);",
+      "      z2 = fsq(fadd(t1, t2)); x2 = fadd(fmul(x, z2), fmul(t1, t2));",
+      "      xx = fsq(x1); zz = fsq(z1);",
+      "      z1 = fmul(xx, zz); x1 = fadd(fsq(xx), fmul(CURVE_B, fsq(zz)));",
+      "    }",
+      "    if (i % LADDER_BITS === 0 && i > 0) yield sleep(100);",
+      "  }",
+      "  if (fzero(z1)) throw problem(\"the key exchange gave no point\");",
+      "  var x3 = fmul(x1, finv(z1));",
+      "  if (!needY) return [x3];",
+      "  yield sleep(100);",
+      "  // y from x, as Lopez and Dahab show: y3 = (x + x3) [(X1 + x Z1)(X2 + x Z2) + (x^2 + y) Z1 Z2] / (x Z1 Z2) + y",
+      "  var z12 = fmul(z1, z2);",
+      "  var sum = fadd(fmul(fadd(x1, fmul(x, z1)), fadd(x2, fmul(x, z2))), fmul(fadd(fsq(x), y), z12));",
+      "  return [x3, fadd(fmul(fmul(fadd(x, x3), sum), finv(fmul(x, z12))), y)];",
+      "}",
+      "",
+      "// Our own key pair, made once at pairing and kept.",
+      "function* ownKeys() {",
+      "  var priv = device.recall(\"private\"), pub = device.recall(\"public\");",
+      "  if (priv && pub && priv.length === 48 && pub.length === 96) return { priv: bytes.from(priv), pub: bytes.from(pub) };",
+      "  var p = bytes.random(24);",
+      "  for (var tries = 0; degree(scalar(p)) < 82 && tries < 10; tries++) p = bytes.random(24);",
+      "  var point = yield multiply(scalar(p), BASE_X, BASE_Y, true);",
+      "  var mine = { priv: p, pub: wordBytes(point[0]).concat(wordBytes(point[1])) };",
+      "  device.remember(\"private\", bytes.hex(mine.priv));",
+      "  device.remember(\"public\", bytes.hex(mine.pub));",
+      "  return mine;",
+      "}",
+      "",
+      "// ---- chunks: 03, flags, 00, handle, count, (length, endpoint), data ----",
+      "",
+      "let handle = 0, sequence = 0, session = null, secured = {}, watchMtu = 23;",
+      "let incoming = null;",
+      "",
+      "function room() { return Math.max(24, Math.min(device.packetSize(), watchMtu - 3)); }",
+      "function messageKey(h) { return session.map(b => b ^ h); }",
+      "",
+      "function send(endpoint, data) {",
+      "  handle = (handle + 1) & 255;",
+      "  let secure = session !== null && secured[endpoint] === true, body = data;",
+      "  if (secure) {",
+      "    // The message, a running number and a checksum of both, padded to whole blocks.",
+      "    let plain = data.concat(le32(sequence));",
+      "    sequence = (sequence + 1) >>> 0;",
+      "    plain = plain.concat(le32(crc32(0, plain)));",
+      "    while (plain.length % 16 !== 0) plain.push(0);",
+      "    body = bytes.aesEncrypt(messageKey(handle), plain);",
+      "  }",
+      "  let head = 11;",
+      "  for (let at = 0, count = 0; at < body.length; count++) {",
+      "    let n = Math.min(body.length - at, room() - head);",
+      "    let flags = (secure ? 8 : 0) | (count === 0 ? 1 : 0) | (at + n >= body.length ? 6 : 0);",
+      "    let p = [3, flags, 0, handle, count & 255];",
+      "    if (count === 0) p = p.concat(le32(data.length), le16(endpoint));",
+      "    device.write(\"write\", p.concat(body.slice(at, at + n)));",
+      "    at += n;",
+      "    head = 5;",
+      "  }",
+      "}",
+      "",
+      "function chunk(p) {",
+      "  // 04 is the watch saying it got ours.",
+      "  if (p.length < 5 || p[0] !== 3) return;",
+      "  let flags = p[1], h = p[3], count = p[4], at = 5;",
+      "  if (flags & 1) {",
+      "    if (p.length < 11) return;",
+      "    incoming = { handle: h, length: le(p, 5, 4), endpoint: le(p, 9, 2), secure: (flags & 8) !== 0, data: [] };",
+      "    at = 11;",
+      "  } else if (incoming === null || incoming.handle !== h) return;",
+      "  incoming.data = incoming.data.concat(p.slice(at));",
+      "  if (flags & 4) device.write(\"read\", [4, 0, h, 1, count]);",
+      "  if (incoming.data.length > 65536) { incoming = null; return; }",
+      "  if (!(flags & 2)) return;",
+      "  let m = incoming, body = m.data;",
+      "  incoming = null;",
+      "  if (m.secure) {",
+      "    if (session === null || body.length === 0 || body.length % 16 !== 0) return;",
+      "    body = bytes.aesDecrypt(messageKey(m.handle), body).slice(0, m.length);",
+      "  }",
+      "  arrived(m.endpoint, body);",
+      "}",
+      "",
+      "let battery = null;",
+      "",
+      "function arrived(endpoint, b) {",
+      "  if (b.length === 0) return;",
+      "  if (endpoint === AUTH) tell(\"auth\", b);",
+      "  else if (endpoint === SERVICES && b[0] === 4 && b.length >= 3) {",
+      "    let list = [];",
+      "    for (let i = 3; i + 3 <= b.length && list.length < le(b, 1, 2); i += 3) list.push([le(b, i, 2), b[i + 2] === 1]);",
+      "    tell(\"services\", list);",
+      "  } else if (endpoint === CONNECTION && b[0] === 2 && b.length >= 3) watchMtu = Math.max(23, le(b, 1, 2) + 3);",
+      "  else if (endpoint === CONNECTION && b[0] === 3) send(CONNECTION, [4]);",
+      "  else if (endpoint === BATTERY && b[0] === 4 && b.length >= 3 && b[2] <= 100) {",
+      "    battery = b[2];",
+      "    if (!tell(\"battery\", battery) && ready) watch.battery(battery);",
+      "  }",
+      "}",
+      "",
+      "// ---- pairing and logging in ----",
+      "",
+      "function cleanKey(text) {",
+      "  let k = String(text || \"\").replace(/\\s/g, \"\").toLowerCase();",
+      "  if (k.indexOf(\"0x\") === 0) k = k.slice(2);",
+      "  return /^[0-9a-f]{32}$/.test(k) ? k : null;",
+      "}",
+      "",
+      "function onPair() { device.ask(ASK_KEY); }",
+      "",
+      "function onAnswer(text) {",
+      "  let key = cleanKey(text);",
+      "  if (key === null) { device.fail(BAD_KEY); return; }",
+      "  device.remember(\"authKey\", key);",
+      "  // The phone's own key is made on the first connection, which logs in with both.",
+      "  device.paired();",
+      "}",
+      "",
+      "let ready = false, syncing = false, fetching = null;",
+      "",
+      "function onConnect() {",
+      "  if (![\"write\", \"read\", \"fetch\", \"data\"].every(c => device.has(c))) { device.fail(NOT_ZEPP); return; }",
+      "  if (cleanKey(device.recall(\"authKey\")) === null) { device.fail(NO_KEY); return; }",
+      "  ready = false; syncing = false; fetching = null; session = null; secured = {}; handle = 0; watchMtu = 23; incoming = null; battery = null; beating = false;",
+      "  [\"read\", \"fetch\", \"data\", \"heart\"].forEach(c => { if (device.has(c)) device.subscribe(c); });",
+      "  start(connect());",
+      "}",
+      "",
+      "// The time as the watch keeps it: its own fields, the day of the week from Sunday on, and the offset in quarter hours.",
+      "function timeNow() {",
+      "  let now = seconds(), offset = device.clock(now).offset, d = new Date((now + offset) * 1000);",
+      "  return le16(d.getUTCFullYear()).concat([d.getUTCMonth() + 1, d.getUTCDate(), d.getUTCHours(), d.getUTCMinutes(), d.getUTCSeconds(), d.getUTCDay(), 0, 8, Math.round(offset / 900) & 255]);",
+      "}",
+      "",
+      "function* readText(name) {",
+      "  if (!device.has(name)) return null;",
+      "  device.read(name);",
+      "  var b = yield until(\"read:\" + name, ANSWER_MS);",
+      "  return b && b.length ? plainText(b) : null;",
+      "}",
+      "",
+      "function* connect() {",
+      "  try {",
+      "    var authKey = bytes.from(device.recall(\"authKey\"));",
+      "    var mine = yield ownKeys();",
+      "    send(AUTH, [4, 2, 0, 2].concat(mine.pub));",
+      "    var a = yield until(\"auth\", ANSWER_MS);",
+      "    if (!a) { device.reconnect(NO_ANSWER); return; }",
+      "    if (a.length < 67 || a[0] !== 0x10 || a[1] !== 4 || a[2] !== 1) { device.log(\"auth step 1: \" + bytes.hex(a.slice(0, 8))); device.reconnect(UNKNOWN); return; }",
+      "    var random = a.slice(3, 19);",
+      "    var shared = yield multiply(scalar(mine.priv), words(a, 19), null, false);",
+      "    var secret = wordBytes(shared[0]);",
+      "    sequence = le(secret, 0, 4);",
+      "    var key = [];",
+      "    for (var i = 0; i < 16; i++) key.push(secret[i + 8] ^ authKey[i]);",
+      "    session = key;",
+      "    send(AUTH, [5].concat(bytes.aesEncrypt(authKey, random), bytes.aesEncrypt(session, random)));",
+      "    var b = yield until(\"auth\", ANSWER_MS);",
+      "    if (b && b.length >= 3 && b[0] === 0x10 && b[1] === 5 && b[2] === 0x25) { device.fail(WRONG_KEY); return; }",
+      "    if (!b || b.length < 3 || b[2] !== 1) { device.reconnect(b ? UNKNOWN : NO_ANSWER); return; }",
+      "",
+      "    if (device.has(\"time\")) device.write(\"time\", timeNow());",
+      "    send(CONNECTION, [1]);",
+      "    // Which endpoints want encryption, before anything goes to one.",
+      "    send(SERVICES, [3]);",
+      "    var list = yield until(\"services\", ANSWER_MS);",
+      "    (list || []).forEach(s => { secured[s[0]] = s[1]; });",
+      "    send(BATTERY, [3]);",
+      "    var charge = battery;",
+      "    if (charge === null) charge = yield until(\"battery\", 3000);",
+      "    var model = yield readText(\"name\");",
+      "    var software = yield readText(\"software\");",
+      "    ready = true;",
+      "    watch.ready({ model: model || \"Amazfit\", software: software, battery: charge });",
+      "    if (wantBeat) startBeating();",
+      "  } catch (e) { device.log(\"connect: \" + reason(e)); device.reconnect(UNKNOWN); }",
+      "}",
+      "",
+      "// ---- live heart rate ----",
+      "",
+      "const HEART_MS = 10000;",
+      "let beating = false, wantBeat = false, keeping = null;",
+      "",
+      "function sensible(bpm) { return bpm >= 25 && bpm <= 250 ? bpm : null; }",
+      "",
+      "// The watch measures for a while and stops unless it is told to go on.",
+      "function startBeating() {",
+      "  beating = true;",
+      "  send(HEART, [4, 1]);",
+      "  keeping = later(HEART_MS, function more() {",
+      "    if (!beating || !ready) return;",
+      "    send(HEART, [4, 2]);",
+      "    keeping = later(HEART_MS, more);",
+      "  });",
+      "}",
+      "",
+      "function onWanted(wanted) {",
+      "  wantBeat = wanted.indexOf(\"HEART_RATE\") >= 0;",
+      "  if (!ready) return;",
+      "  if (wantBeat && !beating) startBeating();",
+      "  if (!wantBeat && beating) { beating = false; if (keeping) never(keeping); send(HEART, [4, 0]); }",
+      "}",
+      "",
+      "function beat(p) {",
+      "  if (!beating || p.length < 2) return;",
+      "  let bpm = sensible(p[0] & 1 ? (p.length >= 3 ? le(p, 1, 2) : 0) : p[1]);",
+      "  if (bpm !== null) device.sensor(\"HEART_RATE\", bpm);",
+      "}",
+      "",
+      "// ---- what arrives ----",
+      "",
+      "function onNotify(from, p) {",
+      "  try {",
+      "    if (from === \"read\") chunk(p);",
+      "    else if (from === \"fetch\") { if (p.length >= 2 && p[0] === 0x10) tell(\"fetch\", p); }",
+      "    else if (from === \"data\") fetched(p);",
+      "    else if (from === \"heart\") beat(p);",
+      "  } catch (e) { device.log(\"packet on \" + from + \": \" + reason(e)); }",
+      "}",
+      "",
+      "function onRead(from, p) { tell(\"read:\" + from, p); }",
+      "",
+      "// ---- fetching: 01 kind from-when, the watch says how much; 02 sends it on \"data\"; 03 says it was kept ----",
+      "",
+      "const ACTIVITY = 0x01, SUMMARY = 0x05, DETAILS = 0x06, STRESS = 0x13, OXYGEN = 0x25, RESTING = 0x3A;",
+      "",
+      "// The time as the watch takes it for a fetch: its own date and time to the minute, and the offset in quarter hours.",
+      "function fetchTime(t) {",
+      "  let offset = device.clock(t).offset, d = new Date((t + offset) * 1000);",
+      "  return le16(d.getUTCFullYear()).concat([d.getUTCMonth() + 1, d.getUTCDate(), d.getUTCHours(), d.getUTCMinutes(), 0, Math.round(offset / 900) & 255]);",
+      "}",
+      "",
+      "function watchTime(b, at) {",
+      "  let t = Date.UTC(le(b, at, 2), b[at + 2] - 1, b[at + 3], b[at + 4], b[at + 5], b[at + 6]) / 1000;",
+      "  return b.length > at + 7 ? t - signed(b[at + 7], 8) * 900 : t;",
+      "}",
+      "",
+      "function fetched(p) {",
+      "  if (fetching === null || p.length < 2) return;",
+      "  if (p[0] !== ((fetching.counter + 1) & 255)) { fetching.broken = true; return; }",
+      "  fetching.counter = p[0];",
+      "  let d = p.slice(1);",
+      "  files.add(\"fetch\", d);",
+      "  fetching.crc = crc32(fetching.crc, d);",
+      "}",
+      "",
+      "// What the watch saved of a kind from a time on, in the file \"fetch\": { start, size, ok }, or null when it has none.",
+      "function* fetch(kind, from) {",
+      "  files.begin(\"fetch\");",
+      "  fetching = { counter: -1, crc: 0, broken: false };",
+      "  device.write(\"fetch\", [1, kind].concat(fetchTime(from)));",
+      "  var a = yield until(\"fetch\", FETCH_MS);",
+      "  if (!a || a[1] !== 1) { fetching = null; throw problem(\"no answer to fetch \" + kind); }",
+      "  if (a[2] !== 1 || a.length < 15) { fetching = null; device.log(\"fetch \" + kind + \": \" + bytes.hex(a.slice(0, 3))); return null; }",
+      "  var size = le(a, 3, 4), start = watchTime(a, 7);",
+      "  if (size === 0) { fetching = null; yield done(true); return null; }",
+      "  device.write(\"fetch\", [2]);",
+      "  var end = null;",
+      "  // As long as data keeps coming, it is waited for.",
+      "  for (var had = -1; end === null && had < files.size(\"fetch\");) {",
+      "    had = files.size(\"fetch\");",
+      "    end = yield until(\"fetch\", FETCH_MS);",
+      "  }",
+      "  var got = fetching;",
+      "  fetching = null;",
+      "  if (end === null || end[1] !== 2 || end[2] !== 1) { yield attempt(done(true)); throw problem(\"fetch \" + kind + \" ended with \" + (end ? bytes.hex(end.slice(0, 3)) : \"nothing\")); }",
+      "  // Gadgetbridge does not check the sum of activity minutes: it seems not to fit.",
+      "  var ok = !got.broken && (end.length < 7 || kind === ACTIVITY || le(end, 3, 4) === got.crc);",
+      "  if (!ok) device.log(\"fetch \" + kind + \": \" + (got.broken ? \"a packet went missing\" : \"wrong checksum\"));",
+      "  return { start: start, size: files.size(\"fetch\"), ok: ok };",
+      "}",
+      "",
+      "// Tells the watch that this was copied (it can forget it), or, with keep, that it was not.",
+      "function* done(keep) {",
+      "  device.write(\"fetch\", [3, keep ? 9 : 1]);",
+      "  yield until(\"fetch\", ANSWER_MS);",
+      "}",
+      "",
+      "function since(kind, from) { let s = Number(device.recall(\"since.\" + kind)); return s > from ? s : from; }",
+      "function moved(kind, to) { device.remember(\"since.\" + kind, String(Math.floor(to))); }",
+      "",
+      "// Minutes of eight bytes: kind, intensity, steps, heart rate, ?, sleep, deep sleep, REM sleep.",
+      "const NOT_WORN = [115, 118], SLEEP = 120, ROWS = 2880;",
+      "",
+      "function* copyActivity(from, to) {",
+      "  var cursor = since(ACTIVITY, from);",
+      "  for (var round = 0; round < 30 && cursor < to - 60; round++) {",
+      "    var got = yield fetch(ACTIVITY, cursor);",
+      "    if (!got) return;",
+      "    if (!got.ok) { yield done(true); return; }",
+      "    var count = Math.floor(got.size / 8);",
+      "    for (var at = 0; at < count; at += ROWS) {",
+      "      minutes(got.start + at * 60, files.rows(\"fetch\", at * 8, 8, Math.min(ROWS, count - at), [[0, \"UINT8\"], [2, \"UINT8\"], [3, \"UINT8\"], [6, \"UINT8\"], [7, \"UINT8\"]]));",
+      "      yield sleep(100);",
+      "    }",
+      "    yield done(false);",
+      "    var next = got.start + count * 60;",
+      "    if (next <= cursor) return;",
+      "    cursor = next;",
+      "    moved(ACTIVITY, cursor);",
+      "  }",
+      "}",
+      "",
+      "function minutes(t0, rows) {",
+      "  let out = [], nights = [], last = null;",
+      "  rows.forEach((r, i) => {",
+      "    let time = t0 + i * 60, kind = r[0];",
+      "    if (NOT_WORN.indexOf(kind) >= 0) { last = null; return; }",
+      "    let m = { time: time };",
+      "    if (r[1] > 0) m.steps = r[1];",
+      "    if (sensible(r[2])) m.heartRate = r[2];",
+      "    if (m.steps !== undefined || m.heartRate !== undefined) out.push(m);",
+      "    // Gadgetbridge's guess of the stage, which seems to match what the watch shows.",
+      "    let stage = kind !== SLEEP ? null : (r[4] & 127) > 55 ? \"REM\" : (r[3] & 127) > 42 ? \"DEEP\" : \"LIGHT\";",
+      "    if (stage === null) { last = null; return; }",
+      "    if (last && last.stage === stage && last.end === time) last.end = time + 60;",
+      "    else { last = { start: time, end: time + 60, stage: stage }; nights.push(last); }",
+      "  });",
+      "  if (out.length) watch.minutes(out);",
+      "  if (nights.length) watch.sleep(nights);",
+      "}",
+      "",
+      "// One byte a minute; 255 is none.",
+      "function* copyStress(from, to) {",
+      "  var cursor = since(STRESS, from);",
+      "  for (var round = 0; round < 10 && cursor < to - 60; round++) {",
+      "    var got = yield fetch(STRESS, cursor);",
+      "    if (!got) return;",
+      "    if (!got.ok) { yield done(true); return; }",
+      "    var out = [];",
+      "    files.rows(\"fetch\", 0, 1, Math.min(got.size, 20000), [[0, \"UINT8\"]]).forEach((r, i) => { if (r[0] <= 100) out.push({ time: got.start + i * 60, stress: r[0] }); });",
+      "    if (out.length) watch.minutes(out);",
+      "    yield done(false);",
+      "    var next = got.start + got.size * 60;",
+      "    if (next <= cursor) return;",
+      "    cursor = next;",
+      "    moved(STRESS, cursor);",
+      "  }",
+      "}",
+      "",
+      "// A version byte (2), then 65 bytes each: the time, the value (+128 when measured by itself) and 60 more.",
+      "function* copyOxygen(from, to) {",
+      "  var got = yield fetch(OXYGEN, since(OXYGEN, from));",
+      "  if (!got) return;",
+      "  var b = files.part(\"fetch\", 0, 1);",
+      "  if (!got.ok || b[0] !== 2) { yield done(true); return; }",
+      "  var out = [], last = 0;",
+      "  files.rows(\"fetch\", 1, 65, 2000, [[0, \"UINT32\"], [4, \"UINT8\"]]).forEach(r => {",
+      "    let value = r[1] & 127;",
+      "    if (value >= 70 && value <= 100) out.push({ time: r[0] - r[0] % 60, oxygen: value });",
+      "    last = Math.max(last, r[0]);",
+      "  });",
+      "  if (out.length) watch.minutes(out);",
+      "  yield done(false);",
+      "  if (last) moved(OXYGEN, last + 60);",
+      "}",
+      "",
+      "// Six bytes each: the time, the offset of its time zone and the resting heart rate of that day.",
+      "function* copyResting(from, to) {",
+      "  var got = yield fetch(RESTING, since(RESTING, from));",
+      "  if (!got) return;",
+      "  if (!got.ok) { yield done(true); return; }",
+      "  var rows = files.rows(\"fetch\", 0, 6, 2000, [[0, \"UINT32\"], [5, \"UINT8\"]]);",
+      "  yield done(false);",
+      "  // One a day; a call may do only so many things.",
+      "  for (var i = 0; i < rows.length; i++) {",
+      "    if (sensible(rows[i][1])) watch.day({ time: rows[i][0], restingHeartRate: rows[i][1] });",
+      "    if (i % 50 === 49) yield sleep(100);",
+      "  }",
+      "  if (rows.length) moved(RESTING, rows[rows.length - 1][0] + 60);",
+      "}",
+      "",
+      "// ---- workouts: a summary (two bytes, then protocol buffers), then the details with the route and heart rate ----",
+      "",
+      "// Zepp OS sport types, with what KinAttic makes of them. In the third place: on a treadmill.",
+      "const SPORTS = {",
+      "  0x01: [\"RUNNING\", \"Run\"], 0x02: [\"RUNNING\", \"Treadmill run\", true], 0x03: [\"WALKING\", \"Walk\"], 0x04: [\"CYCLING\", \"Cycling\"],",
+      "  0x05: [\"OTHER\", \"Workout\"], 0x06: [\"SWIMMING\", \"Pool swim\"], 0x07: [\"SWIMMING\", \"Open water swim\"], 0x08: [\"CYCLING_INDOOR\", \"Indoor cycling\"],",
+      "  0x09: [\"OTHER\", \"Elliptical\"], 0x0F: [\"HIKING\", \"Hike\"], 0x11: [\"OTHER\", \"Tennis\"], 0x15: [\"OTHER\", \"Jump rope\"],",
+      "  0x17: [\"OTHER\", \"Rowing machine\"], 0x18: [\"OTHER\", \"Workout\"], 0x31: [\"OTHER\", \"HIIT\"], 0x32: [\"STRENGTH\", \"Core training\"],",
+      "  0x34: [\"STRENGTH\", \"Strength training\"], 0x35: [\"OTHER\", \"Stretching\"], 0x36: [\"OTHER\", \"Stair climber\"], 0x3C: [\"OTHER\", \"Yoga\"],",
+      "  0x3D: [\"OTHER\", \"Pilates\"], 0x4C: [\"OTHER\", \"Dance\"], 0x55: [\"OTHER\", \"Basketball\"], 0x58: [\"OTHER\", \"Volleyball\"],",
+      "  0x59: [\"OTHER\", \"Table tennis\"], 0x5C: [\"OTHER\", \"Badminton\"], 0x61: [\"OTHER\", \"Boxing\"], 0x6D: [\"OTHER\", \"Aerobics\"],",
+      "  0x82: [\"OTHER\", \"Cross training\"], 0x83: [\"WALKING\", \"Race walking\"], 0x8F: [\"CYCLING_INDOOR\", \"Spinning\"], 0xA4: [\"OTHER\", \"Futsal\"],",
+      "  0xBF: [\"OTHER\", \"Soccer\"]",
+      "};",
+      "",
+      "// Protocol buffers: { field: [value, ...] }, where a value is a number, or for a nested message its bytes.",
+      "function protobuf(b) {",
+      "  let out = {}, at = 0;",
+      "  let varint = () => {",
+      "    // The low 32 bits are enough for every number read here, and exact.",
+      "    let low = 0, scale = 1, byte;",
+      "    do { if (at >= b.length) throw problem(\"a number is cut off\"); byte = b[at++]; if (scale < 4294967296) low += (byte & 127) * scale; scale *= 128; } while (byte & 128);",
+      "    return low % 4294967296;",
+      "  };",
+      "  while (at < b.length) {",
+      "    let tag = varint(), field = Math.floor(tag / 8), type = tag & 7, v;",
+      "    if (type === 0) v = varint();",
+      "    else if (type === 1) { v = b.slice(at, at + 8); at += 8; }",
+      "    else if (type === 2) { let n = varint(); v = b.slice(at, at + n); at += n; }",
+      "    else if (type === 5) { v = le(b, at, 4); at += 4; }",
+      "    else throw problem(\"a field of type \" + type);",
+      "    if (at > b.length) throw problem(\"a field is cut off\");",
+      "    (out[field] = out[field] || []).push(v);",
+      "  }",
+      "  return out;",
+      "}",
+      "",
+      "function float32(v) {",
+      "  let e = (v >>> 23) & 255, m = v & 0x7FFFFF, sign = v >>> 31 ? -1 : 1;",
+      "  if (e === 255) return NaN;",
+      "  return sign * (e === 0 ? m * Math.pow(2, -149) : (1 + m / 8388608) * Math.pow(2, e - 127));",
+      "}",
+      "",
+      "function summary(raw, start) {",
+      "  let top = protobuf(raw.slice(2));",
+      "  let part = n => top[n] && Array.isArray(top[n][0]) ? protobuf(top[n][0]) : {};",
+      "  let one = (m, n) => m[n] ? m[n][0] : undefined;",
+      "  let int = v => v === undefined ? undefined : signed(v, 32);",
+      "  let type = int(one(part(3), 1)), time = part(7), steps = part(11), heart = part(19);",
+      "  let sport = SPORTS[type] || [\"OTHER\", \"Workout\"];",
+      "  let total = int(one(time, 1)) || 0;",
+      "  let w = { start: start, end: start + Math.max(total, 1), sport: sport[0], name: sport[1], treadmill: sport[2] === true, heartRate: [] };",
+      "  let positive = v => v !== undefined && v > 0 && isFinite(v) ? v : undefined;",
+      "  w.activeS = positive(int(one(time, 2)));",
+      "  if (w.activeS > total) delete w.activeS;",
+      "  w.distanceM = positive(float32(one(part(4), 1) || 0));",
+      "  w.steps = positive(int(one(steps, 4)));",
+      "  let cadence = positive(float32(one(steps, 1) || 0));",
+      "  if (cadence) w.cadenceAvg = Math.round(cadence * 60);",
+      "  w.heartRateAvg = sensible(int(one(heart, 1))) || undefined;",
+      "  w.heartRateMax = sensible(int(one(heart, 2))) || undefined;",
+      "  w.kcal = positive(int(one(part(16), 1)));",
+      "  let gain = positive(int(one(part(13), 5)));",
+      "  if (gain) w.climbM = gain / 100;",
+      "  Object.keys(w).forEach(k => { if (w[k] === undefined) delete w[k]; });",
+      "  device.log(\"workout \" + start + \": type \" + type + \", \" + total + \" s\");",
+      "  return w;",
+      "}",
+      "",
+      "// Entries of type, length and value. Times are a time in ms, then offsets from it in ms; positions in 1/3,000,000 degree.",
+      "const DETAIL_LENGTHS = { 1: 12, 2: 20, 3: 8, 4: 4, 5: 8, 7: 6, 8: 3 };",
+      "const PART = 16384;",
+      "",
+      "function* details(w, size) {",
+      "  var state = { time: w.start * 1000, offset: 0, lat: null, lon: null, alt: null, point: null };",
+      "  w.route = [];",
+      "  var b = [], read = 0;",
+      "  while (read < size || b.length >= 2) {",
+      "    if (read < size && b.length < PART) {",
+      "      b = b.concat(files.part(\"fetch\", read, PART));",
+      "      read = Math.min(size, read + PART);",
+      "    }",
+      "    var used = entries(b, w, state, read >= size);",
+      "    b = b.slice(used);",
+      "    if (used === 0 && read >= size) break;",
+      "    yield sleep(100);",
+      "  }",
+      "  if (w.route.length < 2) delete w.route;",
+      "}",
+      "",
+      "// Reads whole entries of b; returns how many bytes it used.",
+      "function entries(b, w, s, last) {",
+      "  let at = 0;",
+      "  while (at + 2 <= b.length) {",
+      "    let type = b[at], n = b[at + 1];",
+      "    if (at + 2 + n > b.length) break;",
+      "    let v = b.slice(at + 2, at + 2 + n);",
+      "    at += 2 + n;",
+      "    if (DETAIL_LENGTHS[type] !== n) continue;",
+      "    if (type === 1) { s.time = le(v, 4, 4) + le(v, 8, 4) * 4294967296; s.offset = 0; continue; }",
+      "    if (type !== 2) s.offset = signed(le(v, 0, 2), 16);",
+      "    let t = Math.round((s.time + s.offset) / 1000);",
+      "    if (type === 2) { s.lon = signed(le(v, 6, 4), 32); s.lat = signed(le(v, 10, 4), 32); point(w, s, t); }",
+      "    else if (type === 3 && s.lat !== null) { s.lon += signed(le(v, 2, 2), 16); s.lat += signed(le(v, 4, 2), 16); point(w, s, t); }",
+      "    else if (type === 7) { s.alt = signed(le(v, 2, 4), 32) / 100; if (s.point && Math.abs(s.point[0] - t) <= 1) s.point[3] = s.alt; }",
+      "    else if (type === 8 && sensible(v[2])) w.heartRate.push([t, v[2]]);",
+      "  }",
+      "  return last ? b.length : at;",
+      "}",
+      "",
+      "function point(w, s, t) {",
+      "  let lat = s.lat / 3000000, lon = s.lon / 3000000;",
+      "  if (Math.abs(lat) > 90 || Math.abs(lon) > 180 || (Math.abs(lat) < 0.01 && Math.abs(lon) < 0.01)) return;",
+      "  if (s.point && s.point[1] === lat && s.point[2] === lon) return;",
+      "  s.point = [t, lat, lon, s.alt === null ? undefined : s.alt];",
+      "  if (s.alt === null) s.point.pop();",
+      "  w.route.push(s.point);",
+      "}",
+      "",
+      "function* copyWorkouts(from) {",
+      "  var cursor = since(SUMMARY, from), lastStart = null;",
+      "  for (var n = 0; n < 20; n++) {",
+      "    var got = yield fetch(SUMMARY, cursor);",
+      "    if (!got) return;",
+      "    if (!got.ok || got.size < 2 || got.start === lastStart) { yield done(true); return; }",
+      "    lastStart = got.start;",
+      "    var w = summary(files.part(\"fetch\", 0, 65536), got.start);",
+      "    yield done(false);",
+      "    if (!watch.isCopied(\"workout/\" + w.start)) yield copyWorkout(w);",
+      "    cursor = Math.max(w.end, cursor + 60);",
+      "    moved(SUMMARY, cursor);",
+      "  }",
+      "}",
+      "",
+      "function* copyWorkout(w) {",
+      "  // The route and heart rate are an extra: a workout without them is still worth having, and is asked for again next time.",
+      "  var complete = false;",
+      "  try {",
+      "    var got = yield fetch(DETAILS, w.start);",
+      "    if (got && got.ok) {",
+      "      yield details(w, got.size);",
+      "      complete = true;",
+      "    }",
+      "    if (got) yield done(!complete);",
+      "  } catch (e) { device.log(\"details of \" + w.start + \": \" + reason(e)); }",
+      "  if (!w.heartRate.length) delete w.heartRate;",
+      "  device.log(\"workout \" + w.start + \": \" + (w.heartRate || []).length + \" heart rates, \" + (w.route || []).length + \" route points\");",
+      "  watch.workout(w);",
+      "  if (complete) watch.copied(\"workout/\" + w.start);",
+      "}",
+      "",
+      "// ---- syncing ----",
+      "",
+      "function* sync(since) {",
+      "  try {",
+      "    var to = seconds(), from = since > 0 ? Math.floor(since) : to - FIRST_DAYS * DAY_S;",
+      "    watch.progress(0);",
+      "    yield copyActivity(from, to);",
+      "    watch.progress(0.4);",
+      "    yield attempt(copyStress(from, to));",
+      "    yield attempt(copyOxygen(from, to));",
+      "    yield attempt(copyResting(from, to));",
+      "    watch.progress(0.6);",
+      "    yield copyWorkouts(from);",
+      "    send(BATTERY, [3]);",
+      "    watch.synced();",
+      "  } catch (e) {",
+      "    fetching = null;",
+      "    device.log(\"sync: \" + reason(e));",
+      "    watch.syncFailed(SYNC_FAILED);",
+      "  }",
+      "  syncing = false;",
+      "}",
+      "",
+      "function onSync(since) {",
+      "  if (syncing || !ready) return;",
+      "  syncing = true;",
+      "  start(sync(since));",
+      "}",
+      "",
+      "// The engine keeps a const of a loop at its first value, so functions use let. It loses a let inside of a block of a",
+      "// generator while that waits, so generators use var, and it takes what follows a comma after yield as part of it, so a",
+      "// yield is the last thing of a statement.",
+      "",
+      "// Work that waits for the watch is a generator. It yields what it waits for and goes on with the answer, or with",
+      "// null when none came in time; it can also yield another generator, and goes on with what that returns. (Not with",
+      "// yield*, through which the engine cannot pass errors on.)",
+      "//",
+      "// The app has one timer for a script, so these alarms share it.",
+      "let alarms = [];",
+      "let armed = 0;",
+      "",
+      "function later(ms, run) {",
+      "  let alarm = { at: device.now() + ms, run: run };",
+      "  alarms.push(alarm);",
+      "  arm();",
+      "  return alarm;",
+      "}",
+      "",
+      "function never(alarm) { alarms = alarms.filter(a => a !== alarm); }",
+      "",
+      "function arm() {",
+      "  if (alarms.length === 0) return;",
+      "  let next = alarms.reduce((t, a) => Math.min(t, a.at), Infinity);",
+      "  // One that rings too early only looks around and is set again.",
+      "  if (armed !== 0 && armed <= next) return;",
+      "  let ms = Math.max(100, Math.min(60000, next - device.now()));",
+      "  armed = device.now() + ms;",
+      "  device.timer(ms);",
+      "}",
+      "",
+      "function onTimer() {",
+      "  armed = 0;",
+      "  let now = device.now();",
+      "  let due = alarms.filter(a => a.at <= now);",
+      "  alarms = alarms.filter(a => a.at > now);",
+      "  due.forEach(a => a.run());",
+      "  arm();",
+      "}",
+      "",
+      "const waits = {};",
+      "",
+      "function until(what, ms) { return { what: what, ms: ms }; }",
+      "function sleep(ms) { return { what: \"nothing\", ms: ms }; }",
+      "",
+      "function start(work) { go([work], undefined, false); }",
+      "",
+      "// Goes on with the last of [work], which are generators that wait for each other, until it waits for the watch.",
+      "function go(work, answer, failed) {",
+      "  while (true) {",
+      "    let last = work[work.length - 1], next = null;",
+      "    try { next = failed ? last.throw(answer) : last.next(answer); } catch (e) { next = { done: true, value: e, failed: true }; }",
+      "    answer = next.value;",
+      "    failed = next.failed === true;",
+      "    if (next.done) {",
+      "      work.pop();",
+      "      if (work.length > 0) continue;",
+      "      if (failed) throw answer;",
+      "      return;",
+      "    }",
+      "    if (answer.what === undefined) { work.push(answer); answer = undefined; continue; }",
+      "    let wait = { work: work, what: answer.what };",
+      "    wait.alarm = later(answer.ms, () => { if (waits[wait.what] === wait) delete waits[wait.what]; go(work, null, false); });",
+      "    waits[wait.what] = wait;",
+      "    return;",
+      "  }",
+      "}",
+      "",
+      "function tell(what, answer) {",
+      "  let wait = waits[what];",
+      "  if (!wait) return false;",
+      "  delete waits[what];",
+      "  never(wait.alarm);",
+      "  go(wait.work, answer, false);",
+      "  return true;",
+      "}",
+      "",
+      "// What went wrong is thrown as { why: text }.",
+      "function problem(why) { return { why: why }; }",
+      "",
+      "function reason(e) { return e && e.why ? e.why : String(e); }",
+      "",
+      "// Does one thing; that it failed goes in the log and is not the end of the rest.",
+      "function* attempt(work) {",
+      "  try { return yield work; } catch (e) { device.log(\"not done: \" + reason(e)); return null; }",
+      "}",
+      "",
+      "function plainText(b) {",
+      "  try { return decodeURIComponent(b.map(x => \"%\" + (x < 16 ? \"0\" : \"\") + x.toString(16)).join(\"\")).trim(); }",
+      "  catch (e) { return b.map(x => String.fromCharCode(x)).join(\"\").trim(); }",
+      "}"
+     ],
+     "tests": [
+      {
+       "name": "Takes the auth key",
+       "steps": [
+        {
+         "on": "pair"
+        },
+        {
+         "expect": "ask"
+        },
+        {
+         "on": "answer",
+         "text": "0123456789abcdef0123456789abcdef"
+        },
+        {
+         "expect": "paired"
+        }
+       ]
+      },
+      {
+       "name": "Copies a night, a day and a match, then live heart rate",
+       "remembered": {
+        "authKey": "0123456789abcdef0123456789abcdef",
+        "private": "0102030405060708090a0b0c0d0e0f101112131415161718",
+        "public": "a1e4ad02c2a44ea24152962c140ea063c69b2e5c07000000cd5073a06d67b78a3bc5f519ab85fb9cf5855dc801000000"
+       },
+       "steps": [
+        {
+         "on": "connect"
+        },
+        {
+         "expect": "subscribe",
+         "at": "read"
+        },
+        {
+         "expect": "subscribe",
+         "at": "fetch"
+        },
+        {
+         "expect": "subscribe",
+         "at": "data"
+        },
+        {
+         "expect": "subscribe",
+         "at": "heart"
+        },
+        {
+         "expect": "write",
+         "at": "write",
+         "hex": "030100010034000000820004020002A1E4AD02C2A44EA241"
+        },
+        {
+         "expect": "write",
+         "at": "write",
+         "hex": "030000010152962C140EA063C69B2E5C07000000CD5073A0"
+        },
+        {
+         "expect": "write",
+         "at": "write",
+         "hex": "03000001026D67B78A3BC5F519AB85FB9CF5855DC8010000"
+        },
+        {
+         "expect": "write",
+         "at": "write",
+         "hex": "030600010300"
+        },
+        {
+         "expect": "timer",
+         "ms": 10000
+        },
+        {
+         "on": "notify",
+         "at": "read",
+         "hex": "0307000100430000008200100401A0A1A2A3A4A5A6A7A8A9AAABACADAEAF513942445C51F2684CA6E07624BA1DCE2A7AE7CF070000001FBF83A97A3655C1A6D75249275F67B59D32543E01000000"
+        },
+        {
+         "expect": "write",
+         "at": "read",
+         "hex": "0400010100"
+        },
+        {
+         "expect": "timer",
+         "ms": 100
+        },
+        {
+         "on": "timer"
+        },
+        {
+         "expect": "timer",
+         "ms": 100
+        },
+        {
+         "on": "timer"
+        },
+        {
+         "expect": "timer",
+         "ms": 100
+        },
+        {
+         "on": "timer"
+        },
+        {
+         "expect": "timer",
+         "ms": 100
+        },
+        {
+         "on": "timer"
+        },
+        {
+         "expect": "timer",
+         "ms": 100
+        },
+        {
+         "on": "timer"
+        },
+        {
+         "expect": "timer",
+         "ms": 100
+        },
+        {
+         "on": "timer"
+        },
+        {
+         "expect": "timer",
+         "ms": 100
+        },
+        {
+         "on": "timer"
+        },
+        {
+         "expect": "timer",
+         "ms": 100
+        },
+        {
+         "on": "timer"
+        },
+        {
+         "expect": "timer",
+         "ms": 100
+        },
+        {
+         "on": "timer"
+        },
+        {
+         "expect": "timer",
+         "ms": 100
+        },
+        {
+         "on": "timer"
+        },
+        {
+         "expect": "timer",
+         "ms": 100
+        },
+        {
+         "on": "timer"
+        },
+        {
+         "expect": "timer",
+         "ms": 100
+        },
+        {
+         "on": "timer"
+        },
+        {
+         "expect": "timer",
+         "ms": 100
+        },
+        {
+         "on": "timer"
+        },
+        {
+         "expect": "timer",
+         "ms": 100
+        },
+        {
+         "on": "timer"
+        },
+        {
+         "expect": "timer",
+         "ms": 100
+        },
+        {
+         "on": "timer"
+        },
+        {
+         "expect": "timer",
+         "ms": 100
+        },
+        {
+         "on": "timer"
+        },
+        {
+         "expect": "timer",
+         "ms": 100
+        },
+        {
+         "on": "timer"
+        },
+        {
+         "expect": "timer",
+         "ms": 100
+        },
+        {
+         "on": "timer"
+        },
+        {
+         "expect": "timer",
+         "ms": 100
+        },
+        {
+         "on": "timer"
+        },
+        {
+         "expect": "write",
+         "at": "write",
+         "hex": "030100020021000000820005ECE158FF91C99FCF1B779467"
+        },
+        {
+         "expect": "write",
+         "at": "write",
+         "hex": "030000020170D3A8F94AAC541F1004FAE102128CD070D8F8"
+        },
+        {
+         "expect": "write",
+         "at": "write",
+         "hex": "030600020276"
+        },
+        {
+         "expect": "timer",
+         "ms": 10000
+        },
+        {
+         "on": "notify",
+         "at": "read",
+         "hex": "0307000200030000008200100501"
+        },
+        {
+         "expect": "write",
+         "at": "read",
+         "hex": "0400020100"
+        },
+        {
+         "expect": "write",
+         "at": "time",
+         "hex": "EA07010100000104000800"
+        },
+        {
+         "expect": "write",
+         "at": "write",
+         "hex": "030700030001000000150001"
+        },
+        {
+         "expect": "write",
+         "at": "write",
+         "hex": "030700040001000000000003"
+        },
+        {
+         "on": "notify",
+         "at": "read",
+         "hex": "030700030003000000150002F400"
+        },
+        {
+         "expect": "write",
+         "at": "read",
+         "hex": "0400030100"
+        },
+        {
+         "on": "notify",
+         "at": "read",
+         "hex": "03070004000F00000000000404001500001D0001290001820000"
+        },
+        {
+         "expect": "write",
+         "at": "read",
+         "hex": "0400040100"
+        },
+        {
+         "expect": "write",
+         "at": "write",
+         "hex": "030F00050001000000290027BF9FD3A913EAB055E5B8C88CC6C631"
+        },
+        {
+         "expect": "timer",
+         "ms": 3000
+        },
+        {
+         "on": "notify",
+         "at": "read",
+         "hex": "030F000500150000002900455794F7E39C065B6937E5C4EEB70D3DF72D659D3CAE2591A1AEA4C43D4B8F03"
+        },
+        {
+         "expect": "write",
+         "at": "read",
+         "hex": "0400050100"
+        },
+        {
+         "expect": "read",
+         "at": "name"
+        },
+        {
+         "on": "read",
+         "at": "name",
+         "hex": "416D617A66697420416374697665204D6178"
+        },
+        {
+         "expect": "read",
+         "at": "software"
+        },
+        {
+         "on": "read",
+         "at": "software",
+         "hex": "332E31382E352E31"
+        },
+        {
+         "expect": "ready",
+         "text": "Amazfit Active Max"
+        },
+        {
+         "on": "timer"
+        },
+        {
+         "on": "sync",
+         "value": 0.0
+        },
+        {
+         "expect": "progress"
+        },
+        {
+         "expect": "write",
+         "at": "fetch",
+         "hex": "0101E9070C1900000000"
+        },
+        {
+         "expect": "timer",
+         "ms": 20000
+        },
+        {
+         "on": "notify",
+         "at": "fetch",
+         "hex": "100101F0000000E9070C1F17000000"
+        },
+        {
+         "expect": "write",
+         "at": "fetch",
+         "hex": "02"
+        },
+        {
+         "on": "notify",
+         "at": "data",
+         "hex": "0078000034001E0A0078000034001E0A0078000034001E0A0078000034001E0A0078000034001E0A0078000032001E3C0078000032001E3C0078000032001E3C0078000032001E3C007800003A001E0A467800003A001E0A460128505A00000000012850"
+        },
+        {
+         "on": "notify",
+         "at": "data",
+         "hex": "015A000000000128505A000000000128505A000000000128505A000000000128505A000000000128505A000000000128505A000000000128505A00000000012850FF000000000128505A000000000128505A000000000128505A000000000128505A0000"
+        },
+        {
+         "on": "notify",
+         "at": "data",
+         "hex": "02000073000000000000000128505A000000000128505A000000000128505A000000000128505A00000000"
+        },
+        {
+         "on": "notify",
+         "at": "fetch",
+         "hex": "100201DA842D78"
+        },
+        {
+         "expect": "minutes",
+         "data": [
+          {
+           "time": 1767222000,
+           "heartRate": 52
+          },
+          {
+           "time": 1767222060,
+           "heartRate": 52
+          },
+          {
+           "time": 1767222120,
+           "heartRate": 52
+          },
+          {
+           "time": 1767222180,
+           "heartRate": 52
+          },
+          {
+           "time": 1767222240,
+           "heartRate": 52
+          },
+          {
+           "time": 1767222300,
+           "heartRate": 50
+          },
+          {
+           "time": 1767222360,
+           "heartRate": 50
+          },
+          {
+           "time": 1767222420,
+           "heartRate": 50
+          },
+          {
+           "time": 1767222480,
+           "heartRate": 50
+          },
+          {
+           "time": 1767222540,
+           "heartRate": 58
+          },
+          {
+           "time": 1767222600,
+           "heartRate": 58
+          },
+          {
+           "time": 1767222660,
+           "steps": 80,
+           "heartRate": 90
+          },
+          {
+           "time": 1767222720,
+           "steps": 80,
+           "heartRate": 90
+          },
+          {
+           "time": 1767222780,
+           "steps": 80,
+           "heartRate": 90
+          },
+          {
+           "time": 1767222840,
+           "steps": 80,
+           "heartRate": 90
+          },
+          {
+           "time": 1767222900,
+           "steps": 80,
+           "heartRate": 90
+          },
+          {
+           "time": 1767222960,
+           "steps": 80,
+           "heartRate": 90
+          },
+          {
+           "time": 1767223020,
+           "steps": 80,
+           "heartRate": 90
+          },
+          {
+           "time": 1767223080,
+           "steps": 80,
+           "heartRate": 90
+          },
+          {
+           "time": 1767223140,
+           "steps": 80,
+           "heartRate": 90
+          },
+          {
+           "time": 1767223200,
+           "steps": 80
+          },
+          {
+           "time": 1767223260,
+           "steps": 80,
+           "heartRate": 90
+          },
+          {
+           "time": 1767223320,
+           "steps": 80,
+           "heartRate": 90
+          },
+          {
+           "time": 1767223380,
+           "steps": 80,
+           "heartRate": 90
+          },
+          {
+           "time": 1767223440,
+           "steps": 80,
+           "heartRate": 90
+          },
+          {
+           "time": 1767223560,
+           "steps": 80,
+           "heartRate": 90
+          },
+          {
+           "time": 1767223620,
+           "steps": 80,
+           "heartRate": 90
+          },
+          {
+           "time": 1767223680,
+           "steps": 80,
+           "heartRate": 90
+          },
+          {
+           "time": 1767223740,
+           "steps": 80,
+           "heartRate": 90
+          }
+         ]
+        },
+        {
+         "expect": "sleep",
+         "data": [
+          {
+           "start": 1767222000,
+           "end": 1767222300,
+           "stage": "LIGHT"
+          },
+          {
+           "start": 1767222300,
+           "end": 1767222540,
+           "stage": "DEEP"
+          },
+          {
+           "start": 1767222540,
+           "end": 1767222660,
+           "stage": "REM"
+          }
+         ]
+        },
+        {
+         "expect": "timer",
+         "ms": 100
+        },
+        {
+         "on": "timer"
+        },
+        {
+         "expect": "write",
+         "at": "fetch",
+         "hex": "0301"
+        },
+        {
+         "expect": "timer",
+         "ms": 10000
+        },
+        {
+         "on": "notify",
+         "at": "fetch",
+         "hex": "100301"
+        },
+        {
+         "expect": "write",
+         "at": "fetch",
+         "hex": "0101E9070C1F171E0000"
+        },
+        {
+         "on": "notify",
+         "at": "fetch",
+         "hex": "10010100000000E9070C1F171E0000"
+        },
+        {
+         "expect": "write",
+         "at": "fetch",
+         "hex": "0309"
+        },
+        {
+         "on": "notify",
+         "at": "fetch",
+         "hex": "100301"
+        },
+        {
+         "expect": "progress"
+        },
+        {
+         "expect": "write",
+         "at": "fetch",
+         "hex": "0113E9070C1900000000"
+        },
+        {
+         "on": "notify",
+         "at": "fetch",
+         "hex": "10010105000000E9070C1F17000000"
+        },
+        {
+         "expect": "write",
+         "at": "fetch",
+         "hex": "02"
+        },
+        {
+         "on": "notify",
+         "at": "data",
+         "hex": "001423FF6532"
+        },
+        {
+         "on": "notify",
+         "at": "fetch",
+         "hex": "100201003C008F"
+        },
+        {
+         "expect": "minutes",
+         "data": [
+          {
+           "time": 1767222000,
+           "stress": 20
+          },
+          {
+           "time": 1767222060,
+           "stress": 35
+          },
+          {
+           "time": 1767222240,
+           "stress": 50
+          }
+         ]
+        },
+        {
+         "expect": "write",
+         "at": "fetch",
+         "hex": "0301"
+        },
+        {
+         "on": "notify",
+         "at": "fetch",
+         "hex": "100301"
+        },
+        {
+         "expect": "write",
+         "at": "fetch",
+         "hex": "0113E9070C1F17050000"
+        },
+        {
+         "on": "notify",
+         "at": "fetch",
+         "hex": "10010100000000E9070C1F17050000"
+        },
+        {
+         "expect": "write",
+         "at": "fetch",
+         "hex": "0309"
+        },
+        {
+         "on": "notify",
+         "at": "fetch",
+         "hex": "100301"
+        },
+        {
+         "expect": "write",
+         "at": "fetch",
+         "hex": "0125E9070C1900000000"
+        },
+        {
+         "on": "notify",
+         "at": "fetch",
+         "hex": "10010142000000E9070C1F17000000"
+        },
+        {
+         "expect": "write",
+         "at": "fetch",
+         "hex": "02"
+        },
+        {
+         "on": "notify",
+         "at": "data",
+         "hex": "00026DAB5569E1000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+        },
+        {
+         "on": "notify",
+         "at": "fetch",
+         "hex": "100201B9433D2F"
+        },
+        {
+         "expect": "minutes",
+         "data": [
+          {
+           "time": 1767222120,
+           "oxygen": 97
+          }
+         ]
+        },
+        {
+         "expect": "write",
+         "at": "fetch",
+         "hex": "0301"
+        },
+        {
+         "on": "notify",
+         "at": "fetch",
+         "hex": "100301"
+        },
+        {
+         "expect": "write",
+         "at": "fetch",
+         "hex": "013AE9070C1900000000"
+        },
+        {
+         "on": "notify",
+         "at": "fetch",
+         "hex": "10010106000000E9070C1F17000000"
+        },
+        {
+         "expect": "write",
+         "at": "fetch",
+         "hex": "02"
+        },
+        {
+         "on": "notify",
+         "at": "data",
+         "hex": "00A06455690434"
+        },
+        {
+         "on": "notify",
+         "at": "fetch",
+         "hex": "1002014E5F613A"
+        },
+        {
+         "expect": "write",
+         "at": "fetch",
+         "hex": "0301"
+        },
+        {
+         "on": "notify",
+         "at": "fetch",
+         "hex": "100301"
+        },
+        {
+         "expect": "day",
+         "data": {
+          "time": 1767204000,
+          "restingHeartRate": 52
+         }
+        },
+        {
+         "expect": "progress"
+        },
+        {
+         "expect": "write",
+         "at": "fetch",
+         "hex": "0105E9070C1900000000"
+        },
+        {
+         "on": "notify",
+         "at": "fetch",
+         "hex": "10010153000000E9070C1F16000000"
+        },
+        {
+         "expect": "write",
+         "at": "fetch",
+         "hex": "02"
+        },
+        {
+         "on": "notify",
+         "at": "data",
+         "hex": "0000800A03312E30121108E0B9D6CA0630A0D098BBFFFFFFFFFF011A0308BF0122050D00401C453A0608880E10900D5A0D0D00000040150000404020C4136A0328B00982010308D8049A010808960110B6011850"
+        },
+        {
+         "on": "notify",
+         "at": "fetch",
+         "hex": "1002018643EDAC"
+        },
+        {
+         "expect": "write",
+         "at": "fetch",
+         "hex": "0301"
+        },
+        {
+         "on": "notify",
+         "at": "fetch",
+         "hex": "100301"
+        },
+        {
+         "expect": "write",
+         "at": "fetch",
+         "hex": "0106E9070C1F16000000"
+        },
+        {
+         "on": "notify",
+         "at": "fetch",
+         "hex": "1001015E000000E9070C1F16000000"
+        },
+        {
+         "expect": "write",
+         "at": "fetch",
+         "hex": "02"
+        },
+        {
+         "on": "notify",
+         "at": "data",
+         "hex": "00010C0000000000CB6C769B0100000214000000000000A06D0E02E0D799080000000000000706000020CB00000803E8038C0308D0071E001E000200630201020803B80B960508B80B780064002C010308A00F1E00E2FF0200040488130600"
+        },
+        {
+         "on": "notify",
+         "at": "fetch",
+         "hex": "100201F9ED76E4"
+        },
+        {
+         "expect": "timer",
+         "ms": 100
+        },
+        {
+         "on": "timer"
+        },
+        {
+         "expect": "write",
+         "at": "fetch",
+         "hex": "0301"
+        },
+        {
+         "expect": "timer",
+         "ms": 10000
+        },
+        {
+         "on": "notify",
+         "at": "fetch",
+         "hex": "100301"
+        },
+        {
+         "expect": "workout",
+         "data": {
+          "start": 1767218400,
+          "end": 1767220200,
+          "sport": "OTHER",
+          "name": "Soccer",
+          "treadmill": false,
+          "heartRate": [
+           [
+            1767218401,
+            140
+           ],
+           [
+            1767218403,
+            150
+           ]
+          ],
+          "activeS": 1680,
+          "distanceM": 2500,
+          "steps": 2500,
+          "cadenceAvg": 120,
+          "heartRateAvg": 150,
+          "heartRateMax": 182,
+          "kcal": 600,
+          "climbM": 12,
+          "route": [
+           [
+            1767218400,
+            48.1,
+            11.5,
+            520
+           ],
+           [
+            1767218402,
+            48.10001,
+            11.50001,
+            520
+           ],
+           [
+            1767218404,
+            48.1,
+            11.50002,
+            520
+           ]
+          ]
+         }
+        },
+        {
+         "expect": "copied",
+         "text": "workout/1767218400"
+        },
+        {
+         "expect": "write",
+         "at": "fetch",
+         "hex": "0105E9070C1F161E0000"
+        },
+        {
+         "on": "notify",
+         "at": "fetch",
+         "hex": "10010100000000E9070C1F161E0000"
+        },
+        {
+         "expect": "write",
+         "at": "fetch",
+         "hex": "0309"
+        },
+        {
+         "on": "notify",
+         "at": "fetch",
+         "hex": "100301"
+        },
+        {
+         "expect": "write",
+         "at": "write",
+         "hex": "030F000600010000002900D23C1312F1999968C8D7D794AE283DAE"
+        },
+        {
+         "expect": "synced"
+        },
+        {
+         "on": "notify",
+         "at": "read",
+         "hex": "030F0006001500000029009AE9351773A1AC8E5155573F2FDC4D39362C06DC250C7A5EB7F4FE28C19BDC4E"
+        },
+        {
+         "expect": "write",
+         "at": "read",
+         "hex": "0400060100"
+        },
+        {
+         "expect": "battery",
+         "value": 64.0
+        },
+        {
+         "on": "timer"
+        },
+        {
+         "on": "wanted",
+         "text": "HEART_RATE"
+        },
+        {
+         "expect": "write",
+         "at": "write",
+         "hex": "030F000700020000001D00CEA47764CBB0805060224EB402483602"
+        },
+        {
+         "expect": "timer",
+         "ms": 10000
+        },
+        {
+         "on": "notify",
+         "at": "read",
+         "hex": "030F000700020000001D00D0C41E530BD448292EB5CC150571E3AB"
+        },
+        {
+         "expect": "write",
+         "at": "read",
+         "hex": "0400070100"
+        },
+        {
+         "on": "notify",
+         "at": "heart",
+         "hex": "008D"
+        },
+        {
+         "expect": "sensor",
+         "value": 141.0,
+         "metric": "HEART_RATE"
+        },
+        {
+         "on": "notify",
+         "at": "heart",
+         "hex": "00FF"
+        },
+        {
+         "on": "timer"
+        },
+        {
+         "expect": "write",
+         "at": "write",
+         "hex": "030F000800020000001D00D717F7D22832DB1B3AA3C0B6B13CB52A"
+        },
+        {
+         "expect": "timer",
+         "ms": 10000
+        },
+        {
+         "on": "notify",
+         "at": "read",
+         "hex": "030F000800020000001D00780FADF413CD89E5A59CE59A85C0D355"
+        },
+        {
+         "expect": "write",
+         "at": "read",
+         "hex": "0400080100"
+        },
+        {
+         "on": "timer"
+        },
+        {
+         "expect": "write",
+         "at": "write",
+         "hex": "030F000900020000001D00F398AE2D8744BCC3676A820A63EFF07A"
+        },
+        {
+         "expect": "timer",
+         "ms": 10000
+        },
+        {
+         "on": "notify",
+         "at": "read",
+         "hex": "030F000900020000001D00E0FFC7524CE49561E17D13446F5F50E5"
+        },
+        {
+         "expect": "write",
+         "at": "read",
+         "hex": "0400090100"
+        },
+        {
+         "on": "wanted",
+         "text": ""
+        },
+        {
+         "expect": "write",
+         "at": "write",
+         "hex": "030F000A00020000001D00CFE8835B568F59F57C61C6341655FEBF"
+        },
+        {
+         "on": "notify",
+         "at": "read",
+         "hex": "030F000A00020000001D0000947347893B5645E1A6078E042D6A19"
+        },
+        {
+         "expect": "write",
+         "at": "read",
+         "hex": "04000A0100"
+        }
+       ]
+      },
+      {
+       "name": "A key the watch does not know",
+       "remembered": {
+        "authKey": "0123456789abcdef0123456789abcdef",
+        "private": "0102030405060708090a0b0c0d0e0f101112131415161718",
+        "public": "a1e4ad02c2a44ea24152962c140ea063c69b2e5c07000000cd5073a06d67b78a3bc5f519ab85fb9cf5855dc801000000"
+       },
+       "steps": [
+        {
+         "on": "connect"
+        },
+        {
+         "expect": "subscribe",
+         "at": "read"
+        },
+        {
+         "expect": "subscribe",
+         "at": "fetch"
+        },
+        {
+         "expect": "subscribe",
+         "at": "data"
+        },
+        {
+         "expect": "subscribe",
+         "at": "heart"
+        },
+        {
+         "expect": "write",
+         "at": "write",
+         "hex": "030100010034000000820004020002A1E4AD02C2A44EA241"
+        },
+        {
+         "expect": "write",
+         "at": "write",
+         "hex": "030000010152962C140EA063C69B2E5C07000000CD5073A0"
+        },
+        {
+         "expect": "write",
+         "at": "write",
+         "hex": "03000001026D67B78A3BC5F519AB85FB9CF5855DC8010000"
+        },
+        {
+         "expect": "write",
+         "at": "write",
+         "hex": "030600010300"
+        },
+        {
+         "expect": "timer",
+         "ms": 10000
+        },
+        {
+         "on": "notify",
+         "at": "read",
+         "hex": "0307000100430000008200100401A0A1A2A3A4A5A6A7A8A9AAABACADAEAF513942445C51F2684CA6E07624BA1DCE2A7AE7CF070000001FBF83A97A3655C1A6D75249275F67B59D32543E01000000"
+        },
+        {
+         "expect": "write",
+         "at": "read",
+         "hex": "0400010100"
+        },
+        {
+         "expect": "timer",
+         "ms": 100
+        },
+        {
+         "on": "timer"
+        },
+        {
+         "expect": "timer",
+         "ms": 100
+        },
+        {
+         "on": "timer"
+        },
+        {
+         "expect": "timer",
+         "ms": 100
+        },
+        {
+         "on": "timer"
+        },
+        {
+         "expect": "timer",
+         "ms": 100
+        },
+        {
+         "on": "timer"
+        },
+        {
+         "expect": "timer",
+         "ms": 100
+        },
+        {
+         "on": "timer"
+        },
+        {
+         "expect": "timer",
+         "ms": 100
+        },
+        {
+         "on": "timer"
+        },
+        {
+         "expect": "timer",
+         "ms": 100
+        },
+        {
+         "on": "timer"
+        },
+        {
+         "expect": "timer",
+         "ms": 100
+        },
+        {
+         "on": "timer"
+        },
+        {
+         "expect": "timer",
+         "ms": 100
+        },
+        {
+         "on": "timer"
+        },
+        {
+         "expect": "timer",
+         "ms": 100
+        },
+        {
+         "on": "timer"
+        },
+        {
+         "expect": "timer",
+         "ms": 100
+        },
+        {
+         "on": "timer"
+        },
+        {
+         "expect": "timer",
+         "ms": 100
+        },
+        {
+         "on": "timer"
+        },
+        {
+         "expect": "timer",
+         "ms": 100
+        },
+        {
+         "on": "timer"
+        },
+        {
+         "expect": "timer",
+         "ms": 100
+        },
+        {
+         "on": "timer"
+        },
+        {
+         "expect": "timer",
+         "ms": 100
+        },
+        {
+         "on": "timer"
+        },
+        {
+         "expect": "timer",
+         "ms": 100
+        },
+        {
+         "on": "timer"
+        },
+        {
+         "expect": "timer",
+         "ms": 100
+        },
+        {
+         "on": "timer"
+        },
+        {
+         "expect": "timer",
+         "ms": 100
+        },
+        {
+         "on": "timer"
+        },
+        {
+         "expect": "timer",
+         "ms": 100
+        },
+        {
+         "on": "timer"
+        },
+        {
+         "expect": "write",
+         "at": "write",
+         "hex": "030100020021000000820005ECE158FF91C99FCF1B779467"
+        },
+        {
+         "expect": "write",
+         "at": "write",
+         "hex": "030000020170D3A8F94AAC541F1004FAE102128CD070D8F8"
+        },
+        {
+         "expect": "write",
+         "at": "write",
+         "hex": "030600020276"
+        },
+        {
+         "expect": "timer",
+         "ms": 10000
+        },
+        {
+         "on": "notify",
+         "at": "read",
+         "hex": "0307000200030000008200100525"
+        },
+        {
+         "expect": "write",
+         "at": "read",
+         "hex": "0400020100"
+        },
+        {
+         "expect": "fail"
+        },
+        {
+         "on": "timer"
+        }
+       ]
+      }
+     ]
+    },
+    "manualEntry": false,
+    "ui": {
+     "icon": "watch",
+     "colors": {
+      "light": "#C2410C",
+      "dark": "#FB923C"
+     },
+     "settings": []
+    },
+    "guide": {
+     "en": [
+      "KinAttic can connect to an **Amazfit watch with Zepp OS** itself, such as the **Active Max** or the **Balance 2**, without the Zepp app",
+      "running. You get **live heart rate during every workout**, plus steps, heart rate, sleep, stress, blood oxygen, resting",
+      "heart rate and the watch's workouts with their GPS routes and heart rate.",
+      "",
+      "This plugin was made from the open-source Gadgetbridge project and has **not been tried on a real watch yet**. If",
+      "something doesn't work, send the **connection log** (see below).",
+      "",
+      "## Before you pair: the auth key",
+      "",
+      "A Zepp OS watch only talks to an app that knows its **auth key**, a secret of 32 letters and digits. The Zepp app",
+      "makes it when it pairs the watch, and keeps it in your Amazfit account.",
+      "",
+      "1. Pair the watch once with the **Zepp** app and an Amazfit account, as the watch's box says.",
+      "2. Get the key from your account. The easiest way takes a computer: follow the steps on Gadgetbridge's page",
+      "   **gadgetbridge.org/basics/pairing/huami-xiaomi-server**. It has you sign in at **watchface.zepp.com** with the same",
+      "   account and run a short script that lists your watches; the key is shown as `auth_key`. The free tools",
+      "   **huami-token** and **huafetcher** get it too.",
+      "3. **Never remove the watch from Zepp** afterwards, and don't reset it: both make a new key, and KinAttic has to get",
+      "   the new one.",
+      "",
+      "## Pairing",
+      "",
+      "1. The watch talks to one app at a time. On the phone, take away the Zepp app's **Nearby devices** permission (Android",
+      "   settings › Apps › Zepp › Permissions), or uninstall Zepp. Removing the app doesn't change the key; removing the",
+      "   watch in it does.",
+      "2. Open this plugin's page and tap **Search** with the watch next to the phone.",
+      "3. Tap your watch and type the auth key. It may start with `0x`; spaces don't matter. The first connection takes up to half a minute,",
+      "   because KinAttic makes its own key for the watch; later ones take a few seconds.",
+      "4. If the watch refuses the key, get it again from your account (step 2 above), tap **Forget** on the plugin's page and",
+      "   pair again.",
+      "",
+      "The first sync reads up to the last 7 days, as far as the watch still has them, and can take a few minutes. After that",
+      "KinAttic syncs when it connects, after each workout and with **Sync now**. What was copied is marked on the watch as",
+      "saved, as Gadgetbridge does.",
+      "",
+      "## Good to know",
+      "",
+      "- **Live heart rate** counts like a chest strap: it is recorded with the workout and used for zones and calories. If you",
+      "  wear a strap too, the strap counts and the watch fills in when it drops out.",
+      "- **Workouts recorded on the watch**, also without the phone, come with the next sync: sport, time, distance, steps,",
+      "  calories, heart rate and the GPS route. If you pair a chest strap with the watch itself, the watch records the strap's",
+      "  heart rate in the workout, and that is what KinAttic gets.",
+      "- **Soccer** and other sports without a match in KinAttic come in as a workout with their name, such as Soccer or",
+      "  Futsal.",
+      "- **Sleep** comes as light, deep and REM sleep, guessed from the watch's minutes the way Gadgetbridge does. The Zepp",
+      "  app's sleep score is not available.",
+      "- **Firmware updates** still come through the Zepp app. Allow it again for an update, without removing the watch there,",
+      "  then take the permission away again.",
+      "- **Notifications**, weather and watch faces are not sent to the watch.",
+      "- **Balance 2 and newer firmware:** Gadgetbridge reports that a Balance 2 with firmware 3.30.2.1 or newer sometimes only",
+      "  connects over classic Bluetooth, which plugins can't use. If yours doesn't connect, send the connection log.",
+      "- **Copy connection log** at the bottom of the page helps to find out why something doesn't work.",
+      "",
+      "The connection code comes from the open-source Gadgetbridge project (AGPL-3.0)."
+     ],
+     "de": [
+      "KinAttic kann sich selbst mit einer **Amazfit-Uhr mit Zepp OS** verbinden, etwa der **Active Max** oder der **Balance 2**, ohne dass die",
+      "Zepp-App läuft. Du bekommst **Live-Herzfrequenz in jedem Training**, dazu Schritte, Herzfrequenz, Schlaf, Stress,",
+      "Blutsauerstoff, Ruhepuls und die Trainings der Uhr mit ihren GPS-Routen und ihrer Herzfrequenz.",
+      "",
+      "Dieses Plugin entstand aus dem Open-Source-Projekt Gadgetbridge und wurde **noch nicht an einer echten Uhr",
+      "ausprobiert**. Wenn etwas nicht klappt, schick das **Verbindungsprotokoll** (siehe unten).",
+      "",
+      "## Vor dem Koppeln: der Authentifizierungsschlüssel",
+      "",
+      "Eine Uhr mit Zepp OS spricht nur mit einer App, die ihren **Authentifizierungsschlüssel** kennt, ein Geheimnis aus 32",
+      "Buchstaben und Ziffern. Die Zepp-App erzeugt ihn beim Koppeln und speichert ihn in deinem Amazfit-Konto.",
+      "",
+      "1. Koppel die Uhr einmal mit der **Zepp**-App und einem Amazfit-Konto, wie es in der Verpackung der Uhr steht.",
+      "2. Hol den Schlüssel aus deinem Konto. Am einfachsten geht es mit einem Computer: Folge den Schritten auf der Seite von",
+      "   Gadgetbridge **gadgetbridge.org/basics/pairing/huami-xiaomi-server**. Dort meldest du dich mit demselben Konto bei",
+      "   **watchface.zepp.com** an und führst ein kurzes Skript aus, das deine Uhren auflistet; der Schlüssel steht bei",
+      "   `auth_key`. Die kostenlosen Werkzeuge **huami-token** und **huafetcher** holen ihn auch.",
+      "3. **Entferne die Uhr danach nie aus Zepp** und setz sie nicht zurück: Beides erzeugt einen neuen Schlüssel, und",
+      "   KinAttic braucht dann den neuen.",
+      "",
+      "## Koppeln",
+      "",
+      "1. Die Uhr spricht immer nur mit einer App. Nimm auf dem Telefon der Zepp-App die Berechtigung für **Geräte in der",
+      "   Nähe** (Android-Einstellungen › Apps › Zepp › Berechtigungen), oder deinstalliere Zepp. Die App zu entfernen ändert",
+      "   den Schlüssel nicht; die Uhr in ihr zu entfernen schon.",
+      "2. Öffne die Seite dieses Plugins und tippe auf **Suchen**, mit der Uhr neben dem Telefon.",
+      "3. Tippe auf deine Uhr und gib den Authentifizierungsschlüssel ein. Er darf mit `0x` beginnen; Leerzeichen sind egal. Die erste Verbindung dauert bis zu einer",
+      "   halben Minute, weil KinAttic einen eigenen Schlüssel für die Uhr erzeugt; spätere nur ein paar Sekunden.",
+      "4. Lehnt die Uhr den Schlüssel ab, hol ihn erneut aus deinem Konto (Schritt 2 oben), tippe auf der Seite des Plugins auf",
+      "   **Vergessen** und koppel neu.",
+      "",
+      "Die erste Synchronisierung liest bis zu den letzten 7 Tagen, soweit die Uhr sie noch hat, und kann ein paar Minuten",
+      "dauern. Danach synchronisiert KinAttic beim Verbinden, nach jedem Training und mit **Jetzt synchronisieren**. Was",
+      "kopiert wurde, ist auf der Uhr als gespeichert markiert, wie bei Gadgetbridge.",
+      "",
+      "## Gut zu wissen",
+      "",
+      "- **Live-Herzfrequenz** zählt wie ein Brustgurt: Sie wird mit dem Training aufgezeichnet und für Zonen und Kalorien",
+      "  genutzt. Trägst du auch einen Gurt, zählt der Gurt, und die Uhr springt ein, wenn er aussetzt.",
+      "- **Auf der Uhr aufgezeichnete Trainings**, auch ohne Telefon, kommen mit der nächsten Synchronisierung: Sportart, Zeit,",
+      "  Strecke, Schritte, Kalorien, Herzfrequenz und die GPS-Route. Koppelst du einen Brustgurt mit der Uhr selbst, speichert",
+      "  die Uhr die Herzfrequenz des Gurts im Training, und die bekommt KinAttic.",
+      "- **Fußball** und andere Sportarten ohne Gegenstück in KinAttic kommen als Training mit ihrem Namen, etwa Fußball oder",
+      "  Futsal.",
+      "- **Schlaf** kommt als leichter, tiefer und REM-Schlaf, aus den Minuten der Uhr geschätzt, wie es Gadgetbridge macht.",
+      "  Der Schlafwert der Zepp-App ist nicht verfügbar.",
+      "- **Firmware-Updates** kommen weiter über die Zepp-App. Gib ihr für ein Update die Berechtigung zurück, ohne die Uhr",
+      "  dort zu entfernen, und nimm sie danach wieder weg.",
+      "- **Benachrichtigungen**, Wetter und Zifferblätter werden nicht an die Uhr geschickt.",
+      "- **Balance 2 und neue Firmware:** Laut Gadgetbridge verbindet sich eine Balance 2 mit Firmware 3.30.2.1 oder neuer",
+      "  manchmal nur über klassisches Bluetooth, das Plugins nicht nutzen können. Verbindet sich deine nicht, schick das Verbindungsprotokoll.",
+      "- **Verbindungsprotokoll kopieren** unten auf der Seite hilft herauszufinden, warum etwas nicht klappt.",
+      "",
+      "Der Verbindungscode stammt aus dem Open-Source-Projekt Gadgetbridge (AGPL-3.0)."
+     ],
+     "es-419": [
+      "KinAttic puede conectarse por sí solo a un **reloj Amazfit con Zepp OS**, como el **Active Max** o el **Balance 2**, sin que la app Zepp",
+      "esté funcionando. Obtienes **frecuencia cardiaca en vivo en cada entrenamiento**, además de pasos, frecuencia cardiaca,",
+      "sueño, estrés, oxígeno en sangre, frecuencia cardiaca en reposo y los entrenamientos del reloj con sus rutas GPS y su",
+      "frecuencia cardiaca.",
+      "",
+      "Este plugin se hizo a partir del proyecto de código abierto Gadgetbridge y **todavía no se ha probado en un reloj",
+      "real**. Si algo no funciona, envía el **registro de conexión** (ver abajo).",
+      "",
+      "## Antes de vincular: la clave de autenticación",
+      "",
+      "Un reloj con Zepp OS solo habla con una app que conoce su **clave de autenticación**, un secreto de 32 letras y números.",
+      "La app Zepp la crea al vincular el reloj y la guarda en tu cuenta Amazfit.",
+      "",
+      "1. Vincula el reloj una vez con la app **Zepp** y una cuenta Amazfit, como dice la caja del reloj.",
+      "2. Obtén la clave de tu cuenta. La forma más fácil necesita una computadora: sigue los pasos de la página de",
+      "   Gadgetbridge **gadgetbridge.org/basics/pairing/huami-xiaomi-server**. Ahí inicias sesión en **watchface.zepp.com**",
+      "   con la misma cuenta y ejecutas un pequeño script que lista tus relojes; la clave aparece como `auth_key`. Las",
+      "   herramientas gratuitas **huami-token** y **huafetcher** también la obtienen.",
+      "3. **Nunca quites el reloj de Zepp** después, ni lo restablezcas: las dos cosas crean una clave nueva, y KinAttic",
+      "   necesita la nueva.",
+      "",
+      "## Vincular",
+      "",
+      "1. El reloj habla con una sola app a la vez. En el teléfono, quítale a la app Zepp el permiso de **Dispositivos",
+      "   cercanos** (Ajustes de Android › Apps › Zepp › Permisos), o desinstala Zepp. Quitar la app no cambia la clave; quitar",
+      "   el reloj dentro de ella sí.",
+      "2. Abre la página de este plugin y toca **Buscar** con el reloj junto al teléfono.",
+      "3. Toca tu reloj y escribe la clave de autenticación. Puede empezar con `0x`; los espacios no importan. La primera conexión tarda hasta medio",
+      "   minuto, porque KinAttic crea su propia clave para el reloj; las siguientes, unos segundos.",
+      "4. Si el reloj rechaza la clave, obtenla de nuevo de tu cuenta (paso 2 de arriba), toca **Olvidar** en la página del",
+      "   plugin y vincula otra vez.",
+      "",
+      "La primera sincronización lee hasta los últimos 7 días, hasta donde el reloj todavía los tenga, y puede tardar unos",
+      "minutos. Después, KinAttic sincroniza al conectarse, después de cada entrenamiento y con **Sincronizar ahora**. Lo que",
+      "se copió queda marcado en el reloj como guardado, como hace Gadgetbridge.",
+      "",
+      "## Bueno saber",
+      "",
+      "- La **frecuencia cardiaca en vivo** cuenta como la de una banda de pecho: se registra con el entrenamiento y se usa",
+      "  para zonas y calorías. Si también usas una banda, cuenta la banda y el reloj completa cuando ella se pierde.",
+      "- Los **entrenamientos grabados en el reloj**, también sin el teléfono, llegan con la siguiente sincronización: deporte,",
+      "  tiempo, distancia, pasos, calorías, frecuencia cardiaca y la ruta GPS. Si vinculas una banda de pecho con el propio",
+      "  reloj, el reloj guarda en el entrenamiento la frecuencia cardiaca de la banda, y eso es lo que recibe KinAttic.",
+      "- **Fútbol** y otros deportes que no tienen equivalente en KinAttic llegan como entrenamiento con su nombre, como Fútbol",
+      "  o Fútbol sala.",
+      "- El **sueño** llega como sueño ligero, profundo y REM, estimado a partir de los minutos del reloj como lo hace",
+      "  Gadgetbridge. La puntuación de sueño de la app Zepp no está disponible.",
+      "- Las **actualizaciones del reloj** siguen llegando por la app Zepp. Vuelve a darle el permiso para una actualización,",
+      "  sin quitar el reloj ahí, y luego quítaselo otra vez.",
+      "- Las **notificaciones**, el clima y las esferas no se envían al reloj.",
+      "- **Balance 2 y firmware nuevo:** Gadgetbridge cuenta que un Balance 2 con firmware 3.30.2.1 o más nuevo a veces solo",
+      "  se conecta por Bluetooth clásico, que los plugins no pueden usar. Si el tuyo no se conecta, envía el registro de conexión.",
+      "- **Copiar registro de conexión**, al final de la página, ayuda a encontrar por qué algo no funciona.",
+      "",
+      "El código de conexión viene del proyecto de código abierto Gadgetbridge (AGPL-3.0)."
+     ]
+    }
+   }
+  ]
+ },
+ "translations": {
+  "es-419": {
+   "Live heart rate for every workout, and the steps, heart rate, sleep, stress, blood oxygen and workouts with their GPS routes, straight from an Amazfit watch with Zepp OS over Bluetooth. Needs the watch's auth key from your Zepp account once.": "Frecuencia cardiaca en vivo para cada entrenamiento, y pasos, frecuencia cardiaca, sueño, estrés, oxígeno en sangre y entrenamientos con sus rutas GPS, directo por Bluetooth desde un reloj Amazfit con Zepp OS. Necesita una vez la clave de autenticación del reloj de tu cuenta Zepp.",
+   "Amazfit watch": "Reloj Amazfit",
+   "Amazfit Active Max": "Amazfit Active Max",
+   "Amazfit Balance 2 and Balance 2 XT": "Amazfit Balance 2 y Balance 2 XT",
+   "Other Amazfit watches with Zepp OS: Active, Balance, T-Rex, Cheetah, GTR, GTS, Bip (not confirmed)": "Otros relojes Amazfit con Zepp OS: Active, Balance, T-Rex, Cheetah, GTR, GTS, Bip (sin confirmar)",
+   "Pair the watch once with the Zepp app and an Amazfit account. Never remove it from Zepp later: that makes a new auth key.": "Vincula el reloj una vez con la app Zepp y una cuenta Amazfit. No lo quites de Zepp después: eso crea una clave de autenticación nueva.",
+   "Get the watch's auth key from your Zepp account. The guide of this plugin shows how; it takes a computer and a few minutes.": "Consigue la clave de autenticación del reloj desde tu cuenta Zepp. La guía de este plugin explica cómo; necesitas una computadora y unos minutos.",
+   "The watch talks to one app at a time: take away the Zepp app's Nearby devices permission, or uninstall it.": "El reloj habla con una sola app a la vez: quítale a la app Zepp el permiso de Dispositivos cercanos, o desinstálala.",
+   "Keep the watch next to the phone, tap Search, then tap your watch and type the auth key.": "Pon el reloj junto al teléfono, toca Buscar, luego toca tu reloj y escribe la clave de autenticación.",
+   "Made for the Amazfit Active Max and Balance 2 from Gadgetbridge's work, and not yet tried on a real watch. Firmware updates still come through the Zepp app: allow it again for those, without removing the watch there.": "Hecho para el Amazfit Active Max y el Balance 2 a partir del trabajo de Gadgetbridge, y todavía no probado en un reloj real. Las actualizaciones del reloj siguen llegando por la app Zepp: vuelve a permitirla para eso, sin quitar el reloj de ahí.",
+   "Type your watch's auth key: 32 letters and digits from your Zepp account. The guide shows how to get it.": "Escribe la clave de autenticación del reloj: 32 letras y números de tu cuenta Zepp. La guía explica cómo obtenerla.",
+   "That isn't an auth key. It has 32 letters (a to f) and digits, sometimes with 0x in front. Tap Try again and type it again.": "Eso no es una clave de autenticación. Tiene 32 letras (de la a a la f) y números, a veces con 0x al principio. Toca Reintentar y escríbela de nuevo.",
+   "KinAttic doesn't know the auth key of this watch. Forget the watch here and pair it again.": "KinAttic no conoce la clave de autenticación de este reloj. Olvida el reloj aquí y vincúlalo de nuevo.",
+   "The watch refused the auth key. Get it again from your Zepp account: it changes when the watch is reset or paired again in Zepp. Then forget the watch here and pair it again.": "El reloj rechazó la clave de autenticación. Vuelve a obtenerla de tu cuenta Zepp: cambia cuando el reloj se restablece o se vincula de nuevo en Zepp. Luego olvida el reloj aquí y vincúlalo otra vez.",
+   "This watch doesn't speak the Zepp OS protocol.": "Este reloj no usa el protocolo de Zepp OS.",
+   "The watch didn't answer. Keep it near the phone, and make sure the Zepp app isn't connected to it.": "El reloj no respondió. Mantenlo cerca del teléfono y asegúrate de que la app Zepp no esté conectada a él.",
+   "The watch answered in a way KinAttic doesn't know.": "El reloj respondió de una forma que KinAttic no conoce.",
+   "The sync didn't finish. Keep the watch near the phone and try again.": "La sincronización no terminó. Mantén el reloj cerca del teléfono e intenta de nuevo.",
+   "Run": "Correr",
+   "Treadmill run": "Carrera en cinta",
+   "Walk": "Caminata",
+   "Cycling": "Ciclismo",
+   "Workout": "Entrenamiento",
+   "Pool swim": "Natación en piscina",
+   "Open water swim": "Natación en aguas abiertas",
+   "Indoor cycling": "Bici estática",
+   "Elliptical": "Elíptica",
+   "Hike": "Senderismo",
+   "Tennis": "Tenis",
+   "Jump rope": "Saltar la cuerda",
+   "Rowing machine": "Remo en máquina",
+   "HIIT": "HIIT",
+   "Core training": "Entrenamiento de core",
+   "Strength training": "Entrenamiento de fuerza",
+   "Stretching": "Estiramientos",
+   "Stair climber": "Escaladora",
+   "Yoga": "Yoga",
+   "Pilates": "Pilates",
+   "Dance": "Baile",
+   "Basketball": "Básquetbol",
+   "Volleyball": "Vóleibol",
+   "Table tennis": "Tenis de mesa",
+   "Badminton": "Bádminton",
+   "Boxing": "Boxeo",
+   "Aerobics": "Aeróbicos",
+   "Cross training": "Entrenamiento cruzado",
+   "Race walking": "Marcha atlética",
+   "Spinning": "Spinning",
+   "Futsal": "Fútbol sala",
+   "Soccer": "Fútbol"
+  },
+  "de": {
+   "Live heart rate for every workout, and the steps, heart rate, sleep, stress, blood oxygen and workouts with their GPS routes, straight from an Amazfit watch with Zepp OS over Bluetooth. Needs the watch's auth key from your Zepp account once.": "Live-Herzfrequenz für jedes Training, dazu Schritte, Herzfrequenz, Schlaf, Stress, Blutsauerstoff und Trainings mit ihren GPS-Routen, direkt per Bluetooth von einer Amazfit-Uhr mit Zepp OS. Braucht einmal den Authentifizierungsschlüssel der Uhr aus deinem Zepp-Konto.",
+   "Amazfit watch": "Amazfit-Uhr",
+   "Amazfit Active Max": "Amazfit Active Max",
+   "Amazfit Balance 2 and Balance 2 XT": "Amazfit Balance 2 und Balance 2 XT",
+   "Other Amazfit watches with Zepp OS: Active, Balance, T-Rex, Cheetah, GTR, GTS, Bip (not confirmed)": "Andere Amazfit-Uhren mit Zepp OS: Active, Balance, T-Rex, Cheetah, GTR, GTS, Bip (nicht bestätigt)",
+   "Pair the watch once with the Zepp app and an Amazfit account. Never remove it from Zepp later: that makes a new auth key.": "Koppel die Uhr einmal mit der Zepp-App und einem Amazfit-Konto. Entferne sie danach nie aus Zepp: Dann entsteht ein neuer Authentifizierungsschlüssel.",
+   "Get the watch's auth key from your Zepp account. The guide of this plugin shows how; it takes a computer and a few minutes.": "Hol dir den Authentifizierungsschlüssel der Uhr aus deinem Zepp-Konto. Die Anleitung dieses Plugins zeigt, wie; du brauchst einen Computer und ein paar Minuten.",
+   "The watch talks to one app at a time: take away the Zepp app's Nearby devices permission, or uninstall it.": "Die Uhr spricht immer nur mit einer App: Nimm der Zepp-App die Berechtigung für Geräte in der Nähe, oder deinstalliere sie.",
+   "Keep the watch next to the phone, tap Search, then tap your watch and type the auth key.": "Leg die Uhr neben das Telefon, tippe auf Suchen, dann auf deine Uhr, und gib den Authentifizierungsschlüssel ein.",
+   "Made for the Amazfit Active Max and Balance 2 from Gadgetbridge's work, and not yet tried on a real watch. Firmware updates still come through the Zepp app: allow it again for those, without removing the watch there.": "Gemacht für die Amazfit Active Max und Balance 2 auf Grundlage von Gadgetbridge, und noch nicht an einer echten Uhr ausprobiert. Firmware-Updates kommen weiter über die Zepp-App: Erlaube sie dafür wieder, ohne die Uhr dort zu entfernen.",
+   "Type your watch's auth key: 32 letters and digits from your Zepp account. The guide shows how to get it.": "Gib den Authentifizierungsschlüssel der Uhr ein: 32 Buchstaben und Ziffern aus deinem Zepp-Konto. Die Anleitung zeigt, wie.",
+   "That isn't an auth key. It has 32 letters (a to f) and digits, sometimes with 0x in front. Tap Try again and type it again.": "Das ist kein Authentifizierungsschlüssel. Er hat 32 Buchstaben (a bis f) und Ziffern, manchmal mit 0x davor. Tippe auf Erneut versuchen und gib ihn noch einmal ein.",
+   "KinAttic doesn't know the auth key of this watch. Forget the watch here and pair it again.": "KinAttic kennt den Authentifizierungsschlüssel dieser Uhr nicht. Vergiss die Uhr hier und koppel sie erneut.",
+   "The watch refused the auth key. Get it again from your Zepp account: it changes when the watch is reset or paired again in Zepp. Then forget the watch here and pair it again.": "Die Uhr hat den Authentifizierungsschlüssel abgelehnt. Hol ihn erneut aus deinem Zepp-Konto: Er ändert sich, wenn die Uhr zurückgesetzt oder in Zepp neu gekoppelt wird. Vergiss die Uhr dann hier und koppel sie erneut.",
+   "This watch doesn't speak the Zepp OS protocol.": "Diese Uhr spricht nicht das Protokoll von Zepp OS.",
+   "The watch didn't answer. Keep it near the phone, and make sure the Zepp app isn't connected to it.": "Die Uhr hat nicht geantwortet. Halte sie nah am Telefon und achte darauf, dass die Zepp-App nicht mit ihr verbunden ist.",
+   "The watch answered in a way KinAttic doesn't know.": "Die Uhr hat auf eine Weise geantwortet, die KinAttic nicht kennt.",
+   "The sync didn't finish. Keep the watch near the phone and try again.": "Die Synchronisierung wurde nicht fertig. Halte die Uhr nah am Telefon und versuche es erneut.",
+   "Run": "Laufen",
+   "Treadmill run": "Laufbandlauf",
+   "Walk": "Gehen",
+   "Cycling": "Radfahren",
+   "Workout": "Training",
+   "Pool swim": "Schwimmen im Becken",
+   "Open water swim": "Freiwasserschwimmen",
+   "Indoor cycling": "Indoor-Rad",
+   "Elliptical": "Crosstrainer",
+   "Hike": "Wanderung",
+   "Tennis": "Tennis",
+   "Jump rope": "Seilspringen",
+   "Rowing machine": "Rudergerät",
+   "HIIT": "HIIT",
+   "Core training": "Rumpftraining",
+   "Strength training": "Krafttraining",
+   "Stretching": "Dehnen",
+   "Stair climber": "Treppensteiger",
+   "Yoga": "Yoga",
+   "Pilates": "Pilates",
+   "Dance": "Tanzen",
+   "Basketball": "Basketball",
+   "Volleyball": "Volleyball",
+   "Table tennis": "Tischtennis",
+   "Badminton": "Badminton",
+   "Boxing": "Boxen",
+   "Aerobics": "Aerobic",
+   "Cross training": "Crosstraining",
+   "Race walking": "Gehen (Wettkampf)",
+   "Spinning": "Spinning",
+   "Futsal": "Futsal",
+   "Soccer": "Fußball"
+  }
+ }
+}

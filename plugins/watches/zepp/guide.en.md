@@ -1,0 +1,54 @@
+KinAttic can connect to an **Amazfit watch with Zepp OS** itself, such as the **Active Max** or the **Balance 2**, without the Zepp app
+running. You get **live heart rate during every workout**, plus steps, heart rate, sleep, stress, blood oxygen, resting
+heart rate and the watch's workouts with their GPS routes and heart rate.
+
+This plugin was made from the open-source Gadgetbridge project and has **not been tried on a real watch yet**. If
+something doesn't work, send the **connection log** (see below).
+
+## Before you pair: the auth key
+
+A Zepp OS watch only talks to an app that knows its **auth key**, a secret of 32 letters and digits. The Zepp app
+makes it when it pairs the watch, and keeps it in your Amazfit account.
+
+1. Pair the watch once with the **Zepp** app and an Amazfit account, as the watch's box says.
+2. Get the key from your account. The easiest way takes a computer: follow the steps on Gadgetbridge's page
+   **gadgetbridge.org/basics/pairing/huami-xiaomi-server**. It has you sign in at **watchface.zepp.com** with the same
+   account and run a short script that lists your watches; the key is shown as `auth_key`. The free tools
+   **huami-token** and **huafetcher** get it too.
+3. **Never remove the watch from Zepp** afterwards, and don't reset it: both make a new key, and KinAttic has to get
+   the new one.
+
+## Pairing
+
+1. The watch talks to one app at a time. On the phone, take away the Zepp app's **Nearby devices** permission (Android
+   settings › Apps › Zepp › Permissions), or uninstall Zepp. Removing the app doesn't change the key; removing the
+   watch in it does.
+2. Open this plugin's page and tap **Search** with the watch next to the phone.
+3. Tap your watch and type the auth key. It may start with `0x`; spaces don't matter. The first connection takes up to half a minute,
+   because KinAttic makes its own key for the watch; later ones take a few seconds.
+4. If the watch refuses the key, get it again from your account (step 2 above), tap **Forget** on the plugin's page and
+   pair again.
+
+The first sync reads up to the last 7 days, as far as the watch still has them, and can take a few minutes. After that
+KinAttic syncs when it connects, after each workout and with **Sync now**. What was copied is marked on the watch as
+saved, as Gadgetbridge does.
+
+## Good to know
+
+- **Live heart rate** counts like a chest strap: it is recorded with the workout and used for zones and calories. If you
+  wear a strap too, the strap counts and the watch fills in when it drops out.
+- **Workouts recorded on the watch**, also without the phone, come with the next sync: sport, time, distance, steps,
+  calories, heart rate and the GPS route. If you pair a chest strap with the watch itself, the watch records the strap's
+  heart rate in the workout, and that is what KinAttic gets.
+- **Soccer** and other sports without a match in KinAttic come in as a workout with their name, such as Soccer or
+  Futsal.
+- **Sleep** comes as light, deep and REM sleep, guessed from the watch's minutes the way Gadgetbridge does. The Zepp
+  app's sleep score is not available.
+- **Firmware updates** still come through the Zepp app. Allow it again for an update, without removing the watch there,
+  then take the permission away again.
+- **Notifications**, weather and watch faces are not sent to the watch.
+- **Balance 2 and newer firmware:** Gadgetbridge reports that a Balance 2 with firmware 3.30.2.1 or newer sometimes only
+  connects over classic Bluetooth, which plugins can't use. If yours doesn't connect, send the connection log.
+- **Copy connection log** at the bottom of the page helps to find out why something doesn't work.
+
+The connection code comes from the open-source Gadgetbridge project (AGPL-3.0).

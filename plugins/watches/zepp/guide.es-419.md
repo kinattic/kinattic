@@ -1,0 +1,55 @@
+KinAttic puede conectarse por sí solo a un **reloj Amazfit con Zepp OS**, como el **Active Max** o el **Balance 2**, sin que la app Zepp
+esté funcionando. Obtienes **frecuencia cardiaca en vivo en cada entrenamiento**, además de pasos, frecuencia cardiaca,
+sueño, estrés, oxígeno en sangre, frecuencia cardiaca en reposo y los entrenamientos del reloj con sus rutas GPS y su
+frecuencia cardiaca.
+
+Este plugin se hizo a partir del proyecto de código abierto Gadgetbridge y **todavía no se ha probado en un reloj
+real**. Si algo no funciona, envía el **registro de conexión** (ver abajo).
+
+## Antes de vincular: la clave de autenticación
+
+Un reloj con Zepp OS solo habla con una app que conoce su **clave de autenticación**, un secreto de 32 letras y números.
+La app Zepp la crea al vincular el reloj y la guarda en tu cuenta Amazfit.
+
+1. Vincula el reloj una vez con la app **Zepp** y una cuenta Amazfit, como dice la caja del reloj.
+2. Obtén la clave de tu cuenta. La forma más fácil necesita una computadora: sigue los pasos de la página de
+   Gadgetbridge **gadgetbridge.org/basics/pairing/huami-xiaomi-server**. Ahí inicias sesión en **watchface.zepp.com**
+   con la misma cuenta y ejecutas un pequeño script que lista tus relojes; la clave aparece como `auth_key`. Las
+   herramientas gratuitas **huami-token** y **huafetcher** también la obtienen.
+3. **Nunca quites el reloj de Zepp** después, ni lo restablezcas: las dos cosas crean una clave nueva, y KinAttic
+   necesita la nueva.
+
+## Vincular
+
+1. El reloj habla con una sola app a la vez. En el teléfono, quítale a la app Zepp el permiso de **Dispositivos
+   cercanos** (Ajustes de Android › Apps › Zepp › Permisos), o desinstala Zepp. Quitar la app no cambia la clave; quitar
+   el reloj dentro de ella sí.
+2. Abre la página de este plugin y toca **Buscar** con el reloj junto al teléfono.
+3. Toca tu reloj y escribe la clave de autenticación. Puede empezar con `0x`; los espacios no importan. La primera conexión tarda hasta medio
+   minuto, porque KinAttic crea su propia clave para el reloj; las siguientes, unos segundos.
+4. Si el reloj rechaza la clave, obtenla de nuevo de tu cuenta (paso 2 de arriba), toca **Olvidar** en la página del
+   plugin y vincula otra vez.
+
+La primera sincronización lee hasta los últimos 7 días, hasta donde el reloj todavía los tenga, y puede tardar unos
+minutos. Después, KinAttic sincroniza al conectarse, después de cada entrenamiento y con **Sincronizar ahora**. Lo que
+se copió queda marcado en el reloj como guardado, como hace Gadgetbridge.
+
+## Bueno saber
+
+- La **frecuencia cardiaca en vivo** cuenta como la de una banda de pecho: se registra con el entrenamiento y se usa
+  para zonas y calorías. Si también usas una banda, cuenta la banda y el reloj completa cuando ella se pierde.
+- Los **entrenamientos grabados en el reloj**, también sin el teléfono, llegan con la siguiente sincronización: deporte,
+  tiempo, distancia, pasos, calorías, frecuencia cardiaca y la ruta GPS. Si vinculas una banda de pecho con el propio
+  reloj, el reloj guarda en el entrenamiento la frecuencia cardiaca de la banda, y eso es lo que recibe KinAttic.
+- **Fútbol** y otros deportes que no tienen equivalente en KinAttic llegan como entrenamiento con su nombre, como Fútbol
+  o Fútbol sala.
+- El **sueño** llega como sueño ligero, profundo y REM, estimado a partir de los minutos del reloj como lo hace
+  Gadgetbridge. La puntuación de sueño de la app Zepp no está disponible.
+- Las **actualizaciones del reloj** siguen llegando por la app Zepp. Vuelve a darle el permiso para una actualización,
+  sin quitar el reloj ahí, y luego quítaselo otra vez.
+- Las **notificaciones**, el clima y las esferas no se envían al reloj.
+- **Balance 2 y firmware nuevo:** Gadgetbridge cuenta que un Balance 2 con firmware 3.30.2.1 o más nuevo a veces solo
+  se conecta por Bluetooth clásico, que los plugins no pueden usar. Si el tuyo no se conecta, envía el registro de conexión.
+- **Copiar registro de conexión**, al final de la página, ayuda a encontrar por qué algo no funciona.
+
+El código de conexión viene del proyecto de código abierto Gadgetbridge (AGPL-3.0).

@@ -1,0 +1,151 @@
+{
+ "format": "fittrack-pack",
+ "formatVersion": 1,
+ "id": "example-back-triceps",
+ "version": 1,
+ "name": "Back and triceps",
+ "description": "Six exercises, about 45 minutes. Rows and pull-downs first, triceps last.",
+ "author": "KinAttic",
+ "content": {
+  "exercises": [
+   {
+    "id": "example-straight-arm-band-pulldown",
+    "name": "Straight-arm Band Pulldown",
+    "muscle": "BACK",
+    "equipment": "BAND",
+    "kind": "BODYWEIGHT_REPS",
+    "met": 3.5,
+    "steps": [
+     "Fix a band above head height and take one end in each hand, arms straight in front of you.",
+     "Step back until the band is tight, bend your hips a little and keep your back flat.",
+     "Pull your hands down to your thighs with straight arms, squeezing the sides of your back.",
+     "Let the band rise slowly until your hands are at eye level.",
+     "Tip: If your elbows bend, use a lighter band."
+    ]
+   }
+  ],
+  "routines": [
+   {
+    "id": "example-back-triceps-routine",
+    "name": "Back and triceps",
+    "notes": "Warm up with a light first set. Pick weights that leave 1 to 2 reps in reserve, and add weight once you reach every rep.",
+    "exercises": [
+     {
+      "exerciseId": "bent_over_row_bb",
+      "restSeconds": 120,
+      "sets": [
+       {
+        "reps": 8
+       },
+       {
+        "reps": 8
+       },
+       {
+        "reps": 8
+       },
+       {
+        "reps": 8
+       }
+      ]
+     },
+     {
+      "exerciseId": "lat_pulldown",
+      "restSeconds": 90,
+      "sets": [
+       {
+        "reps": 10
+       },
+       {
+        "reps": 10
+       },
+       {
+        "reps": 10
+       }
+      ]
+     },
+     {
+      "exerciseId": "one_arm_row_db",
+      "restSeconds": 75,
+      "sets": [
+       {
+        "reps": 10
+       },
+       {
+        "reps": 10
+       },
+       {
+        "reps": 10
+       }
+      ]
+     },
+     {
+      "exerciseId": "example-straight-arm-band-pulldown",
+      "restSeconds": 60,
+      "sets": [
+       {
+        "reps": 15
+       },
+       {
+        "reps": 15
+       }
+      ]
+     },
+     {
+      "exerciseId": "close_grip_bench",
+      "restSeconds": 120,
+      "sets": [
+       {
+        "reps": 8
+       },
+       {
+        "reps": 8
+       },
+       {
+        "reps": 8
+       }
+      ]
+     },
+     {
+      "exerciseId": "overhead_extension_db",
+      "restSeconds": 75,
+      "sets": [
+       {
+        "reps": 12
+       },
+       {
+        "reps": 12
+       },
+       {
+        "reps": 12
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "translations": {
+  "es-419": {
+   "Back and triceps": "Espalda y tríceps",
+   "Six exercises, about 45 minutes. Rows and pull-downs first, triceps last.": "Seis ejercicios, unos 45 minutos. Primero remos y jalones, al final tríceps.",
+   "Warm up with a light first set. Pick weights that leave 1 to 2 reps in reserve, and add weight once you reach every rep.": "Calienta con una primera serie ligera. Elige pesos que te dejen 1 o 2 repeticiones de reserva y sube el peso cuando completes todas las repeticiones.",
+   "Straight-arm Band Pulldown": "Jalón con banda a brazos rectos",
+   "Fix a band above head height and take one end in each hand, arms straight in front of you.": "Fija una banda por encima de la cabeza y toma un extremo con cada mano, con los brazos rectos al frente.",
+   "Step back until the band is tight, bend your hips a little and keep your back flat.": "Da un paso atrás hasta tensar la banda, inclina un poco la cadera y mantén la espalda recta.",
+   "Pull your hands down to your thighs with straight arms, squeezing the sides of your back.": "Lleva las manos hacia los muslos con los brazos rectos, apretando los lados de la espalda.",
+   "Let the band rise slowly until your hands are at eye level.": "Deja subir la banda despacio hasta que las manos queden a la altura de los ojos.",
+   "Tip: If your elbows bend, use a lighter band.": "Consejo: Si doblas los codos, usa una banda más ligera."
+  },
+  "de": {
+   "Back and triceps": "Rücken und Trizeps",
+   "Six exercises, about 45 minutes. Rows and pull-downs first, triceps last.": "Sechs Übungen, etwa 45 Minuten. Zuerst Rudern und Latziehen, zum Schluss Trizeps.",
+   "Warm up with a light first set. Pick weights that leave 1 to 2 reps in reserve, and add weight once you reach every rep.": "Wärm dich mit einem leichten ersten Satz auf. Wähle Gewichte, bei denen noch 1 bis 2 Wiederholungen möglich wären, und steigere sie, sobald du alle Wiederholungen schaffst.",
+   "Straight-arm Band Pulldown": "Band-Latzug mit gestreckten Armen",
+   "Fix a band above head height and take one end in each hand, arms straight in front of you.": "Befestige ein Band über Kopfhöhe und nimm je ein Ende in eine Hand, die Arme gestreckt nach vorn.",
+   "Step back until the band is tight, bend your hips a little and keep your back flat.": "Geh zurück, bis das Band gespannt ist, beuge die Hüfte leicht und halte den Rücken gerade.",
+   "Pull your hands down to your thighs with straight arms, squeezing the sides of your back.": "Zieh die Hände mit gestreckten Armen zu den Oberschenkeln und spanne die Seiten des Rückens an.",
+   "Let the band rise slowly until your hands are at eye level.": "Lass das Band langsam nach oben, bis die Hände auf Augenhöhe sind.",
+   "Tip: If your elbows bend, use a lighter band.": "Tipp: Wenn du die Ellbogen beugst, nimm ein leichteres Band."
+  }
+ }
+}

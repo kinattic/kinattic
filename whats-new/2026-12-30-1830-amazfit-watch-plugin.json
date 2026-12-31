@@ -1,0 +1,6 @@
+{
+  "kind": "new",
+  "en": "A plugin file for Amazfit watches with Zepp OS, such as the Active Max: install it from a file to copy steps, sleep, stress, blood oxygen and workouts with their route, and to see live heart rate. You need the watch's auth key.",
+  "es-419": "Un archivo de plugin para relojes Amazfit con Zepp OS, como el Active Max: instálalo para copiar pasos, sueño, estrés, oxígeno en sangre y entrenamientos con su ruta, y ver el pulso en vivo. Necesitas la clave de autenticación del reloj.",
+  "de": "Eine Plugin-Datei für Amazfit-Uhren mit Zepp OS wie die Active Max: Aus einer Datei installieren, um Schritte, Schlaf, Stress, Blutsauerstoff und Trainings mit Route zu übernehmen und den Puls live zu sehen. Dafür brauchst du den Auth-Key der Uhr."
+}

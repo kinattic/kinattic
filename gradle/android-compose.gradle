@@ -1,0 +1,5 @@
+// What every Android module with Compose screens shares. Applied from the root build file, which also
+// adds the Compose libraries. A Groovy script for the same reason as android-common.gradle.
+android {
+    buildFeatures { compose = true }
+}

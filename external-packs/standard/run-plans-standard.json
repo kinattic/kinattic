@@ -1,0 +1,1023 @@
+{
+ "format": "fittrack-pack",
+ "formatVersion": 1,
+ "id": "run-plans-standard",
+ "version": 1,
+ "name": "Running plans",
+ "description": "Two training plans: start running to 5K, and a faster 10K.",
+ "author": "FitTrack",
+ "content": {
+  "runPlans": [
+   {
+    "id": "plan-5k-start",
+    "name": "Start running: 5K",
+    "description": "10 weeks, 3 runs a week. Walk/run intervals that build to 30 minutes of running.",
+    "level": "Beginner",
+    "weeks": [
+     [
+      {
+       "id": "plan-5k-start-w1d1",
+       "name": "Week 1 · Run 1",
+       "description": "8 x 1 min run / 1.5 min walk",
+       "category": "Plan",
+       "steps": [
+        { "kind": "WARMUP", "effort": "WALK", "durationS": 300 },
+        { "kind": "RUN", "effort": "EASY", "durationS": 60 },
+        { "kind": "WALK", "effort": "WALK", "durationS": 90 },
+        { "kind": "RUN", "effort": "EASY", "durationS": 60 },
+        { "kind": "WALK", "effort": "WALK", "durationS": 90 },
+        { "kind": "RUN", "effort": "EASY", "durationS": 60 },
+        { "kind": "WALK", "effort": "WALK", "durationS": 90 },
+        { "kind": "RUN", "effort": "EASY", "durationS": 60 },
+        { "kind": "WALK", "effort": "WALK", "durationS": 90 },
+        { "kind": "RUN", "effort": "EASY", "durationS": 60 },
+        { "kind": "WALK", "effort": "WALK", "durationS": 90 },
+        { "kind": "RUN", "effort": "EASY", "durationS": 60 },
+        { "kind": "WALK", "effort": "WALK", "durationS": 90 },
+        { "kind": "RUN", "effort": "EASY", "durationS": 60 },
+        { "kind": "WALK", "effort": "WALK", "durationS": 90 },
+        { "kind": "RUN", "effort": "EASY", "durationS": 60 },
+        { "kind": "COOLDOWN", "effort": "WALK", "durationS": 300 }
+       ]
+      },
+      {
+       "id": "plan-5k-start-w1d2",
+       "name": "Week 1 · Run 2",
+       "description": "8 x 1 min run / 1.5 min walk",
+       "category": "Plan",
+       "steps": [
+        { "kind": "WARMUP", "effort": "WALK", "durationS": 300 },
+        { "kind": "RUN", "effort": "EASY", "durationS": 60 },
+        { "kind": "WALK", "effort": "WALK", "durationS": 90 },
+        { "kind": "RUN", "effort": "EASY", "durationS": 60 },
+        { "kind": "WALK", "effort": "WALK", "durationS": 90 },
+        { "kind": "RUN", "effort": "EASY", "durationS": 60 },
+        { "kind": "WALK", "effort": "WALK", "durationS": 90 },
+        { "kind": "RUN", "effort": "EASY", "durationS": 60 },
+        { "kind": "WALK", "effort": "WALK", "durationS": 90 },
+        { "kind": "RUN", "effort": "EASY", "durationS": 60 },
+        { "kind": "WALK", "effort": "WALK", "durationS": 90 },
+        { "kind": "RUN", "effort": "EASY", "durationS": 60 },
+        { "kind": "WALK", "effort": "WALK", "durationS": 90 },
+        { "kind": "RUN", "effort": "EASY", "durationS": 60 },
+        { "kind": "WALK", "effort": "WALK", "durationS": 90 },
+        { "kind": "RUN", "effort": "EASY", "durationS": 60 },
+        { "kind": "COOLDOWN", "effort": "WALK", "durationS": 300 }
+       ]
+      },
+      {
+       "id": "plan-5k-start-w1d3",
+       "name": "Week 1 · Run 3",
+       "description": "8 x 1 min run / 1.5 min walk",
+       "category": "Plan",
+       "steps": [
+        { "kind": "WARMUP", "effort": "WALK", "durationS": 300 },
+        { "kind": "RUN", "effort": "EASY", "durationS": 60 },
+        { "kind": "WALK", "effort": "WALK", "durationS": 90 },
+        { "kind": "RUN", "effort": "EASY", "durationS": 60 },
+        { "kind": "WALK", "effort": "WALK", "durationS": 90 },
+        { "kind": "RUN", "effort": "EASY", "durationS": 60 },
+        { "kind": "WALK", "effort": "WALK", "durationS": 90 },
+        { "kind": "RUN", "effort": "EASY", "durationS": 60 },
+        { "kind": "WALK", "effort": "WALK", "durationS": 90 },
+        { "kind": "RUN", "effort": "EASY", "durationS": 60 },
+        { "kind": "WALK", "effort": "WALK", "durationS": 90 },
+        { "kind": "RUN", "effort": "EASY", "durationS": 60 },
+        { "kind": "WALK", "effort": "WALK", "durationS": 90 },
+        { "kind": "RUN", "effort": "EASY", "durationS": 60 },
+        { "kind": "WALK", "effort": "WALK", "durationS": 90 },
+        { "kind": "RUN", "effort": "EASY", "durationS": 60 },
+        { "kind": "COOLDOWN", "effort": "WALK", "durationS": 300 }
+       ]
+      }
+     ],
+     [
+      {
+       "id": "plan-5k-start-w2d1",
+       "name": "Week 2 · Run 1",
+       "description": "6 x 1.5 min run / 2 min walk",
+       "category": "Plan",
+       "steps": [
+        { "kind": "WARMUP", "effort": "WALK", "durationS": 300 },
+        { "kind": "RUN", "effort": "EASY", "durationS": 90 },
+        { "kind": "WALK", "effort": "WALK", "durationS": 120 },
+        { "kind": "RUN", "effort": "EASY", "durationS": 90 },
+        { "kind": "WALK", "effort": "WALK", "durationS": 120 },
+        { "kind": "RUN", "effort": "EASY", "durationS": 90 },
+        { "kind": "WALK", "effort": "WALK", "durationS": 120 },
+        { "kind": "RUN", "effort": "EASY", "durationS": 90 },
+        { "kind": "WALK", "effort": "WALK", "durationS": 120 },
+        { "kind": "RUN", "effort": "EASY", "durationS": 90 },
+        { "kind": "WALK", "effort": "WALK", "durationS": 120 },
+        { "kind": "RUN", "effort": "EASY", "durationS": 90 },
+        { "kind": "COOLDOWN", "effort": "WALK", "durationS": 300 }
+       ]
+      },
+      {
+       "id": "plan-5k-start-w2d2",
+       "name": "Week 2 · Run 2",
+       "description": "6 x 1.5 min run / 2 min walk",
+       "category": "Plan",
+       "steps": [
+        { "kind": "WARMUP", "effort": "WALK", "durationS": 300 },
+        { "kind": "RUN", "effort": "EASY", "durationS": 90 },
+        { "kind": "WALK", "effort": "WALK", "durationS": 120 },
+        { "kind": "RUN", "effort": "EASY", "durationS": 90 },
+        { "kind": "WALK", "effort": "WALK", "durationS": 120 },
+        { "kind": "RUN", "effort": "EASY", "durationS": 90 },
+        { "kind": "WALK", "effort": "WALK", "durationS": 120 },
+        { "kind": "RUN", "effort": "EASY", "durationS": 90 },
+        { "kind": "WALK", "effort": "WALK", "durationS": 120 },
+        { "kind": "RUN", "effort": "EASY", "durationS": 90 },
+        { "kind": "WALK", "effort": "WALK", "durationS": 120 },
+        { "kind": "RUN", "effort": "EASY", "durationS": 90 },
+        { "kind": "COOLDOWN", "effort": "WALK", "durationS": 300 }
+       ]
+      },
+      {
+       "id": "plan-5k-start-w2d3",
+       "name": "Week 2 · Run 3",
+       "description": "6 x 1.5 min run / 2 min walk",
+       "category": "Plan",
+       "steps": [
+        { "kind": "WARMUP", "effort": "WALK", "durationS": 300 },
+        { "kind": "RUN", "effort": "EASY", "durationS": 90 },
+        { "kind": "WALK", "effort": "WALK", "durationS": 120 },
+        { "kind": "RUN", "effort": "EASY", "durationS": 90 },
+        { "kind": "WALK", "effort": "WALK", "durationS": 120 },
+        { "kind": "RUN", "effort": "EASY", "durationS": 90 },
+        { "kind": "WALK", "effort": "WALK", "durationS": 120 },
+        { "kind": "RUN", "effort": "EASY", "durationS": 90 },
+        { "kind": "WALK", "effort": "WALK", "durationS": 120 },
+        { "kind": "RUN", "effort": "EASY", "durationS": 90 },
+        { "kind": "WALK", "effort": "WALK", "durationS": 120 },
+        { "kind": "RUN", "effort": "EASY", "durationS": 90 },
+        { "kind": "COOLDOWN", "effort": "WALK", "durationS": 300 }
+       ]
+      }
+     ],
+     [
+      {
+       "id": "plan-5k-start-w3d1",
+       "name": "Week 3 · Run 1",
+       "description": "6 x 2 min run / 2 min walk",
+       "category": "Plan",
+       "steps": [
+        { "kind": "WARMUP", "effort": "WALK", "durationS": 300 },
+        { "kind": "RUN", "effort": "EASY", "durationS": 120 },
+        { "kind": "WALK", "effort": "WALK", "durationS": 120 },
+        { "kind": "RUN", "effort": "EASY", "durationS": 120 },
+        { "kind": "WALK", "effort": "WALK", "durationS": 120 },
+        { "kind": "RUN", "effort": "EASY", "durationS": 120 },
+        { "kind": "WALK", "effort": "WALK", "durationS": 120 },
+        { "kind": "RUN", "effort": "EASY", "durationS": 120 },
+        { "kind": "WALK", "effort": "WALK", "durationS": 120 },
+        { "kind": "RUN", "effort": "EASY", "durationS": 120 },
+        { "kind": "WALK", "effort": "WALK", "durationS": 120 },
+        { "kind": "RUN", "effort": "EASY", "durationS": 120 },
+        { "kind": "COOLDOWN", "effort": "WALK", "durationS": 300 }
+       ]
+      },
+      {
+       "id": "plan-5k-start-w3d2",
+       "name": "Week 3 · Run 2",
+       "description": "6 x 2 min run / 2 min walk",
+       "category": "Plan",
+       "steps": [
+        { "kind": "WARMUP", "effort": "WALK", "durationS": 300 },
+        { "kind": "RUN", "effort": "EASY", "durationS": 120 },
+        { "kind": "WALK", "effort": "WALK", "durationS": 120 },
+        { "kind": "RUN", "effort": "EASY", "durationS": 120 },
+        { "kind": "WALK", "effort": "WALK", "durationS": 120 },
+        { "kind": "RUN", "effort": "EASY", "durationS": 120 },
+        { "kind": "WALK", "effort": "WALK", "durationS": 120 },
+        { "kind": "RUN", "effort": "EASY", "durationS": 120 },
+        { "kind": "WALK", "effort": "WALK", "durationS": 120 },
+        { "kind": "RUN", "effort": "EASY", "durationS": 120 },
+        { "kind": "WALK", "effort": "WALK", "durationS": 120 },
+        { "kind": "RUN", "effort": "EASY", "durationS": 120 },
+        { "kind": "COOLDOWN", "effort": "WALK", "durationS": 300 }
+       ]
+      },
+      {
+       "id": "plan-5k-start-w3d3",
+       "name": "Week 3 · Run 3",
+       "description": "6 x 2 min run / 2 min walk",
+       "category": "Plan",
+       "steps": [
+        { "kind": "WARMUP", "effort": "WALK", "durationS": 300 },
+        { "kind": "RUN", "effort": "EASY", "durationS": 120 },
+        { "kind": "WALK", "effort": "WALK", "durationS": 120 },
+        { "kind": "RUN", "effort": "EASY", "durationS": 120 },
+        { "kind": "WALK", "effort": "WALK", "durationS": 120 },
+        { "kind": "RUN", "effort": "EASY", "durationS": 120 },
+        { "kind": "WALK", "effort": "WALK", "durationS": 120 },
+        { "kind": "RUN", "effort": "EASY", "durationS": 120 },
+        { "kind": "WALK", "effort": "WALK", "durationS": 120 },
+        { "kind": "RUN", "effort": "EASY", "durationS": 120 },
+        { "kind": "WALK", "effort": "WALK", "durationS": 120 },
+        { "kind": "RUN", "effort": "EASY", "durationS": 120 },
+        { "kind": "COOLDOWN", "effort": "WALK", "durationS": 300 }
+       ]
+      }
+     ],
+     [
+      {
+       "id": "plan-5k-start-w4d1",
+       "name": "Week 4 · Run 1",
+       "description": "5 x 3 min run / 1.5 min walk",
+       "category": "Plan",
+       "steps": [
+        { "kind": "WARMUP", "effort": "WALK", "durationS": 300 },
+        { "kind": "RUN", "effort": "EASY", "durationS": 180 },
+        { "kind": "WALK", "effort": "WALK", "durationS": 90 },
+        { "kind": "RUN", "effort": "EASY", "durationS": 180 },
+        { "kind": "WALK", "effort": "WALK", "durationS": 90 },
+        { "kind": "RUN", "effort": "EASY", "durationS": 180 },
+        { "kind": "WALK", "effort": "WALK", "durationS": 90 },
+        { "kind": "RUN", "effort": "EASY", "durationS": 180 },
+        { "kind": "WALK", "effort": "WALK", "durationS": 90 },
+        { "kind": "RUN", "effort": "EASY", "durationS": 180 },
+        { "kind": "COOLDOWN", "effort": "WALK", "durationS": 300 }
+       ]
+      },
+      {
+       "id": "plan-5k-start-w4d2",
+       "name": "Week 4 · Run 2",
+       "description": "5 x 3 min run / 1.5 min walk",
+       "category": "Plan",
+       "steps": [
+        { "kind": "WARMUP", "effort": "WALK", "durationS": 300 },
+        { "kind": "RUN", "effort": "EASY", "durationS": 180 },
+        { "kind": "WALK", "effort": "WALK", "durationS": 90 },
+        { "kind": "RUN", "effort": "EASY", "durationS": 180 },
+        { "kind": "WALK", "effort": "WALK", "durationS": 90 },
+        { "kind": "RUN", "effort": "EASY", "durationS": 180 },
+        { "kind": "WALK", "effort": "WALK", "durationS": 90 },
+        { "kind": "RUN", "effort": "EASY", "durationS": 180 },
+        { "kind": "WALK", "effort": "WALK", "durationS": 90 },
+        { "kind": "RUN", "effort": "EASY", "durationS": 180 },
+        { "kind": "COOLDOWN", "effort": "WALK", "durationS": 300 }
+       ]
+      },
+      {
+       "id": "plan-5k-start-w4d3",
+       "name": "Week 4 · Run 3",
+       "description": "5 x 3 min run / 1.5 min walk",
+       "category": "Plan",
+       "steps": [
+        { "kind": "WARMUP", "effort": "WALK", "durationS": 300 },
+        { "kind": "RUN", "effort": "EASY", "durationS": 180 },
+        { "kind": "WALK", "effort": "WALK", "durationS": 90 },
+        { "kind": "RUN", "effort": "EASY", "durationS": 180 },
+        { "kind": "WALK", "effort": "WALK", "durationS": 90 },
+        { "kind": "RUN", "effort": "EASY", "durationS": 180 },
+        { "kind": "WALK", "effort": "WALK", "durationS": 90 },
+        { "kind": "RUN", "effort": "EASY", "durationS": 180 },
+        { "kind": "WALK", "effort": "WALK", "durationS": 90 },
+        { "kind": "RUN", "effort": "EASY", "durationS": 180 },
+        { "kind": "COOLDOWN", "effort": "WALK", "durationS": 300 }
+       ]
+      }
+     ],
+     [
+      {
+       "id": "plan-5k-start-w5d1",
+       "name": "Week 5 · Run 1",
+       "description": "4 x 5 min run / 2 min walk",
+       "category": "Plan",
+       "steps": [
+        { "kind": "WARMUP", "effort": "WALK", "durationS": 300 },
+        { "kind": "RUN", "effort": "EASY", "durationS": 300 },
+        { "kind": "WALK", "effort": "WALK", "durationS": 120 },
+        { "kind": "RUN", "effort": "EASY", "durationS": 300 },
+        { "kind": "WALK", "effort": "WALK", "durationS": 120 },
+        { "kind": "RUN", "effort": "EASY", "durationS": 300 },
+        { "kind": "WALK", "effort": "WALK", "durationS": 120 },
+        { "kind": "RUN", "effort": "EASY", "durationS": 300 },
+        { "kind": "COOLDOWN", "effort": "WALK", "durationS": 300 }
+       ]
+      },
+      {
+       "id": "plan-5k-start-w5d2",
+       "name": "Week 5 · Run 2",
+       "description": "4 x 5 min run / 2 min walk",
+       "category": "Plan",
+       "steps": [
+        { "kind": "WARMUP", "effort": "WALK", "durationS": 300 },
+        { "kind": "RUN", "effort": "EASY", "durationS": 300 },
+        { "kind": "WALK", "effort": "WALK", "durationS": 120 },
+        { "kind": "RUN", "effort": "EASY", "durationS": 300 },
+        { "kind": "WALK", "effort": "WALK", "durationS": 120 },
+        { "kind": "RUN", "effort": "EASY", "durationS": 300 },
+        { "kind": "WALK", "effort": "WALK", "durationS": 120 },
+        { "kind": "RUN", "effort": "EASY", "durationS": 300 },
+        { "kind": "COOLDOWN", "effort": "WALK", "durationS": 300 }
+       ]
+      },
+      {
+       "id": "plan-5k-start-w5d3",
+       "name": "Week 5 · Run 3",
+       "description": "4 x 5 min run / 2 min walk",
+       "category": "Plan",
+       "steps": [
+        { "kind": "WARMUP", "effort": "WALK", "durationS": 300 },
+        { "kind": "RUN", "effort": "EASY", "durationS": 300 },
+        { "kind": "WALK", "effort": "WALK", "durationS": 120 },
+        { "kind": "RUN", "effort": "EASY", "durationS": 300 },
+        { "kind": "WALK", "effort": "WALK", "durationS": 120 },
+        { "kind": "RUN", "effort": "EASY", "durationS": 300 },
+        { "kind": "WALK", "effort": "WALK", "durationS": 120 },
+        { "kind": "RUN", "effort": "EASY", "durationS": 300 },
+        { "kind": "COOLDOWN", "effort": "WALK", "durationS": 300 }
+       ]
+      }
+     ],
+     [
+      {
+       "id": "plan-5k-start-w6d1",
+       "name": "Week 6 · Run 1",
+       "description": "3 x 8 min run / 2 min walk",
+       "category": "Plan",
+       "steps": [
+        { "kind": "WARMUP", "effort": "WALK", "durationS": 300 },
+        { "kind": "RUN", "effort": "EASY", "durationS": 480 },
+        { "kind": "WALK", "effort": "WALK", "durationS": 120 },
+        { "kind": "RUN", "effort": "EASY", "durationS": 480 },
+        { "kind": "WALK", "effort": "WALK", "durationS": 120 },
+        { "kind": "RUN", "effort": "EASY", "durationS": 480 },
+        { "kind": "COOLDOWN", "effort": "WALK", "durationS": 300 }
+       ]
+      },
+      {
+       "id": "plan-5k-start-w6d2",
+       "name": "Week 6 · Run 2",
+       "description": "3 x 8 min run / 2 min walk",
+       "category": "Plan",
+       "steps": [
+        { "kind": "WARMUP", "effort": "WALK", "durationS": 300 },
+        { "kind": "RUN", "effort": "EASY", "durationS": 480 },
+        { "kind": "WALK", "effort": "WALK", "durationS": 120 },
+        { "kind": "RUN", "effort": "EASY", "durationS": 480 },
+        { "kind": "WALK", "effort": "WALK", "durationS": 120 },
+        { "kind": "RUN", "effort": "EASY", "durationS": 480 },
+        { "kind": "COOLDOWN", "effort": "WALK", "durationS": 300 }
+       ]
+      },
+      {
+       "id": "plan-5k-start-w6d3",
+       "name": "Week 6 · Run 3",
+       "description": "3 x 8 min run / 2 min walk",
+       "category": "Plan",
+       "steps": [
+        { "kind": "WARMUP", "effort": "WALK", "durationS": 300 },
+        { "kind": "RUN", "effort": "EASY", "durationS": 480 },
+        { "kind": "WALK", "effort": "WALK", "durationS": 120 },
+        { "kind": "RUN", "effort": "EASY", "durationS": 480 },
+        { "kind": "WALK", "effort": "WALK", "durationS": 120 },
+        { "kind": "RUN", "effort": "EASY", "durationS": 480 },
+        { "kind": "COOLDOWN", "effort": "WALK", "durationS": 300 }
+       ]
+      }
+     ],
+     [
+      {
+       "id": "plan-5k-start-w7d1",
+       "name": "Week 7 · Run 1",
+       "description": "2 x 12 min run / 2 min walk",
+       "category": "Plan",
+       "steps": [
+        { "kind": "WARMUP", "effort": "WALK", "durationS": 300 },
+        { "kind": "RUN", "effort": "EASY", "durationS": 720 },
+        { "kind": "WALK", "effort": "WALK", "durationS": 120 },
+        { "kind": "RUN", "effort": "EASY", "durationS": 720 },
+        { "kind": "COOLDOWN", "effort": "WALK", "durationS": 300 }
+       ]
+      },
+      {
+       "id": "plan-5k-start-w7d2",
+       "name": "Week 7 · Run 2",
+       "description": "2 x 12 min run / 2 min walk",
+       "category": "Plan",
+       "steps": [
+        { "kind": "WARMUP", "effort": "WALK", "durationS": 300 },
+        { "kind": "RUN", "effort": "EASY", "durationS": 720 },
+        { "kind": "WALK", "effort": "WALK", "durationS": 120 },
+        { "kind": "RUN", "effort": "EASY", "durationS": 720 },
+        { "kind": "COOLDOWN", "effort": "WALK", "durationS": 300 }
+       ]
+      },
+      {
+       "id": "plan-5k-start-w7d3",
+       "name": "Week 7 · Run 3",
+       "description": "2 x 12 min run / 2 min walk",
+       "category": "Plan",
+       "steps": [
+        { "kind": "WARMUP", "effort": "WALK", "durationS": 300 },
+        { "kind": "RUN", "effort": "EASY", "durationS": 720 },
+        { "kind": "WALK", "effort": "WALK", "durationS": 120 },
+        { "kind": "RUN", "effort": "EASY", "durationS": 720 },
+        { "kind": "COOLDOWN", "effort": "WALK", "durationS": 300 }
+       ]
+      }
+     ],
+     [
+      {
+       "id": "plan-5k-start-w8d1",
+       "name": "Week 8 · Run 1",
+       "description": "1 x 20 min run / 1 min walk",
+       "category": "Plan",
+       "steps": [
+        { "kind": "WARMUP", "effort": "WALK", "durationS": 300 },
+        { "kind": "RUN", "effort": "EASY", "durationS": 1200 },
+        { "kind": "COOLDOWN", "effort": "WALK", "durationS": 300 }
+       ]
+      },
+      {
+       "id": "plan-5k-start-w8d2",
+       "name": "Week 8 · Run 2",
+       "description": "1 x 20 min run / 1 min walk",
+       "category": "Plan",
+       "steps": [
+        { "kind": "WARMUP", "effort": "WALK", "durationS": 300 },
+        { "kind": "RUN", "effort": "EASY", "durationS": 1200 },
+        { "kind": "COOLDOWN", "effort": "WALK", "durationS": 300 }
+       ]
+      },
+      {
+       "id": "plan-5k-start-w8d3",
+       "name": "Week 8 · Run 3",
+       "description": "1 x 20 min run / 1 min walk",
+       "category": "Plan",
+       "steps": [
+        { "kind": "WARMUP", "effort": "WALK", "durationS": 300 },
+        { "kind": "RUN", "effort": "EASY", "durationS": 1200 },
+        { "kind": "COOLDOWN", "effort": "WALK", "durationS": 300 }
+       ]
+      }
+     ],
+     [
+      {
+       "id": "plan-5k-start-w9d1",
+       "name": "Week 9 · Run 1",
+       "description": "25 min continuous run",
+       "category": "Plan",
+       "steps": [
+        { "kind": "WARMUP", "effort": "WALK", "durationS": 300 },
+        { "kind": "RUN", "effort": "EASY", "durationS": 1500 },
+        { "kind": "COOLDOWN", "effort": "WALK", "durationS": 300 }
+       ]
+      },
+      {
+       "id": "plan-5k-start-w9d2",
+       "name": "Week 9 · Run 2",
+       "description": "25 min continuous run",
+       "category": "Plan",
+       "steps": [
+        { "kind": "WARMUP", "effort": "WALK", "durationS": 300 },
+        { "kind": "RUN", "effort": "EASY", "durationS": 1500 },
+        { "kind": "COOLDOWN", "effort": "WALK", "durationS": 300 }
+       ]
+      },
+      {
+       "id": "plan-5k-start-w9d3",
+       "name": "Week 9 · Run 3",
+       "description": "25 min continuous run",
+       "category": "Plan",
+       "steps": [
+        { "kind": "WARMUP", "effort": "WALK", "durationS": 300 },
+        { "kind": "RUN", "effort": "EASY", "durationS": 1500 },
+        { "kind": "COOLDOWN", "effort": "WALK", "durationS": 300 }
+       ]
+      }
+     ],
+     [
+      {
+       "id": "plan-5k-start-w10d1",
+       "name": "Week 10 · Run 1",
+       "description": "30 min continuous run",
+       "category": "Plan",
+       "steps": [
+        { "kind": "WARMUP", "effort": "WALK", "durationS": 300 },
+        { "kind": "RUN", "effort": "EASY", "durationS": 1800 },
+        { "kind": "COOLDOWN", "effort": "WALK", "durationS": 300 }
+       ]
+      },
+      {
+       "id": "plan-5k-start-w10d2",
+       "name": "Week 10 · Run 2",
+       "description": "30 min continuous run",
+       "category": "Plan",
+       "steps": [
+        { "kind": "WARMUP", "effort": "WALK", "durationS": 300 },
+        { "kind": "RUN", "effort": "EASY", "durationS": 1800 },
+        { "kind": "COOLDOWN", "effort": "WALK", "durationS": 300 }
+       ]
+      },
+      {
+       "id": "plan-5k-start-w10d3",
+       "name": "Week 10 · Run 3",
+       "description": "30 min continuous run",
+       "category": "Plan",
+       "steps": [
+        { "kind": "WARMUP", "effort": "WALK", "durationS": 300 },
+        { "kind": "RUN", "effort": "EASY", "durationS": 1800 },
+        { "kind": "COOLDOWN", "effort": "WALK", "durationS": 300 }
+       ]
+      }
+     ]
+    ]
+   },
+   {
+    "id": "plan-10k",
+    "name": "Run a faster 10K",
+    "description": "8 weeks, 3 runs a week: intervals or tempo, an easy run and a long run that grows to 75 minutes.",
+    "level": "Intermediate",
+    "weeks": [
+     [
+      {
+       "id": "plan-10k-w1q",
+       "name": "Week 1 · Intervals",
+       "description": "3 x 1 km at interval pace",
+       "category": "Plan",
+       "steps": [
+        { "kind": "WARMUP", "effort": "EASY", "durationS": 600 },
+        { "kind": "RUN", "effort": "INTERVAL", "distanceM": 1000 },
+        { "kind": "RECOVER", "effort": "RECOVERY", "durationS": 120 },
+        { "kind": "RUN", "effort": "INTERVAL", "distanceM": 1000 },
+        { "kind": "RECOVER", "effort": "RECOVERY", "durationS": 120 },
+        { "kind": "RUN", "effort": "INTERVAL", "distanceM": 1000 },
+        { "kind": "COOLDOWN", "effort": "EASY", "durationS": 300 }
+       ]
+      },
+      {
+       "id": "plan-10k-w1e",
+       "name": "Week 1 · Easy",
+       "description": "30 min easy",
+       "category": "Plan",
+       "steps": [
+        { "kind": "RUN", "effort": "EASY", "durationS": 1800 }
+       ]
+      },
+      {
+       "id": "plan-10k-w1l",
+       "name": "Week 1 · Long run",
+       "description": "45 min easy",
+       "category": "Plan",
+       "steps": [
+        { "kind": "RUN", "effort": "EASY", "durationS": 2700 }
+       ]
+      }
+     ],
+     [
+      {
+       "id": "plan-10k-w2q",
+       "name": "Week 2 · Tempo",
+       "description": "15 min at tempo pace",
+       "category": "Plan",
+       "steps": [
+        { "kind": "WARMUP", "effort": "EASY", "durationS": 600 },
+        { "kind": "RUN", "effort": "TEMPO", "durationS": 900 },
+        { "kind": "COOLDOWN", "effort": "EASY", "durationS": 600 }
+       ]
+      },
+      {
+       "id": "plan-10k-w2e",
+       "name": "Week 2 · Easy",
+       "description": "32 min easy",
+       "category": "Plan",
+       "steps": [
+        { "kind": "RUN", "effort": "EASY", "durationS": 1920 }
+       ]
+      },
+      {
+       "id": "plan-10k-w2l",
+       "name": "Week 2 · Long run",
+       "description": "50 min easy",
+       "category": "Plan",
+       "steps": [
+        { "kind": "RUN", "effort": "EASY", "durationS": 3000 }
+       ]
+      }
+     ],
+     [
+      {
+       "id": "plan-10k-w3q",
+       "name": "Week 3 · Intervals",
+       "description": "4 x 1 km at interval pace",
+       "category": "Plan",
+       "steps": [
+        { "kind": "WARMUP", "effort": "EASY", "durationS": 600 },
+        { "kind": "RUN", "effort": "INTERVAL", "distanceM": 1000 },
+        { "kind": "RECOVER", "effort": "RECOVERY", "durationS": 120 },
+        { "kind": "RUN", "effort": "INTERVAL", "distanceM": 1000 },
+        { "kind": "RECOVER", "effort": "RECOVERY", "durationS": 120 },
+        { "kind": "RUN", "effort": "INTERVAL", "distanceM": 1000 },
+        { "kind": "RECOVER", "effort": "RECOVERY", "durationS": 120 },
+        { "kind": "RUN", "effort": "INTERVAL", "distanceM": 1000 },
+        { "kind": "COOLDOWN", "effort": "EASY", "durationS": 300 }
+       ]
+      },
+      {
+       "id": "plan-10k-w3e",
+       "name": "Week 3 · Easy",
+       "description": "34 min easy",
+       "category": "Plan",
+       "steps": [
+        { "kind": "RUN", "effort": "EASY", "durationS": 2040 }
+       ]
+      },
+      {
+       "id": "plan-10k-w3l",
+       "name": "Week 3 · Long run",
+       "description": "55 min easy",
+       "category": "Plan",
+       "steps": [
+        { "kind": "RUN", "effort": "EASY", "durationS": 3300 }
+       ]
+      }
+     ],
+     [
+      {
+       "id": "plan-10k-w4q",
+       "name": "Week 4 · Tempo",
+       "description": "20 min at tempo pace",
+       "category": "Plan",
+       "steps": [
+        { "kind": "WARMUP", "effort": "EASY", "durationS": 600 },
+        { "kind": "RUN", "effort": "TEMPO", "durationS": 1200 },
+        { "kind": "COOLDOWN", "effort": "EASY", "durationS": 600 }
+       ]
+      },
+      {
+       "id": "plan-10k-w4e",
+       "name": "Week 4 · Easy",
+       "description": "36 min easy",
+       "category": "Plan",
+       "steps": [
+        { "kind": "RUN", "effort": "EASY", "durationS": 2160 }
+       ]
+      },
+      {
+       "id": "plan-10k-w4l",
+       "name": "Week 4 · Long run",
+       "description": "60 min easy",
+       "category": "Plan",
+       "steps": [
+        { "kind": "RUN", "effort": "EASY", "durationS": 3600 }
+       ]
+      }
+     ],
+     [
+      {
+       "id": "plan-10k-w5q",
+       "name": "Week 5 · Intervals",
+       "description": "5 x 1 km at interval pace",
+       "category": "Plan",
+       "steps": [
+        { "kind": "WARMUP", "effort": "EASY", "durationS": 600 },
+        { "kind": "RUN", "effort": "INTERVAL", "distanceM": 1000 },
+        { "kind": "RECOVER", "effort": "RECOVERY", "durationS": 120 },
+        { "kind": "RUN", "effort": "INTERVAL", "distanceM": 1000 },
+        { "kind": "RECOVER", "effort": "RECOVERY", "durationS": 120 },
+        { "kind": "RUN", "effort": "INTERVAL", "distanceM": 1000 },
+        { "kind": "RECOVER", "effort": "RECOVERY", "durationS": 120 },
+        { "kind": "RUN", "effort": "INTERVAL", "distanceM": 1000 },
+        { "kind": "RECOVER", "effort": "RECOVERY", "durationS": 120 },
+        { "kind": "RUN", "effort": "INTERVAL", "distanceM": 1000 },
+        { "kind": "COOLDOWN", "effort": "EASY", "durationS": 300 }
+       ]
+      },
+      {
+       "id": "plan-10k-w5e",
+       "name": "Week 5 · Easy",
+       "description": "38 min easy",
+       "category": "Plan",
+       "steps": [
+        { "kind": "RUN", "effort": "EASY", "durationS": 2280 }
+       ]
+      },
+      {
+       "id": "plan-10k-w5l",
+       "name": "Week 5 · Long run",
+       "description": "65 min easy",
+       "category": "Plan",
+       "steps": [
+        { "kind": "RUN", "effort": "EASY", "durationS": 3900 }
+       ]
+      }
+     ],
+     [
+      {
+       "id": "plan-10k-w6q",
+       "name": "Week 6 · Tempo",
+       "description": "25 min at tempo pace",
+       "category": "Plan",
+       "steps": [
+        { "kind": "WARMUP", "effort": "EASY", "durationS": 600 },
+        { "kind": "RUN", "effort": "TEMPO", "durationS": 1500 },
+        { "kind": "COOLDOWN", "effort": "EASY", "durationS": 600 }
+       ]
+      },
+      {
+       "id": "plan-10k-w6e",
+       "name": "Week 6 · Easy",
+       "description": "40 min easy",
+       "category": "Plan",
+       "steps": [
+        { "kind": "RUN", "effort": "EASY", "durationS": 2400 }
+       ]
+      },
+      {
+       "id": "plan-10k-w6l",
+       "name": "Week 6 · Long run",
+       "description": "70 min easy",
+       "category": "Plan",
+       "steps": [
+        { "kind": "RUN", "effort": "EASY", "durationS": 4200 }
+       ]
+      }
+     ],
+     [
+      {
+       "id": "plan-10k-w7q",
+       "name": "Week 7 · Intervals",
+       "description": "6 x 1 km at interval pace",
+       "category": "Plan",
+       "steps": [
+        { "kind": "WARMUP", "effort": "EASY", "durationS": 600 },
+        { "kind": "RUN", "effort": "INTERVAL", "distanceM": 1000 },
+        { "kind": "RECOVER", "effort": "RECOVERY", "durationS": 120 },
+        { "kind": "RUN", "effort": "INTERVAL", "distanceM": 1000 },
+        { "kind": "RECOVER", "effort": "RECOVERY", "durationS": 120 },
+        { "kind": "RUN", "effort": "INTERVAL", "distanceM": 1000 },
+        { "kind": "RECOVER", "effort": "RECOVERY", "durationS": 120 },
+        { "kind": "RUN", "effort": "INTERVAL", "distanceM": 1000 },
+        { "kind": "RECOVER", "effort": "RECOVERY", "durationS": 120 },
+        { "kind": "RUN", "effort": "INTERVAL", "distanceM": 1000 },
+        { "kind": "RECOVER", "effort": "RECOVERY", "durationS": 120 },
+        { "kind": "RUN", "effort": "INTERVAL", "distanceM": 1000 },
+        { "kind": "COOLDOWN", "effort": "EASY", "durationS": 300 }
+       ]
+      },
+      {
+       "id": "plan-10k-w7e",
+       "name": "Week 7 · Easy",
+       "description": "42 min easy",
+       "category": "Plan",
+       "steps": [
+        { "kind": "RUN", "effort": "EASY", "durationS": 2520 }
+       ]
+      },
+      {
+       "id": "plan-10k-w7l",
+       "name": "Week 7 · Long run",
+       "description": "75 min easy",
+       "category": "Plan",
+       "steps": [
+        { "kind": "RUN", "effort": "EASY", "durationS": 4500 }
+       ]
+      }
+     ],
+     [
+      {
+       "id": "plan-10k-w8q",
+       "name": "Week 8 · Sharpen",
+       "description": "4 x 3 min at interval pace",
+       "category": "Plan",
+       "steps": [
+        { "kind": "WARMUP", "effort": "EASY", "durationS": 600 },
+        { "kind": "RUN", "effort": "INTERVAL", "durationS": 180 },
+        { "kind": "RECOVER", "effort": "RECOVERY", "durationS": 120 },
+        { "kind": "RUN", "effort": "INTERVAL", "durationS": 180 },
+        { "kind": "RECOVER", "effort": "RECOVERY", "durationS": 120 },
+        { "kind": "RUN", "effort": "INTERVAL", "durationS": 180 },
+        { "kind": "RECOVER", "effort": "RECOVERY", "durationS": 120 },
+        { "kind": "RUN", "effort": "INTERVAL", "durationS": 180 },
+        { "kind": "COOLDOWN", "effort": "EASY", "durationS": 300 }
+       ]
+      },
+      {
+       "id": "plan-10k-w8e",
+       "name": "Week 8 · Easy",
+       "description": "25 min easy",
+       "category": "Plan",
+       "steps": [
+        { "kind": "RUN", "effort": "EASY", "durationS": 1500 }
+       ]
+      },
+      {
+       "id": "plan-10k-w8r",
+       "name": "Week 8 · Race day",
+       "description": "Run your 10K",
+       "category": "Plan",
+       "steps": [
+        { "kind": "WARMUP", "effort": "EASY", "durationS": 600 },
+        { "kind": "RUN", "effort": "THRESHOLD", "distanceM": 10000 },
+        { "kind": "COOLDOWN", "effort": "EASY", "durationS": 300 }
+       ]
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ "translations": {
+  "es-419": {
+   "Start running: 5K": "Empieza a correr: 5K",
+   "10 weeks, 3 runs a week. Walk/run intervals that build to 30 minutes of running.": "10 semanas, 3 carreras por semana. Intervalos de caminar/correr hasta llegar a 30 minutos corriendo.",
+   "Beginner": "Principiante",
+   "Week 1 · Run 1": "Semana 1 · Carrera 1",
+   "8 x 1 min run / 1.5 min walk": "8 x 1 min corriendo / 1,5 min caminando",
+   "Week 1 · Run 2": "Semana 1 · Carrera 2",
+   "Week 1 · Run 3": "Semana 1 · Carrera 3",
+   "Week 2 · Run 1": "Semana 2 · Carrera 1",
+   "6 x 1.5 min run / 2 min walk": "6 x 1,5 min corriendo / 2 min caminando",
+   "Week 2 · Run 2": "Semana 2 · Carrera 2",
+   "Week 2 · Run 3": "Semana 2 · Carrera 3",
+   "Week 3 · Run 1": "Semana 3 · Carrera 1",
+   "6 x 2 min run / 2 min walk": "6 x 2 min corriendo / 2 min caminando",
+   "Week 3 · Run 2": "Semana 3 · Carrera 2",
+   "Week 3 · Run 3": "Semana 3 · Carrera 3",
+   "Week 4 · Run 1": "Semana 4 · Carrera 1",
+   "5 x 3 min run / 1.5 min walk": "5 x 3 min corriendo / 1,5 min caminando",
+   "Week 4 · Run 2": "Semana 4 · Carrera 2",
+   "Week 4 · Run 3": "Semana 4 · Carrera 3",
+   "Week 5 · Run 1": "Semana 5 · Carrera 1",
+   "4 x 5 min run / 2 min walk": "4 x 5 min corriendo / 2 min caminando",
+   "Week 5 · Run 2": "Semana 5 · Carrera 2",
+   "Week 5 · Run 3": "Semana 5 · Carrera 3",
+   "Week 6 · Run 1": "Semana 6 · Carrera 1",
+   "3 x 8 min run / 2 min walk": "3 x 8 min corriendo / 2 min caminando",
+   "Week 6 · Run 2": "Semana 6 · Carrera 2",
+   "Week 6 · Run 3": "Semana 6 · Carrera 3",
+   "Week 7 · Run 1": "Semana 7 · Carrera 1",
+   "2 x 12 min run / 2 min walk": "2 x 12 min corriendo / 2 min caminando",
+   "Week 7 · Run 2": "Semana 7 · Carrera 2",
+   "Week 7 · Run 3": "Semana 7 · Carrera 3",
+   "Week 8 · Run 1": "Semana 8 · Carrera 1",
+   "1 x 20 min run / 1 min walk": "1 x 20 min corriendo / 1 min caminando",
+   "Week 8 · Run 2": "Semana 8 · Carrera 2",
+   "Week 8 · Run 3": "Semana 8 · Carrera 3",
+   "Week 9 · Run 1": "Semana 9 · Carrera 1",
+   "25 min continuous run": "25 min corriendo sin parar",
+   "Week 9 · Run 2": "Semana 9 · Carrera 2",
+   "Week 9 · Run 3": "Semana 9 · Carrera 3",
+   "Week 10 · Run 1": "Semana 10 · Carrera 1",
+   "30 min continuous run": "30 min corriendo sin parar",
+   "Week 10 · Run 2": "Semana 10 · Carrera 2",
+   "Week 10 · Run 3": "Semana 10 · Carrera 3",
+   "Run a faster 10K": "Corre un 10K más rápido",
+   "8 weeks, 3 runs a week: intervals or tempo, an easy run and a long run that grows to 75 minutes.": "8 semanas, 3 carreras por semana: intervalos o tempo, una carrera suave y una larga que crece hasta 75 minutos.",
+   "Intermediate": "Intermedio",
+   "Week 1 · Intervals": "Semana 1 · Intervalos",
+   "3 x 1 km at interval pace": "3 x 1 km a ritmo de intervalo",
+   "Week 1 · Easy": "Semana 1 · Suave",
+   "30 min easy": "30 min suave",
+   "Week 1 · Long run": "Semana 1 · Carrera larga",
+   "45 min easy": "45 min suave",
+   "Week 2 · Tempo": "Semana 2 · Tempo",
+   "15 min at tempo pace": "15 min a ritmo de tempo",
+   "Week 2 · Easy": "Semana 2 · Suave",
+   "32 min easy": "32 min suave",
+   "Week 2 · Long run": "Semana 2 · Carrera larga",
+   "50 min easy": "50 min suave",
+   "Week 3 · Intervals": "Semana 3 · Intervalos",
+   "4 x 1 km at interval pace": "4 x 1 km a ritmo de intervalo",
+   "Week 3 · Easy": "Semana 3 · Suave",
+   "34 min easy": "34 min suave",
+   "Week 3 · Long run": "Semana 3 · Carrera larga",
+   "55 min easy": "55 min suave",
+   "Week 4 · Tempo": "Semana 4 · Tempo",
+   "20 min at tempo pace": "20 min a ritmo de tempo",
+   "Week 4 · Easy": "Semana 4 · Suave",
+   "36 min easy": "36 min suave",
+   "Week 4 · Long run": "Semana 4 · Carrera larga",
+   "60 min easy": "60 min suave",
+   "Week 5 · Intervals": "Semana 5 · Intervalos",
+   "5 x 1 km at interval pace": "5 x 1 km a ritmo de intervalo",
+   "Week 5 · Easy": "Semana 5 · Suave",
+   "38 min easy": "38 min suave",
+   "Week 5 · Long run": "Semana 5 · Carrera larga",
+   "65 min easy": "65 min suave",
+   "Week 6 · Tempo": "Semana 6 · Tempo",
+   "25 min at tempo pace": "25 min a ritmo de tempo",
+   "Week 6 · Easy": "Semana 6 · Suave",
+   "40 min easy": "40 min suave",
+   "Week 6 · Long run": "Semana 6 · Carrera larga",
+   "70 min easy": "70 min suave",
+   "Week 7 · Intervals": "Semana 7 · Intervalos",
+   "6 x 1 km at interval pace": "6 x 1 km a ritmo de intervalo",
+   "Week 7 · Easy": "Semana 7 · Suave",
+   "42 min easy": "42 min suave",
+   "Week 7 · Long run": "Semana 7 · Carrera larga",
+   "75 min easy": "75 min suave",
+   "Week 8 · Sharpen": "Semana 8 · Afinar",
+   "4 x 3 min at interval pace": "4 x 3 min a ritmo de intervalo",
+   "Week 8 · Easy": "Semana 8 · Suave",
+   "25 min easy": "25 min suave",
+   "Week 8 · Race day": "Semana 8 · Día de carrera",
+   "Run your 10K": "Corre tu 10K",
+   "Running plans": "Planes de carrera",
+   "Two training plans: start running to 5K, and a faster 10K.": "Dos planes de entrenamiento: empezar a correr hasta 5 km y unos 10 km más rápidos."
+  },
+  "de": {
+   "Start running: 5K": "Laufeinstieg: 5K",
+   "10 weeks, 3 runs a week. Walk/run intervals that build to 30 minutes of running.": "10 Wochen, 3 Läufe pro Woche. Geh-/Laufintervalle bis zu 30 Minuten Laufen am Stück.",
+   "Beginner": "Einsteiger",
+   "Week 1 · Run 1": "Woche 1 · Lauf 1",
+   "8 x 1 min run / 1.5 min walk": "8 x 1 min laufen / 1,5 min gehen",
+   "Week 1 · Run 2": "Woche 1 · Lauf 2",
+   "Week 1 · Run 3": "Woche 1 · Lauf 3",
+   "Week 2 · Run 1": "Woche 2 · Lauf 1",
+   "6 x 1.5 min run / 2 min walk": "6 x 1,5 min laufen / 2 min gehen",
+   "Week 2 · Run 2": "Woche 2 · Lauf 2",
+   "Week 2 · Run 3": "Woche 2 · Lauf 3",
+   "Week 3 · Run 1": "Woche 3 · Lauf 1",
+   "6 x 2 min run / 2 min walk": "6 x 2 min laufen / 2 min gehen",
+   "Week 3 · Run 2": "Woche 3 · Lauf 2",
+   "Week 3 · Run 3": "Woche 3 · Lauf 3",
+   "Week 4 · Run 1": "Woche 4 · Lauf 1",
+   "5 x 3 min run / 1.5 min walk": "5 x 3 min laufen / 1,5 min gehen",
+   "Week 4 · Run 2": "Woche 4 · Lauf 2",
+   "Week 4 · Run 3": "Woche 4 · Lauf 3",
+   "Week 5 · Run 1": "Woche 5 · Lauf 1",
+   "4 x 5 min run / 2 min walk": "4 x 5 min laufen / 2 min gehen",
+   "Week 5 · Run 2": "Woche 5 · Lauf 2",
+   "Week 5 · Run 3": "Woche 5 · Lauf 3",
+   "Week 6 · Run 1": "Woche 6 · Lauf 1",
+   "3 x 8 min run / 2 min walk": "3 x 8 min laufen / 2 min gehen",
+   "Week 6 · Run 2": "Woche 6 · Lauf 2",
+   "Week 6 · Run 3": "Woche 6 · Lauf 3",
+   "Week 7 · Run 1": "Woche 7 · Lauf 1",
+   "2 x 12 min run / 2 min walk": "2 x 12 min laufen / 2 min gehen",
+   "Week 7 · Run 2": "Woche 7 · Lauf 2",
+   "Week 7 · Run 3": "Woche 7 · Lauf 3",
+   "Week 8 · Run 1": "Woche 8 · Lauf 1",
+   "1 x 20 min run / 1 min walk": "1 x 20 min laufen / 1 min gehen",
+   "Week 8 · Run 2": "Woche 8 · Lauf 2",
+   "Week 8 · Run 3": "Woche 8 · Lauf 3",
+   "Week 9 · Run 1": "Woche 9 · Lauf 1",
+   "25 min continuous run": "25 min Dauerlauf",
+   "Week 9 · Run 2": "Woche 9 · Lauf 2",
+   "Week 9 · Run 3": "Woche 9 · Lauf 3",
+   "Week 10 · Run 1": "Woche 10 · Lauf 1",
+   "30 min continuous run": "30 min Dauerlauf",
+   "Week 10 · Run 2": "Woche 10 · Lauf 2",
+   "Week 10 · Run 3": "Woche 10 · Lauf 3",
+   "Run a faster 10K": "Schneller über 10K",
+   "8 weeks, 3 runs a week: intervals or tempo, an easy run and a long run that grows to 75 minutes.": "8 Wochen, 3 Läufe pro Woche: Intervalle oder Tempo, ein lockerer Lauf und ein langer Lauf, der auf 75 Minuten wächst.",
+   "Intermediate": "Fortgeschritten",
+   "Week 1 · Intervals": "Woche 1 · Intervalle",
+   "3 x 1 km at interval pace": "3 x 1 km im Intervalltempo",
+   "Week 1 · Easy": "Woche 1 · Locker",
+   "30 min easy": "30 min locker",
+   "Week 1 · Long run": "Woche 1 · Langer Lauf",
+   "45 min easy": "45 min locker",
+   "Week 2 · Tempo": "Woche 2 · Tempo",
+   "15 min at tempo pace": "15 min im Tempo",
+   "Week 2 · Easy": "Woche 2 · Locker",
+   "32 min easy": "32 min locker",
+   "Week 2 · Long run": "Woche 2 · Langer Lauf",
+   "50 min easy": "50 min locker",
+   "Week 3 · Intervals": "Woche 3 · Intervalle",
+   "4 x 1 km at interval pace": "4 x 1 km im Intervalltempo",
+   "Week 3 · Easy": "Woche 3 · Locker",
+   "34 min easy": "34 min locker",
+   "Week 3 · Long run": "Woche 3 · Langer Lauf",
+   "55 min easy": "55 min locker",
+   "Week 4 · Tempo": "Woche 4 · Tempo",
+   "20 min at tempo pace": "20 min im Tempo",
+   "Week 4 · Easy": "Woche 4 · Locker",
+   "36 min easy": "36 min locker",
+   "Week 4 · Long run": "Woche 4 · Langer Lauf",
+   "60 min easy": "60 min locker",
+   "Week 5 · Intervals": "Woche 5 · Intervalle",
+   "5 x 1 km at interval pace": "5 x 1 km im Intervalltempo",
+   "Week 5 · Easy": "Woche 5 · Locker",
+   "38 min easy": "38 min locker",
+   "Week 5 · Long run": "Woche 5 · Langer Lauf",
+   "65 min easy": "65 min locker",
+   "Week 6 · Tempo": "Woche 6 · Tempo",
+   "25 min at tempo pace": "25 min im Tempo",
+   "Week 6 · Easy": "Woche 6 · Locker",
+   "40 min easy": "40 min locker",
+   "Week 6 · Long run": "Woche 6 · Langer Lauf",
+   "70 min easy": "70 min locker",
+   "Week 7 · Intervals": "Woche 7 · Intervalle",
+   "6 x 1 km at interval pace": "6 x 1 km im Intervalltempo",
+   "Week 7 · Easy": "Woche 7 · Locker",
+   "42 min easy": "42 min locker",
+   "Week 7 · Long run": "Woche 7 · Langer Lauf",
+   "75 min easy": "75 min locker",
+   "Week 8 · Sharpen": "Woche 8 · Schärfen",
+   "4 x 3 min at interval pace": "4 x 3 min im Intervalltempo",
+   "Week 8 · Easy": "Woche 8 · Locker",
+   "25 min easy": "25 min locker",
+   "Week 8 · Race day": "Woche 8 · Wettkampftag",
+   "Run your 10K": "Lauf deine 10K",
+   "Running plans": "Laufpläne",
+   "Two training plans: start running to 5K, and a faster 10K.": "Zwei Trainingspläne: Laufeinstieg bis 5 km und schnellere 10 km."
+  }
+ }
+}

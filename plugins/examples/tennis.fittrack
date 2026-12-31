@@ -1,0 +1,211 @@
+{
+  "format": "fittrack-pack",
+  "formatVersion": 1,
+  "id": "example-tennis",
+  "version": 5,
+  "name": "Tennis",
+  "description": "Log tennis by the way you played: singles, doubles or practice, minus the breaks.",
+  "author": "KinAttic",
+  "attribution": "Effort values (MET) from the 2024 Adult Compendium of Physical Activities, codes 15690, 15685 and 15695.",
+  "content": {
+    "sports": [
+      {
+        "api": 10,
+        "name": "Tennis",
+        "countsAs": "OTHER",
+        "inputs": [
+          {
+            "key": "met",
+            "label": "How you played",
+            "options": [
+              { "id": "singles", "label": "Singles", "value": 8.0 },
+              { "id": "doubles", "label": "Doubles", "value": 4.5 },
+              { "id": "practice", "label": "Practice", "value": 5.0 }
+            ],
+            "default": "singles"
+          },
+          { "key": "breaks", "label": "Breaks", "unit": "min", "min": 0, "max": 180, "default": "0", "live": false }
+        ],
+        "energy": {
+          "activeKcal": "if(heartRateKcal > 0, heartRateKcal, (met * effort - 1) * weightKg * max(0, minutes - breaks) / 60)"
+        },
+        "live": {
+          "accepts": ["HEART_RATE"],
+          "kcalPerMinute": "if(heartRateKcalPerMinute > 0, heartRateKcalPerMinute, (met * effort - 1) * weightKg / 60)",
+          "results": [
+            { "key": "hardMinutes", "label": "Hard minutes", "value": "heartRate >= hardFrom", "total": "sum", "unit": "min" }
+          ],
+          "stats": [
+            { "label": "Highest", "value": "heartRateMax", "unit": "bpm" }
+          ],
+          "tests": [
+            { "minutes": 60, "weightKg": 70, "expectKcal": 490, "expect": { "hardMinutes": 0 } },
+            { "minutes": 30, "weightKg": 70, "data": { "HEART_RATE": 155 }, "expectKcal": 430.5, "expect": { "hardMinutes": 30 } }
+          ]
+        },
+        "plan": {
+          "about": "Tennis on a court. Singles is hard interval work for legs, shoulders and endurance; doubles and practice are lighter. Counts as a cardio session; keep hard leg training a day apart.",
+          "minutes": 60
+        },
+        "ui": {
+          "iconPath": "M3 12a9 9 0 1 1 18 0a9 9 0 1 1 -18 0ZM5.7 5.7C9.5 9.2 9.5 14.8 5.7 18.3M18.3 5.7C14.5 9.2 14.5 14.8 18.3 18.3",
+          "colors": { "light": "#44700B", "dark": "#A3E635" },
+          "homeCard": {
+            "stats": [
+              { "label": "This week", "value": "weekSessions", "unit": "x" },
+              { "label": "Time", "value": "weekMinutes", "unit": "min" },
+              { "label": "Burnt", "value": "weekKcal", "unit": "kcal" }
+            ],
+            "progress": "weekSessions / weeklyGoal"
+          },
+          "tab": {
+            "label": "Tennis",
+            "stats": [
+              { "label": "This week", "value": "weekSessions", "unit": "x" },
+              { "label": "Last 30 days", "value": "monthSessions", "unit": "x" },
+              { "label": "Per session", "value": "monthMinutes / monthSessions", "unit": "min" }
+            ]
+          },
+          "settings": [
+            { "key": "weeklyGoal", "label": "Sessions per week to aim for", "min": 1, "max": 14, "default": "2" },
+            { "key": "hardFrom", "label": "Hard from a heart rate of", "unit": "bpm", "min": 100, "max": 200, "default": "150" }
+          ]
+        },
+        "guide": {
+          "en": [
+            "This plugin logs and tracks tennis: singles, doubles or practice. While it is on, it takes the place of Tennis in",
+            "**Log activity**.",
+            "",
+            "## Playing",
+            "",
+            "1. Put on your strap or band, if you have one. Without a heart rate it works too.",
+            "2. Tap **Start** on this plugin's page, say how you play and how hard it will be, and leave the phone at the court.",
+            "3. Tap **Pause** for a long break and **Finish** at the end.",
+            "",
+            "Forgot to start it? Tap **Log activity** and enter the minutes. Take the time you sat out off with **Breaks**.",
+            "",
+            "The AI assistant can put tennis into your plans. **Start** there opens the same questions with its answers filled in.",
+            "",
+            "## What the numbers mean",
+            "",
+            "| Number | How it is worked out |",
+            "| --- | --- |",
+            "| Calories | From your heart rate when there is one. Otherwise from how you play, your weight, the effort and the time |",
+            "| Hard minutes | Minutes with a heart rate of 150 or more. You can change the limit in the settings |",
+            "| Highest | Your highest heart rate of the match |",
+            "",
+            "The bar on the Home card fills up to the **sessions per week to aim for** in the settings.",
+            "",
+            "It does not count points, strokes or steps, and has no map."
+          ],
+          "es-419": [
+            "Este plugin registra y mide tu tenis: individual, dobles o práctica. Mientras está activo, ocupa el lugar de Tenis en",
+            "**Registrar actividad**.",
+            "",
+            "## Jugar",
+            "",
+            "1. Ponte tu banda de pecho o pulsera, si tienes una. También funciona sin frecuencia cardíaca.",
+            "2. Toca **Empezar** en la página de este plugin, di cómo juegas y qué tan intenso será, y deja el teléfono junto a la cancha.",
+            "3. Toca **Pausar** en una pausa larga y **Terminar** al final.",
+            "",
+            "¿Olvidaste iniciarlo? Toca **Registrar actividad** y escribe los minutos. Descuenta el tiempo que no jugaste con **Pausas**.",
+            "",
+            "El asistente de IA puede poner tenis en tus planes. **Empezar** abre ahí las mismas preguntas con sus respuestas puestas.",
+            "",
+            "## Qué significan los números",
+            "",
+            "| Número | Cómo se calcula |",
+            "| --- | --- |",
+            "| Calorías | Con tu frecuencia cardíaca cuando la hay. Si no, con la forma de jugar, tu peso, el esfuerzo y el tiempo |",
+            "| Minutos intensos | Minutos con una frecuencia de 150 o más. Puedes cambiar el límite en los ajustes |",
+            "| Máxima | Tu frecuencia cardíaca más alta del partido |",
+            "",
+            "La barra de la tarjeta de Inicio se llena hasta las **sesiones por semana que quieres lograr** de los ajustes.",
+            "",
+            "No cuenta puntos, golpes ni pasos, y no tiene mapa."
+          ],
+          "de": [
+            "Dieses Plugin trägt Tennis ein und zeichnet es auf: Einzel, Doppel oder Training. Solange es an ist, ersetzt es Tennis unter",
+            "**Aktivität eintragen**.",
+            "",
+            "## Spielen",
+            "",
+            "1. Leg deinen Gurt oder dein Band an, wenn du eins hast. Ohne Herzfrequenz geht es auch.",
+            "2. Tippe auf der Seite dieses Plugins auf **Starten**, sag, wie du spielst und wie anstrengend es wird, und lass das Telefon am Platz.",
+            "3. Tippe bei einer langen Unterbrechung auf **Pause** und am Ende auf **Beenden**.",
+            "",
+            "Vergessen zu starten? Tippe auf **Aktivität eintragen** und gib die Minuten ein. Mit **Pausen** ziehst du ab, was du nicht gespielt hast.",
+            "",
+            "Der KI-Assistent kann Tennis in deine Pläne aufnehmen. **Starten** öffnet dort dieselben Fragen mit seinen Antworten.",
+            "",
+            "## Was die Zahlen bedeuten",
+            "",
+            "| Zahl | Wie sie berechnet wird |",
+            "| --- | --- |",
+            "| Kalorien | Aus deiner Herzfrequenz, wenn es eine gibt. Sonst aus Spielart, Gewicht, Anstrengung und Zeit |",
+            "| Harte Minuten | Minuten mit einem Puls ab 150. Die Grenze kannst du in den Einstellungen ändern |",
+            "| Höchster | Dein höchster Puls im Spiel |",
+            "",
+            "Der Balken auf der Karte auf Start füllt sich bis zu den **angestrebten Einheiten pro Woche** aus den Einstellungen.",
+            "",
+            "Punkte, Schläge und Schritte zählt es nicht, und es gibt keine Karte vom Weg."
+          ]
+        },
+        "prompt": {
+          "label": "Tennis sessions",
+          "about": "Tennis the person played, logged by hand. Singles is hard interval work for legs and shoulders; doubles and practice are lighter. Plan recovery and leg training around it.",
+          "stats": [
+            { "label": "Sessions in 7 days", "value": "weekSessions" },
+            { "label": "Weekly goal", "value": "weeklyGoal", "unit": "sessions" },
+            { "label": "Active energy in 7 days", "value": "weekKcal", "unit": "kcal" }
+          ]
+        },
+        "tests": [
+          { "minutes": 60, "weightKg": 70, "expectKcal": 490 },
+          { "minutes": 90, "weightKg": 80, "effort": "HARD", "inputs": { "met": "doubles", "breaks": "15" }, "expectKcal": 462.5 },
+          { "minutes": 60, "weightKg": 70, "heartRateAvg": 145, "heartRateKcal": 610, "expectKcal": 610 }
+        ]
+      }
+    ]
+  },
+  "translations": {
+    "es-419": {
+      "Hard minutes": "Minutos intensos",
+      "Hard from a heart rate of": "Intenso desde una frecuencia de",
+      "Highest": "Máxima",
+      "Tennis": "Tenis",
+      "Log tennis by the way you played: singles, doubles or practice, minus the breaks.": "Registra tu tenis según cómo jugaste: individual, dobles o práctica, sin contar las pausas.",
+      "How you played": "Cómo jugaste",
+      "Singles": "Individual",
+      "Doubles": "Dobles",
+      "Practice": "Práctica",
+      "Breaks": "Pausas",
+      "This week": "Esta semana",
+      "Time": "Tiempo",
+      "Burnt": "Gastadas",
+      "Last 30 days": "Últimos 30 días",
+      "Per session": "Por sesión",
+      "Sessions per week to aim for": "Sesiones por semana que quieres lograr",
+      "Tennis sessions": "Sesiones de tenis"
+    },
+    "de": {
+      "Hard minutes": "Harte Minuten",
+      "Hard from a heart rate of": "Hart ab einem Puls von",
+      "Highest": "Höchster",
+      "Tennis": "Tennis",
+      "Log tennis by the way you played: singles, doubles or practice, minus the breaks.": "Tennis so eintragen, wie du gespielt hast: Einzel, Doppel oder Training, ohne die Pausen.",
+      "How you played": "Wie du gespielt hast",
+      "Singles": "Einzel",
+      "Doubles": "Doppel",
+      "Practice": "Training",
+      "Breaks": "Pausen",
+      "This week": "Diese Woche",
+      "Time": "Zeit",
+      "Burnt": "Verbraucht",
+      "Last 30 days": "Letzte 30 Tage",
+      "Per session": "Pro Einheit",
+      "Sessions per week to aim for": "Angestrebte Einheiten pro Woche",
+      "Tennis sessions": "Tenniseinheiten"
+    }
+  }
+}

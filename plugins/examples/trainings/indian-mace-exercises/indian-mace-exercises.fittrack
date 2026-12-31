@@ -1,0 +1,524 @@
+{
+ "format": "fittrack-pack",
+ "formatVersion": 1,
+ "id": "indian-mace-exercises",
+ "version": 3,
+ "name": "Indian mace",
+ "description": "14 exercises with an Indian or steel mace: swings, squats, lunges, presses and core. Start light and keep a clear space around you.",
+ "author": "KinAttic",
+ "content": {
+  "exercises": [
+   {
+    "id": "mace-pendulum",
+    "name": "Mace Pendulum",
+    "muscle": "SHOULDERS",
+    "secondary": [
+     "TRICEPS",
+     "BACK",
+     "FOREARMS"
+    ],
+    "equipment": "MACE",
+    "kind": "WEIGHT_REPS",
+    "met": 2.8,
+    "keywords": [
+     "steel mace",
+     "Indian mace",
+     "gada"
+    ],
+    "steps": [
+     "Hold the handle with both hands behind your head, with the mace head hanging down your back.",
+     "Point your elbows up and keep your upper arms close to your ears.",
+     "Let the mace swing gently from side to side without moving your hips.",
+     "Tip: Learn this one first; it opens your shoulders for the big swings."
+    ]
+   },
+   {
+    "id": "mace-360",
+    "name": "Mace 360",
+    "muscle": "SHOULDERS",
+    "secondary": [
+     "BACK",
+     "FOREARMS",
+     "CORE",
+     "TRICEPS"
+    ],
+    "equipment": "MACE",
+    "kind": "WEIGHT_REPS",
+    "met": 5,
+    "keywords": [
+     "steel mace",
+     "Indian mace",
+     "gada"
+    ],
+    "steps": [
+     "Stand with your feet at shoulder width and hold the mace upright in front of your navel, hands close together near the end of the handle.",
+     "Push the mace head over one shoulder and let it drop behind your back.",
+     "Pull it around and over the other shoulder, back to the front.",
+     "Stop it upright in front of you before the next swing.",
+     "Change your hands after half the reps, so both sides do the same work.",
+     "Tip: Keep your ribs down and your elbows in. If it feels heavy, move your hands closer to the mace head."
+    ]
+   },
+   {
+    "id": "mace-10-to-2",
+    "name": "Mace 10-to-2",
+    "muscle": "SHOULDERS",
+    "secondary": [
+     "BACK",
+     "FOREARMS",
+     "CORE",
+     "TRICEPS"
+    ],
+    "equipment": "MACE",
+    "kind": "WEIGHT_REPS",
+    "met": 5,
+    "keywords": [
+     "steel mace",
+     "Indian mace",
+     "gada"
+    ],
+    "steps": [
+     "Start as in the 360, with the mace upright in front of you.",
+     "Swing it behind your back and pull it over one shoulder until it points to 10 o'clock.",
+     "From there, swing it back behind you and pull it to 2 o'clock on the other side.",
+     "Keep going from side to side and keep your hands low behind your head.",
+     "Change your hands after half the reps, so both sides do the same work.",
+     "Tip: Learn the 360 first."
+    ]
+   },
+   {
+    "id": "mace-one-arm-360",
+    "name": "One-Arm Mace 360",
+    "muscle": "SHOULDERS",
+    "secondary": [
+     "FOREARMS",
+     "BACK",
+     "CORE",
+     "TRICEPS"
+    ],
+    "equipment": "MACE",
+    "kind": "WEIGHT_REPS",
+    "met": 5,
+    "keywords": [
+     "steel mace",
+     "Indian mace",
+     "gada"
+    ],
+    "steps": [
+     "Hold the mace upright in front of your navel with one hand, well up the handle.",
+     "Swing it over your shoulder, around your back and to the front again.",
+     "Stop it upright before the next rep.",
+     "Do all reps on one side, then switch.",
+     "Tip: Only try it once the two-handed 360 is smooth, and leave plenty of space around you."
+    ]
+   },
+   {
+    "id": "mace-barbarian-squat",
+    "name": "Mace Barbarian Squat",
+    "muscle": "QUADS",
+    "secondary": [
+     "GLUTES",
+     "SHOULDERS",
+     "BACK",
+     "CORE",
+     "TRICEPS"
+    ],
+    "equipment": "MACE",
+    "kind": "WEIGHT_REPS",
+    "met": 5,
+    "keywords": [
+     "steel mace",
+     "Indian mace",
+     "gada"
+    ],
+    "steps": [
+     "Stand at shoulder width with the mace hanging behind your back, both hands behind your head.",
+     "Pull it over your head to the front while you squat down.",
+     "Finish low, with the mace upright in front of your chest.",
+     "Stand up and take it back over your head.",
+     "Change your hands after half the reps, so both sides do the same work."
+    ]
+   },
+   {
+    "id": "mace-squat-press",
+    "name": "Mace Squat and Offset Press",
+    "muscle": "FULL_BODY",
+    "secondary": [
+     "QUADS",
+     "GLUTES",
+     "SHOULDERS",
+     "TRICEPS",
+     "CORE"
+    ],
+    "equipment": "MACE",
+    "kind": "WEIGHT_REPS",
+    "met": 5,
+    "keywords": [
+     "steel mace",
+     "Indian mace",
+     "gada"
+    ],
+    "steps": [
+     "Hold the mace level in front of your chest with both hands, the head out to one side.",
+     "Squat down with an upright chest.",
+     "Stand up and press the mace overhead, keeping it level.",
+     "Lower it to your chest again.",
+     "Do all reps on one side, then switch."
+    ]
+   },
+   {
+    "id": "mace-gravedigger",
+    "name": "Mace Gravedigger",
+    "muscle": "OBLIQUES",
+    "secondary": [
+     "CORE",
+     "SHOULDERS",
+     "GLUTES",
+     "QUADS",
+     "FOREARMS"
+    ],
+    "equipment": "MACE",
+    "kind": "WEIGHT_REPS",
+    "met": 5,
+    "keywords": [
+     "steel mace",
+     "Indian mace",
+     "gada"
+    ],
+    "steps": [
+     "Stand with one foot in front and hold the mace at your side like a shovel, head pointing forward.",
+     "Bend your knees and dip the head toward the floor, as if you were digging.",
+     "Drive up with your legs and turn your torso to scoop it up to shoulder height.",
+     "Lower it along the same path with a flat back.",
+     "Do all reps on one side, then switch."
+    ]
+   },
+   {
+    "id": "mace-lunge-joust",
+    "name": "Mace Lunge and Joust",
+    "muscle": "QUADS",
+    "secondary": [
+     "GLUTES",
+     "CORE",
+     "SHOULDERS"
+    ],
+    "equipment": "MACE",
+    "kind": "WEIGHT_REPS",
+    "met": 5,
+    "keywords": [
+     "steel mace",
+     "Indian mace",
+     "gada"
+    ],
+    "steps": [
+     "Hold the mace at one side like a lance, head pointing forward.",
+     "Step forward with the opposite leg into a lunge.",
+     "At the bottom, push the mace straight ahead with an upright back.",
+     "Pull it back and step to the start.",
+     "Do all reps on one side, then switch."
+    ]
+   },
+   {
+    "id": "mace-uppercut-press",
+    "name": "Mace Uppercut Press",
+    "muscle": "SHOULDERS",
+    "secondary": [
+     "TRICEPS",
+     "CORE",
+     "QUADS"
+    ],
+    "equipment": "MACE",
+    "kind": "WEIGHT_REPS",
+    "met": 3.5,
+    "keywords": [
+     "steel mace",
+     "Indian mace",
+     "gada"
+    ],
+    "steps": [
+     "Stand with one foot slightly back and hold the mace upright beside one shoulder, both hands on the handle.",
+     "Bend your knees a little, then push up from your legs and press the mace overhead.",
+     "Lower it slowly along the same path.",
+     "Do all reps on one side, then switch.",
+     "Tip: Do not lean toward the side of the mace."
+    ]
+   },
+   {
+    "id": "mace-offset-row",
+    "name": "Mace Offset Row",
+    "muscle": "BACK",
+    "secondary": [
+     "BICEPS",
+     "CORE",
+     "FOREARMS"
+    ],
+    "equipment": "MACE",
+    "kind": "WEIGHT_REPS",
+    "met": 3.5,
+    "keywords": [
+     "steel mace",
+     "Indian mace",
+     "gada"
+    ],
+    "steps": [
+     "Hold the mace level in front of your hips, palms facing up, the head out to one side.",
+     "Bend forward at the hips with a flat back and soft knees.",
+     "Pull the mace to your navel without letting it tilt.",
+     "Lower it slowly.",
+     "Do all reps on one side, then switch."
+    ]
+   },
+   {
+    "id": "mace-bridge-press",
+    "name": "Mace Glute Bridge Press",
+    "muscle": "CHEST",
+    "secondary": [
+     "GLUTES",
+     "TRICEPS",
+     "CORE",
+     "HAMSTRINGS"
+    ],
+    "equipment": "MACE",
+    "kind": "WEIGHT_REPS",
+    "met": 3.5,
+    "keywords": [
+     "steel mace",
+     "Indian mace",
+     "gada"
+    ],
+    "steps": [
+     "Lie on your back with bent knees and hold the mace level over your chest, the head out to one side.",
+     "Push your hips up and hold them there.",
+     "Lower the mace until your upper arms touch the floor lightly, then press it up again.",
+     "Change sides with the next set."
+    ]
+   },
+   {
+    "id": "mace-dynamic-curl",
+    "name": "Mace Dynamic Curl",
+    "muscle": "BICEPS",
+    "secondary": [
+     "FOREARMS",
+     "CORE"
+    ],
+    "equipment": "MACE",
+    "kind": "WEIGHT_REPS",
+    "met": 3.5,
+    "keywords": [
+     "steel mace",
+     "Indian mace",
+     "gada"
+    ],
+    "steps": [
+     "Hold the mace level in front of your hips. The hand near the head faces palm up, the other palm down.",
+     "Curl the head up until the mace stands upright in front of you.",
+     "At the top, slide your hands past each other so they swap places.",
+     "Lower the mace to the other side and repeat."
+    ]
+   },
+   {
+    "id": "mace-plank-pull",
+    "name": "Mace Plank Pull-Through",
+    "muscle": "CORE",
+    "secondary": [
+     "OBLIQUES",
+     "SHOULDERS"
+    ],
+    "equipment": "MACE",
+    "kind": "WEIGHT_REPS",
+    "met": 3.8,
+    "keywords": [
+     "steel mace",
+     "Indian mace",
+     "gada"
+    ],
+    "steps": [
+     "Lay the mace on the floor and get into a push-up position beside it.",
+     "Reach under your body with the far hand and pull the mace to the other side.",
+     "Change hands each time and keep your hips level."
+    ]
+   },
+   {
+    "id": "mace-lateral-lunge",
+    "name": "Mace Lateral Lunge",
+    "muscle": "ADDUCTORS",
+    "secondary": [
+     "QUADS",
+     "GLUTES",
+     "CORE",
+     "BICEPS"
+    ],
+    "equipment": "MACE",
+    "kind": "WEIGHT_REPS",
+    "met": 5,
+    "keywords": [
+     "steel mace",
+     "Indian mace",
+     "gada"
+    ],
+    "steps": [
+     "Stand wide and hold the mace level in front of your hips, the head out to one side.",
+     "Sit into the hip on the side away from the head and let your arms reach toward the floor.",
+     "Push back to the middle and lift the mace to your chest.",
+     "Do all reps on one side, then switch."
+    ]
+   }
+  ]
+ },
+ "translations": {
+  "es-419": {
+   "steel mace": "maza de acero",
+   "Indian mace": "Maza india",
+   "Mace Pendulum": "Péndulo con maza",
+   "Hold the handle with both hands behind your head, with the mace head hanging down your back.": "Sostén el mango con las dos manos detrás de la cabeza, con la cabeza de la maza colgando por la espalda.",
+   "Point your elbows up and keep your upper arms close to your ears.": "Apunta los codos hacia arriba y mantén los brazos cerca de las orejas.",
+   "Let the mace swing gently from side to side without moving your hips.": "Deja que la maza oscile suavemente de lado a lado sin mover la cadera.",
+   "Tip: Learn this one first; it opens your shoulders for the big swings.": "Consejo: Aprende este primero; prepara los hombros para los giros grandes.",
+   "Mace 360": "360 con maza",
+   "Stand with your feet at shoulder width and hold the mace upright in front of your navel, hands close together near the end of the handle.": "Párate con los pies al ancho de los hombros y sostén la maza vertical frente al ombligo, con las manos juntas cerca del extremo del mango.",
+   "Push the mace head over one shoulder and let it drop behind your back.": "Empuja la cabeza de la maza por encima de un hombro y déjala caer detrás de la espalda.",
+   "Pull it around and over the other shoulder, back to the front.": "Hazla girar y tráela por encima del otro hombro hasta el frente.",
+   "Stop it upright in front of you before the next swing.": "Detenla vertical frente a ti antes del siguiente giro.",
+   "Change your hands after half the reps, so both sides do the same work.": "Cambia las manos a la mitad de las repeticiones, para que los dos lados trabajen igual.",
+   "Tip: Keep your ribs down and your elbows in. If it feels heavy, move your hands closer to the mace head.": "Consejo: Mantén las costillas abajo y los codos adentro. Si pesa demasiado, acerca las manos a la cabeza de la maza.",
+   "Mace 10-to-2": "10 a 2 con maza",
+   "Start as in the 360, with the mace upright in front of you.": "Empieza como en el 360, con la maza vertical frente a ti.",
+   "Swing it behind your back and pull it over one shoulder until it points to 10 o'clock.": "Hazla pasar por detrás de la espalda y tráela por encima de un hombro hasta que apunte a las 10 del reloj.",
+   "From there, swing it back behind you and pull it to 2 o'clock on the other side.": "Desde ahí, hazla volver por detrás y tráela a las 2 del reloj del otro lado.",
+   "Keep going from side to side and keep your hands low behind your head.": "Sigue de un lado al otro y mantén las manos bajas detrás de la cabeza.",
+   "Tip: Learn the 360 first.": "Consejo: Aprende primero el 360.",
+   "One-Arm Mace 360": "360 con maza a una mano",
+   "Hold the mace upright in front of your navel with one hand, well up the handle.": "Sostén la maza vertical frente al ombligo con una mano, bastante arriba en el mango.",
+   "Swing it over your shoulder, around your back and to the front again.": "Hazla pasar por encima del hombro, alrededor de la espalda y de nuevo al frente.",
+   "Stop it upright before the next rep.": "Detenla vertical antes de la siguiente repetición.",
+   "Do all reps on one side, then switch.": "Haz todas las repeticiones de un lado y luego cambia.",
+   "Tip: Only try it once the two-handed 360 is smooth, and leave plenty of space around you.": "Consejo: Inténtalo solo cuando el 360 a dos manos te salga fluido, y deja mucho espacio a tu alrededor.",
+   "Mace Barbarian Squat": "Sentadilla bárbara con maza",
+   "Stand at shoulder width with the mace hanging behind your back, both hands behind your head.": "Párate al ancho de los hombros con la maza colgando detrás de la espalda y las dos manos detrás de la cabeza.",
+   "Pull it over your head to the front while you squat down.": "Tráela por encima de la cabeza hacia el frente mientras bajas en sentadilla.",
+   "Finish low, with the mace upright in front of your chest.": "Termina abajo, con la maza vertical frente al pecho.",
+   "Stand up and take it back over your head.": "Levántate y llévala de nuevo por encima de la cabeza.",
+   "Mace Squat and Offset Press": "Sentadilla y press con maza",
+   "Hold the mace level in front of your chest with both hands, the head out to one side.": "Sostén la maza horizontal frente al pecho con las dos manos, con la cabeza hacia un lado.",
+   "Squat down with an upright chest.": "Baja en sentadilla con el pecho erguido.",
+   "Stand up and press the mace overhead, keeping it level.": "Levántate y empuja la maza por encima de la cabeza, sin que se incline.",
+   "Lower it to your chest again.": "Bájala de nuevo al pecho.",
+   "Mace Gravedigger": "Sepulturero con maza",
+   "Stand with one foot in front and hold the mace at your side like a shovel, head pointing forward.": "Párate con un pie adelante y sostén la maza a un lado como una pala, con la cabeza hacia adelante.",
+   "Bend your knees and dip the head toward the floor, as if you were digging.": "Dobla las rodillas y baja la cabeza de la maza hacia el piso, como si cavaras.",
+   "Drive up with your legs and turn your torso to scoop it up to shoulder height.": "Empuja con las piernas y gira el torso para subirla hasta la altura de los hombros.",
+   "Lower it along the same path with a flat back.": "Bájala por el mismo camino con la espalda recta.",
+   "Mace Lunge and Joust": "Zancada con estocada de maza",
+   "Hold the mace at one side like a lance, head pointing forward.": "Sostén la maza a un lado como una lanza, con la cabeza hacia adelante.",
+   "Step forward with the opposite leg into a lunge.": "Da un paso adelante con la pierna contraria y baja en zancada.",
+   "At the bottom, push the mace straight ahead with an upright back.": "Abajo, empuja la maza al frente con la espalda erguida.",
+   "Pull it back and step to the start.": "Recógela y vuelve al inicio.",
+   "Mace Uppercut Press": "Press gancho con maza",
+   "Stand with one foot slightly back and hold the mace upright beside one shoulder, both hands on the handle.": "Párate con un pie un poco atrás y sostén la maza vertical junto a un hombro, con las dos manos en el mango.",
+   "Bend your knees a little, then push up from your legs and press the mace overhead.": "Dobla un poco las rodillas, empuja con las piernas y lleva la maza por encima de la cabeza.",
+   "Lower it slowly along the same path.": "Bájala despacio por el mismo camino.",
+   "Tip: Do not lean toward the side of the mace.": "Consejo: No te inclines hacia el lado de la maza.",
+   "Mace Offset Row": "Remo con maza",
+   "Hold the mace level in front of your hips, palms facing up, the head out to one side.": "Sostén la maza horizontal frente a la cadera, con las palmas hacia arriba y la cabeza hacia un lado.",
+   "Bend forward at the hips with a flat back and soft knees.": "Inclínate desde la cadera con la espalda recta y las rodillas sueltas.",
+   "Pull the mace to your navel without letting it tilt.": "Lleva la maza al ombligo sin que se incline.",
+   "Lower it slowly.": "Bájala despacio.",
+   "Mace Glute Bridge Press": "Press en puente con maza",
+   "Lie on your back with bent knees and hold the mace level over your chest, the head out to one side.": "Acuéstate boca arriba con las rodillas dobladas y sostén la maza horizontal sobre el pecho, con la cabeza hacia un lado.",
+   "Push your hips up and hold them there.": "Sube la cadera y mantenla arriba.",
+   "Lower the mace until your upper arms touch the floor lightly, then press it up again.": "Baja la maza hasta que los brazos toquen apenas el piso y empújala de nuevo hacia arriba.",
+   "Change sides with the next set.": "Cambia de lado en la siguiente serie.",
+   "Mace Dynamic Curl": "Curl dinámico con maza",
+   "Hold the mace level in front of your hips. The hand near the head faces palm up, the other palm down.": "Sostén la maza horizontal frente a la cadera. La mano cercana a la cabeza va con la palma hacia arriba y la otra hacia abajo.",
+   "Curl the head up until the mace stands upright in front of you.": "Sube la cabeza hasta que la maza quede vertical frente a ti.",
+   "At the top, slide your hands past each other so they swap places.": "Arriba, desliza las manos para que cambien de lugar.",
+   "Lower the mace to the other side and repeat.": "Baja la maza hacia el otro lado y repite.",
+   "Mace Plank Pull-Through": "Plancha pasando la maza",
+   "Lay the mace on the floor and get into a push-up position beside it.": "Pon la maza en el piso y colócate en posición de flexión junto a ella.",
+   "Reach under your body with the far hand and pull the mace to the other side.": "Pasa la mano más lejana por debajo del cuerpo y jala la maza hacia el otro lado.",
+   "Change hands each time and keep your hips level.": "Cambia de mano cada vez y mantén la cadera nivelada.",
+   "Mace Lateral Lunge": "Zancada lateral con maza",
+   "Stand wide and hold the mace level in front of your hips, the head out to one side.": "Párate con las piernas abiertas y sostén la maza horizontal frente a la cadera, con la cabeza hacia un lado.",
+   "Sit into the hip on the side away from the head and let your arms reach toward the floor.": "Baja hacia la cadera del lado contrario a la cabeza y deja que los brazos se estiren hacia el piso.",
+   "Push back to the middle and lift the mace to your chest.": "Empuja de vuelta al centro y sube la maza al pecho.",
+   "14 exercises with an Indian or steel mace: swings, squats, lunges, presses and core. Start light and keep a clear space around you.": "14 ejercicios con maza india o de acero: giros, sentadillas, zancadas, press y core. Empieza con poco peso y deja espacio libre a tu alrededor."
+  },
+  "de": {
+   "steel mace": "Steel Mace",
+   "Indian mace": "Indische Keule",
+   "Mace Pendulum": "Keulen-Pendel",
+   "Hold the handle with both hands behind your head, with the mace head hanging down your back.": "Halte den Griff mit beiden Händen hinter dem Kopf, der Keulenkopf hängt am Rücken herunter.",
+   "Point your elbows up and keep your upper arms close to your ears.": "Die Ellbogen zeigen nach oben, die Oberarme bleiben nah an den Ohren.",
+   "Let the mace swing gently from side to side without moving your hips.": "Lass die Keule sanft von Seite zu Seite schwingen, ohne die Hüfte zu bewegen.",
+   "Tip: Learn this one first; it opens your shoulders for the big swings.": "Tipp: Lerne diese Übung zuerst; sie macht die Schultern bereit für die großen Schwünge.",
+   "Mace 360": "Keulen-360",
+   "Stand with your feet at shoulder width and hold the mace upright in front of your navel, hands close together near the end of the handle.": "Steh schulterbreit und halte die Keule aufrecht vor dem Bauchnabel, die Hände dicht zusammen am Ende des Griffs.",
+   "Push the mace head over one shoulder and let it drop behind your back.": "Schieb den Keulenkopf über eine Schulter und lass ihn hinter den Rücken fallen.",
+   "Pull it around and over the other shoulder, back to the front.": "Zieh ihn herum und über die andere Schulter wieder nach vorn.",
+   "Stop it upright in front of you before the next swing.": "Stopp die Keule aufrecht vor dir, bevor du wieder schwingst.",
+   "Change your hands after half the reps, so both sides do the same work.": "Tausche die Hände nach der Hälfte der Wiederholungen, damit beide Seiten gleich arbeiten.",
+   "Tip: Keep your ribs down and your elbows in. If it feels heavy, move your hands closer to the mace head.": "Tipp: Rippen unten und Ellbogen eng lassen. Ist die Keule zu schwer, greif näher am Keulenkopf.",
+   "Mace 10-to-2": "Keulen-10-zu-2",
+   "Start as in the 360, with the mace upright in front of you.": "Beginne wie beim 360, die Keule aufrecht vor dir.",
+   "Swing it behind your back and pull it over one shoulder until it points to 10 o'clock.": "Schwing sie hinter den Rücken und zieh sie über eine Schulter, bis sie auf 10 Uhr zeigt.",
+   "From there, swing it back behind you and pull it to 2 o'clock on the other side.": "Schwing sie von dort wieder nach hinten und zieh sie auf der anderen Seite auf 2 Uhr.",
+   "Keep going from side to side and keep your hands low behind your head.": "Wechsle weiter von Seite zu Seite und halte die Hände hinter dem Kopf tief.",
+   "Tip: Learn the 360 first.": "Tipp: Lerne zuerst das 360.",
+   "One-Arm Mace 360": "Einarmiges Keulen-360",
+   "Hold the mace upright in front of your navel with one hand, well up the handle.": "Halte die Keule mit einer Hand aufrecht vor dem Bauchnabel, weit oben am Griff.",
+   "Swing it over your shoulder, around your back and to the front again.": "Schwing sie über die Schulter, um den Rücken herum und wieder nach vorn.",
+   "Stop it upright before the next rep.": "Stopp sie aufrecht vor der nächsten Wiederholung.",
+   "Do all reps on one side, then switch.": "Mach alle Wiederholungen auf einer Seite, dann wechsle.",
+   "Tip: Only try it once the two-handed 360 is smooth, and leave plenty of space around you.": "Tipp: Erst versuchen, wenn das beidhändige 360 flüssig läuft, und rundherum viel Platz lassen.",
+   "Mace Barbarian Squat": "Barbaren-Kniebeuge mit Keule",
+   "Stand at shoulder width with the mace hanging behind your back, both hands behind your head.": "Steh schulterbreit, die Keule hängt hinter dem Rücken, beide Hände sind hinter dem Kopf.",
+   "Pull it over your head to the front while you squat down.": "Zieh sie über den Kopf nach vorn, während du in die Kniebeuge gehst.",
+   "Finish low, with the mace upright in front of your chest.": "Unten steht die Keule aufrecht vor deiner Brust.",
+   "Stand up and take it back over your head.": "Steh auf und führ sie wieder über den Kopf nach hinten.",
+   "Mace Squat and Offset Press": "Kniebeuge mit Keulendrücken",
+   "Hold the mace level in front of your chest with both hands, the head out to one side.": "Halte die Keule mit beiden Händen waagerecht vor der Brust, der Kopf zeigt zu einer Seite.",
+   "Squat down with an upright chest.": "Geh mit aufrechter Brust in die Kniebeuge.",
+   "Stand up and press the mace overhead, keeping it level.": "Steh auf und drück die Keule über den Kopf, ohne dass sie kippt.",
+   "Lower it to your chest again.": "Senk sie wieder zur Brust ab.",
+   "Mace Gravedigger": "Totengräber mit Keule",
+   "Stand with one foot in front and hold the mace at your side like a shovel, head pointing forward.": "Stell einen Fuß nach vorn und halte die Keule seitlich wie eine Schaufel, der Kopf zeigt nach vorn.",
+   "Bend your knees and dip the head toward the floor, as if you were digging.": "Beug die Knie und führ den Kopf Richtung Boden, als würdest du graben.",
+   "Drive up with your legs and turn your torso to scoop it up to shoulder height.": "Drück dich aus den Beinen hoch und dreh den Oberkörper, um sie auf Schulterhöhe zu schaufeln.",
+   "Lower it along the same path with a flat back.": "Senk sie auf demselben Weg mit geradem Rücken ab.",
+   "Mace Lunge and Joust": "Ausfallschritt mit Keulenstoß",
+   "Hold the mace at one side like a lance, head pointing forward.": "Halte die Keule seitlich wie eine Lanze, der Kopf zeigt nach vorn.",
+   "Step forward with the opposite leg into a lunge.": "Mach mit dem anderen Bein einen Ausfallschritt nach vorn.",
+   "At the bottom, push the mace straight ahead with an upright back.": "Stoß die Keule unten mit aufrechtem Rücken gerade nach vorn.",
+   "Pull it back and step to the start.": "Zieh sie zurück und tritt in die Ausgangsposition.",
+   "Mace Uppercut Press": "Uppercut-Drücken mit Keule",
+   "Stand with one foot slightly back and hold the mace upright beside one shoulder, both hands on the handle.": "Stell einen Fuß etwas zurück und halte die Keule aufrecht neben einer Schulter, beide Hände am Griff.",
+   "Bend your knees a little, then push up from your legs and press the mace overhead.": "Geh leicht in die Knie, drück dich aus den Beinen hoch und drück die Keule über den Kopf.",
+   "Lower it slowly along the same path.": "Senk sie langsam auf demselben Weg ab.",
+   "Tip: Do not lean toward the side of the mace.": "Tipp: Lehn dich nicht zur Seite der Keule.",
+   "Mace Offset Row": "Versetztes Rudern mit Keule",
+   "Hold the mace level in front of your hips, palms facing up, the head out to one side.": "Halte die Keule waagerecht vor der Hüfte, Handflächen nach oben, der Kopf zeigt zu einer Seite.",
+   "Bend forward at the hips with a flat back and soft knees.": "Beug dich mit geradem Rücken und lockeren Knien aus der Hüfte vor.",
+   "Pull the mace to your navel without letting it tilt.": "Zieh die Keule zum Bauchnabel, ohne dass sie kippt.",
+   "Lower it slowly.": "Senk sie langsam ab.",
+   "Mace Glute Bridge Press": "Brustdrücken in der Brücke mit Keule",
+   "Lie on your back with bent knees and hold the mace level over your chest, the head out to one side.": "Leg dich mit gebeugten Knien auf den Rücken und halte die Keule waagerecht über der Brust, der Kopf zeigt zu einer Seite.",
+   "Push your hips up and hold them there.": "Drück die Hüfte hoch und halte sie oben.",
+   "Lower the mace until your upper arms touch the floor lightly, then press it up again.": "Senk die Keule, bis die Oberarme den Boden leicht berühren, und drück sie wieder hoch.",
+   "Change sides with the next set.": "Wechsle die Seite beim nächsten Satz.",
+   "Mace Dynamic Curl": "Dynamischer Keulen-Curl",
+   "Hold the mace level in front of your hips. The hand near the head faces palm up, the other palm down.": "Halte die Keule waagerecht vor der Hüfte. Die Hand am Kopf zeigt mit der Handfläche nach oben, die andere nach unten.",
+   "Curl the head up until the mace stands upright in front of you.": "Führ den Kopf nach oben, bis die Keule aufrecht vor dir steht.",
+   "At the top, slide your hands past each other so they swap places.": "Lass oben die Hände aneinander vorbeigleiten, sodass sie die Plätze tauschen.",
+   "Lower the mace to the other side and repeat.": "Senk die Keule zur anderen Seite und wiederhole.",
+   "Mace Plank Pull-Through": "Plank mit Keulen-Durchziehen",
+   "Lay the mace on the floor and get into a push-up position beside it.": "Leg die Keule auf den Boden und geh daneben in die Liegestützposition.",
+   "Reach under your body with the far hand and pull the mace to the other side.": "Greif mit der entfernten Hand unter dem Körper durch und zieh die Keule auf die andere Seite.",
+   "Change hands each time and keep your hips level.": "Wechsle jedes Mal die Hand und halte die Hüfte gerade.",
+   "Mace Lateral Lunge": "Seitlicher Ausfallschritt mit Keule",
+   "Stand wide and hold the mace level in front of your hips, the head out to one side.": "Steh breit und halte die Keule waagerecht vor der Hüfte, der Kopf zeigt zu einer Seite.",
+   "Sit into the hip on the side away from the head and let your arms reach toward the floor.": "Setz dich in die Hüfte auf der Seite, die vom Kopf weg liegt, und lass die Arme Richtung Boden sinken.",
+   "Push back to the middle and lift the mace to your chest.": "Drück dich zurück zur Mitte und heb die Keule zur Brust.",
+   "14 exercises with an Indian or steel mace: swings, squats, lunges, presses and core. Start light and keep a clear space around you.": "14 Übungen mit indischer Keule oder Steel Mace: Schwünge, Kniebeugen, Ausfallschritte, Drücken und Core. Fang leicht an und halte rundherum Platz frei."
+  }
+ }
+}

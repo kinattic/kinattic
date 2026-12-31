@@ -1,0 +1,674 @@
+{
+ "format": "fittrack-pack",
+ "formatVersion": 1,
+ "id": "mobility-leg-strength",
+ "version": 2,
+ "name": "Mobility and leg strength",
+ "description": "Full body with only your own weight, about 1 hour and 30 minutes. Mobility and leg strength without long breaks. All you need is a pull-up bar and a step.",
+ "author": "KinAttic",
+ "content": {
+  "exercises": [
+   {
+    "id": "mobility-cat-cow",
+    "name": "Cat-Cow",
+    "muscle": "LOWER_BACK",
+    "secondary": [
+     "CORE",
+     "NECK"
+    ],
+    "equipment": "BODYWEIGHT",
+    "kind": "BODYWEIGHT_REPS",
+    "met": 2.3,
+    "keywords": [
+     "mobility",
+     "stretch"
+    ],
+    "steps": [
+     "Kneel on all fours with your hands under your shoulders and your knees under your hips.",
+     "Breathe out, round your back toward the ceiling and let your head hang.",
+     "Breathe in, let your belly sink and lift your chest and your gaze.",
+     "Move slowly, one breath for each direction."
+    ]
+   },
+   {
+    "id": "mobility-greatest-stretch",
+    "name": "World's Greatest Stretch",
+    "muscle": "FULL_BODY",
+    "secondary": [
+     "GLUTES",
+     "HAMSTRINGS",
+     "ADDUCTORS",
+     "SHOULDERS"
+    ],
+    "equipment": "BODYWEIGHT",
+    "kind": "BODYWEIGHT_REPS",
+    "met": 2.8,
+    "keywords": [
+     "mobility",
+     "stretch"
+    ],
+    "steps": [
+     "Take a long step into a lunge and put both hands on the floor inside your front foot.",
+     "Drop the elbow next to your front leg toward the floor.",
+     "Turn your chest and reach that arm to the ceiling, following your hand with your eyes.",
+     "Put the hand down again and step back.",
+     "Keep switching sides with every rep."
+    ]
+   },
+   {
+    "id": "mobility-squat-reach",
+    "name": "Deep Squat with Rotation",
+    "muscle": "QUADS",
+    "secondary": [
+     "GLUTES",
+     "ADDUCTORS",
+     "BACK",
+     "SHOULDERS"
+    ],
+    "equipment": "BODYWEIGHT",
+    "kind": "BODYWEIGHT_REPS",
+    "met": 2.8,
+    "keywords": [
+     "mobility",
+     "stretch"
+    ],
+    "steps": [
+     "Squat as low as you can with your heels on the floor and hold on to one foot or shin.",
+     "Reach the other arm to the ceiling and turn your chest open.",
+     "Hold for one breath and push your knees out with your elbows.",
+     "Keep switching sides with every rep.",
+     "Tip: If your heels lift, put a rolled-up towel under them."
+    ]
+   },
+   {
+    "id": "mobility-90-90",
+    "name": "90/90 Hip Switch",
+    "muscle": "GLUTES",
+    "secondary": [
+     "ABDUCTORS",
+     "ADDUCTORS"
+    ],
+    "equipment": "BODYWEIGHT",
+    "kind": "BODYWEIGHT_REPS",
+    "met": 2.8,
+    "keywords": [
+     "mobility",
+     "stretch"
+    ],
+    "steps": [
+     "Sit with one leg bent to 90 degrees in front of you and the other bent to 90 degrees at your side.",
+     "Keep your chest tall and your heels on the floor.",
+     "Turn both knees over to the other side in one smooth motion.",
+     "Keep switching sides with every rep.",
+     "Tip: Lean back on your hands to make it easier."
+    ]
+   },
+   {
+    "id": "mobility-thread-needle",
+    "name": "Thread the Needle",
+    "muscle": "BACK",
+    "secondary": [
+     "SHOULDERS",
+     "OBLIQUES"
+    ],
+    "equipment": "BODYWEIGHT",
+    "kind": "BODYWEIGHT_REPS",
+    "met": 2.3,
+    "keywords": [
+     "mobility",
+     "stretch"
+    ],
+    "steps": [
+     "Kneel on all fours.",
+     "Slide one arm under your chest to the other side until your shoulder rests on the floor.",
+     "Come back and open the same arm up to the ceiling.",
+     "Do all reps on one side, then switch."
+    ]
+   },
+   {
+    "id": "mobility-single-leg-hinge",
+    "name": "Bodyweight Single-Leg Deadlift",
+    "muscle": "HAMSTRINGS",
+    "secondary": [
+     "GLUTES",
+     "LOWER_BACK",
+     "CALVES"
+    ],
+    "equipment": "BODYWEIGHT",
+    "kind": "BODYWEIGHT_REPS",
+    "met": 3.8,
+    "keywords": [
+     "mobility",
+     "stretch"
+    ],
+    "steps": [
+     "Stand on one leg with a soft knee.",
+     "Lean forward at the hip while the other leg goes straight back, until your body is about level.",
+     "Keep your back flat and your hips square to the floor.",
+     "Squeeze your glute and stand up again.",
+     "Do all reps on one side, then switch."
+    ]
+   },
+   {
+    "id": "mobility-down-dog-pedal",
+    "name": "Downward Dog Pedal",
+    "muscle": "CALVES",
+    "secondary": [
+     "HAMSTRINGS",
+     "SHOULDERS",
+     "BACK"
+    ],
+    "equipment": "BODYWEIGHT",
+    "kind": "DURATION",
+    "met": 2.5,
+    "keywords": [
+     "mobility",
+     "stretch"
+    ],
+    "steps": [
+     "Start on your hands and feet with your hips high, your body like an upside-down V.",
+     "Push the floor away and move your chest toward your legs.",
+     "Bend one knee and press the other heel down, then change without stopping."
+    ]
+   },
+   {
+    "id": "mobility-hip-flexor",
+    "name": "Half-Kneeling Hip Flexor Stretch",
+    "muscle": "QUADS",
+    "secondary": [
+     "GLUTES",
+     "OBLIQUES"
+    ],
+    "equipment": "BODYWEIGHT",
+    "kind": "DURATION",
+    "met": 2.3,
+    "keywords": [
+     "mobility",
+     "stretch"
+    ],
+    "steps": [
+     "Kneel on one knee with the other foot in front of you.",
+     "Squeeze the glute of the back leg and move your hips slightly forward.",
+     "Reach the arm of the kneeling side up and a little across.",
+     "Change sides after half the time."
+    ]
+   },
+   {
+    "id": "mobility-pigeon",
+    "name": "Pigeon Stretch",
+    "muscle": "GLUTES",
+    "secondary": [
+     "ABDUCTORS"
+    ],
+    "equipment": "BODYWEIGHT",
+    "kind": "DURATION",
+    "met": 2.3,
+    "keywords": [
+     "mobility",
+     "stretch"
+    ],
+    "steps": [
+     "From all fours, bring one knee forward and lay that shin across in front of you.",
+     "Stretch the other leg out behind you.",
+     "Lower your chest over the front leg and breathe slowly.",
+     "Change sides after half the time.",
+     "Tip: If your knee hurts, lie on your back and cross one ankle over the other knee instead."
+    ]
+   }
+  ],
+  "routines": [
+   {
+    "id": "mobility-leg-strength-v1",
+    "name": "Mobility and leg strength",
+    "notes": "Keep moving: rests are 20 to 30 seconds. Lower for 3 seconds on squats and lunges to make them harder. Lunges, single-leg deadlift, single-leg bridge and thread the needle: do the reps on each side. Side plank: 30 seconds per side. Hip flexor and pigeon stretch: 45 seconds per side. If chin-ups are too hard, jump up and lower yourself slowly.",
+    "exercises": [
+     {
+      "exerciseId": "mobility-cat-cow",
+      "restSeconds": 20,
+      "sets": [
+       {
+        "reps": 10
+       },
+       {
+        "reps": 10
+       }
+      ]
+     },
+     {
+      "exerciseId": "mobility-greatest-stretch",
+      "restSeconds": 20,
+      "sets": [
+       {
+        "reps": 10
+       },
+       {
+        "reps": 10
+       }
+      ]
+     },
+     {
+      "exerciseId": "inchworm",
+      "restSeconds": 20,
+      "sets": [
+       {
+        "reps": 8
+       },
+       {
+        "reps": 8
+       },
+       {
+        "reps": 8
+       }
+      ]
+     },
+     {
+      "exerciseId": "mobility-squat-reach",
+      "restSeconds": 20,
+      "sets": [
+       {
+        "reps": 10
+       },
+       {
+        "reps": 10
+       },
+       {
+        "reps": 10
+       }
+      ]
+     },
+     {
+      "exerciseId": "air_squat",
+      "restSeconds": 25,
+      "sets": [
+       {
+        "reps": 20
+       },
+       {
+        "reps": 20
+       },
+       {
+        "reps": 20
+       }
+      ]
+     },
+     {
+      "exerciseId": "mobility-90-90",
+      "restSeconds": 20,
+      "sets": [
+       {
+        "reps": 12
+       },
+       {
+        "reps": 12
+       },
+       {
+        "reps": 12
+       }
+      ]
+     },
+     {
+      "exerciseId": "reverse_lunge_bw",
+      "restSeconds": 30,
+      "sets": [
+       {
+        "reps": 12
+       },
+       {
+        "reps": 12
+       },
+       {
+        "reps": 12
+       }
+      ]
+     },
+     {
+      "exerciseId": "hindu_push_up",
+      "restSeconds": 30,
+      "sets": [
+       {
+        "reps": 8
+       },
+       {
+        "reps": 8
+       },
+       {
+        "reps": 8
+       }
+      ]
+     },
+     {
+      "exerciseId": "cossack_squat",
+      "restSeconds": 30,
+      "sets": [
+       {
+        "reps": 12
+       },
+       {
+        "reps": 12
+       },
+       {
+        "reps": 12
+       }
+      ]
+     },
+     {
+      "exerciseId": "chin_up",
+      "restSeconds": 30,
+      "sets": [
+       {
+        "reps": 6
+       },
+       {
+        "reps": 6
+       },
+       {
+        "reps": 6
+       }
+      ]
+     },
+     {
+      "exerciseId": "mobility-single-leg-hinge",
+      "restSeconds": 30,
+      "sets": [
+       {
+        "reps": 10
+       },
+       {
+        "reps": 10
+       },
+       {
+        "reps": 10
+       }
+      ]
+     },
+     {
+      "exerciseId": "mobility-down-dog-pedal",
+      "restSeconds": 20,
+      "sets": [
+       {
+        "durationS": 45
+       },
+       {
+        "durationS": 45
+       }
+      ]
+     },
+     {
+      "exerciseId": "single_leg_glute_bridge",
+      "restSeconds": 30,
+      "sets": [
+       {
+        "reps": 12
+       },
+       {
+        "reps": 12
+       },
+       {
+        "reps": 12
+       }
+      ]
+     },
+     {
+      "exerciseId": "hamstring_walkout",
+      "restSeconds": 30,
+      "sets": [
+       {
+        "reps": 8
+       },
+       {
+        "reps": 8
+       },
+       {
+        "reps": 8
+       }
+      ]
+     },
+     {
+      "exerciseId": "dead_bug",
+      "restSeconds": 20,
+      "sets": [
+       {
+        "reps": 16
+       },
+       {
+        "reps": 16
+       },
+       {
+        "reps": 16
+       }
+      ]
+     },
+     {
+      "exerciseId": "mobility-thread-needle",
+      "restSeconds": 20,
+      "sets": [
+       {
+        "reps": 8
+       },
+       {
+        "reps": 8
+       }
+      ]
+     },
+     {
+      "exerciseId": "reverse_snow_angel",
+      "restSeconds": 20,
+      "sets": [
+       {
+        "reps": 12
+       },
+       {
+        "reps": 12
+       },
+       {
+        "reps": 12
+       }
+      ]
+     },
+     {
+      "exerciseId": "crab_walk",
+      "restSeconds": 30,
+      "sets": [
+       {
+        "durationS": 30
+       },
+       {
+        "durationS": 30
+       },
+       {
+        "durationS": 30
+       }
+      ]
+     },
+     {
+      "exerciseId": "curtsy_lunge",
+      "restSeconds": 30,
+      "sets": [
+       {
+        "reps": 12
+       },
+       {
+        "reps": 12
+       },
+       {
+        "reps": 12
+       }
+      ]
+     },
+     {
+      "exerciseId": "calf_raise_bw",
+      "restSeconds": 20,
+      "sets": [
+       {
+        "reps": 20
+       },
+       {
+        "reps": 20
+       },
+       {
+        "reps": 20
+       }
+      ]
+     },
+     {
+      "exerciseId": "side_plank",
+      "restSeconds": 20,
+      "sets": [
+       {
+        "durationS": 60
+       },
+       {
+        "durationS": 60
+       },
+       {
+        "durationS": 60
+       }
+      ]
+     },
+     {
+      "exerciseId": "dead_hang",
+      "restSeconds": 20,
+      "sets": [
+       {
+        "durationS": 30
+       },
+       {
+        "durationS": 30
+       }
+      ]
+     },
+     {
+      "exerciseId": "mobility-hip-flexor",
+      "restSeconds": 20,
+      "sets": [
+       {
+        "durationS": 90
+       },
+       {
+        "durationS": 90
+       }
+      ]
+     },
+     {
+      "exerciseId": "mobility-pigeon",
+      "restSeconds": 20,
+      "sets": [
+       {
+        "durationS": 90
+       },
+       {
+        "durationS": 90
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "translations": {
+  "es-419": {
+   "mobility": "movilidad",
+   "stretch": "estiramiento",
+   "Cat-Cow": "Gato-vaca",
+   "Kneel on all fours with your hands under your shoulders and your knees under your hips.": "Apóyate en manos y rodillas, con las manos bajo los hombros y las rodillas bajo la cadera.",
+   "Breathe out, round your back toward the ceiling and let your head hang.": "Suelta el aire, redondea la espalda hacia el techo y deja caer la cabeza.",
+   "Breathe in, let your belly sink and lift your chest and your gaze.": "Toma aire, deja bajar el abdomen y levanta el pecho y la mirada.",
+   "Move slowly, one breath for each direction.": "Muévete despacio, una respiración en cada dirección.",
+   "World's Greatest Stretch": "El mejor estiramiento del mundo",
+   "Take a long step into a lunge and put both hands on the floor inside your front foot.": "Da un paso largo en zancada y apoya las dos manos en el piso por dentro del pie de adelante.",
+   "Drop the elbow next to your front leg toward the floor.": "Baja hacia el piso el codo que está junto a la pierna de adelante.",
+   "Turn your chest and reach that arm to the ceiling, following your hand with your eyes.": "Gira el pecho y lleva ese brazo hacia el techo, siguiendo la mano con la mirada.",
+   "Put the hand down again and step back.": "Vuelve a apoyar la mano y regresa el pie.",
+   "Keep switching sides with every rep.": "Cambia de lado en cada repetición.",
+   "Deep Squat with Rotation": "Sentadilla profunda con giro",
+   "Squat as low as you can with your heels on the floor and hold on to one foot or shin.": "Baja en sentadilla tanto como puedas con los talones en el piso y sujeta un pie o una canilla.",
+   "Reach the other arm to the ceiling and turn your chest open.": "Lleva el otro brazo hacia el techo y abre el pecho girando.",
+   "Hold for one breath and push your knees out with your elbows.": "Mantén una respiración y empuja las rodillas hacia afuera con los codos.",
+   "Tip: If your heels lift, put a rolled-up towel under them.": "Consejo: Si se levantan los talones, pon una toalla enrollada debajo.",
+   "90/90 Hip Switch": "Cambio de cadera 90/90",
+   "Sit with one leg bent to 90 degrees in front of you and the other bent to 90 degrees at your side.": "Siéntate con una pierna doblada a 90 grados al frente y la otra doblada a 90 grados al costado.",
+   "Keep your chest tall and your heels on the floor.": "Mantén el pecho erguido y los talones en el piso.",
+   "Turn both knees over to the other side in one smooth motion.": "Pasa las dos rodillas al otro lado en un solo movimiento fluido.",
+   "Tip: Lean back on your hands to make it easier.": "Consejo: Apóyate atrás con las manos para hacerlo más fácil.",
+   "Thread the Needle": "Enhebrar la aguja",
+   "Kneel on all fours.": "Apóyate en manos y rodillas.",
+   "Slide one arm under your chest to the other side until your shoulder rests on the floor.": "Desliza un brazo por debajo del pecho hacia el otro lado hasta apoyar el hombro en el piso.",
+   "Come back and open the same arm up to the ceiling.": "Regresa y abre el mismo brazo hacia el techo.",
+   "Do all reps on one side, then switch.": "Haz todas las repeticiones de un lado y luego cambia.",
+   "Bodyweight Single-Leg Deadlift": "Peso muerto a una pierna sin peso",
+   "Stand on one leg with a soft knee.": "Párate en una pierna con la rodilla suelta.",
+   "Lean forward at the hip while the other leg goes straight back, until your body is about level.": "Inclínate desde la cadera mientras la otra pierna va recta hacia atrás, hasta quedar casi horizontal.",
+   "Keep your back flat and your hips square to the floor.": "Mantén la espalda recta y la cadera paralela al piso.",
+   "Squeeze your glute and stand up again.": "Aprieta el glúteo y vuelve a levantarte.",
+   "Downward Dog Pedal": "Perro boca abajo alternando talones",
+   "Start on your hands and feet with your hips high, your body like an upside-down V.": "Apóyate en manos y pies con la cadera arriba, el cuerpo como una V invertida.",
+   "Push the floor away and move your chest toward your legs.": "Empuja el piso y lleva el pecho hacia las piernas.",
+   "Bend one knee and press the other heel down, then change without stopping.": "Dobla una rodilla y baja el otro talón, y ve cambiando sin parar.",
+   "Half-Kneeling Hip Flexor Stretch": "Estiramiento de flexores de cadera de rodillas",
+   "Kneel on one knee with the other foot in front of you.": "Arrodíllate sobre una rodilla con el otro pie adelante.",
+   "Squeeze the glute of the back leg and move your hips slightly forward.": "Aprieta el glúteo de la pierna de atrás y lleva la cadera un poco hacia adelante.",
+   "Reach the arm of the kneeling side up and a little across.": "Lleva hacia arriba y un poco hacia el otro lado el brazo del lado de la rodilla apoyada.",
+   "Change sides after half the time.": "Cambia de lado a la mitad del tiempo.",
+   "Pigeon Stretch": "Estiramiento de la paloma",
+   "From all fours, bring one knee forward and lay that shin across in front of you.": "Desde manos y rodillas, lleva una rodilla adelante y apoya esa canilla cruzada frente a ti.",
+   "Stretch the other leg out behind you.": "Estira la otra pierna hacia atrás.",
+   "Lower your chest over the front leg and breathe slowly.": "Baja el pecho sobre la pierna de adelante y respira despacio.",
+   "Tip: If your knee hurts, lie on your back and cross one ankle over the other knee instead.": "Consejo: Si te duele la rodilla, acuéstate boca arriba y cruza un tobillo sobre la otra rodilla.",
+   "Mobility and leg strength": "Movilidad y fuerza de piernas",
+   "Full body with only your own weight, about 1 hour and 30 minutes. Mobility and leg strength without long breaks. All you need is a pull-up bar and a step.": "Cuerpo completo solo con tu propio peso, cerca de 1 hora y 30 minutos. Movilidad y fuerza de piernas sin descansos largos. Solo necesitas una barra de dominadas y un escalón.",
+   "Keep moving: rests are 20 to 30 seconds. Lower for 3 seconds on squats and lunges to make them harder. Lunges, single-leg deadlift, single-leg bridge and thread the needle: do the reps on each side. Side plank: 30 seconds per side. Hip flexor and pigeon stretch: 45 seconds per side. If chin-ups are too hard, jump up and lower yourself slowly.": "Sigue en movimiento: los descansos son de 20 a 30 segundos. Baja en 3 segundos en las sentadillas y zancadas para hacerlas más difíciles. Zancadas, peso muerto a una pierna, puente a una pierna y enhebrar la aguja: haz las repeticiones por cada lado. Plancha lateral: 30 segundos por lado. Flexores de cadera y paloma: 45 segundos por lado. Si las dominadas son muy difíciles, salta arriba y baja despacio."
+  },
+  "de": {
+   "mobility": "Mobilität",
+   "stretch": "Dehnen",
+   "Cat-Cow": "Katze-Kuh",
+   "Kneel on all fours with your hands under your shoulders and your knees under your hips.": "Geh in den Vierfüßlerstand, Hände unter den Schultern, Knie unter der Hüfte.",
+   "Breathe out, round your back toward the ceiling and let your head hang.": "Atme aus, mach den Rücken rund und lass den Kopf hängen.",
+   "Breathe in, let your belly sink and lift your chest and your gaze.": "Atme ein, lass den Bauch sinken und heb Brust und Blick.",
+   "Move slowly, one breath for each direction.": "Beweg dich langsam, ein Atemzug pro Richtung.",
+   "World's Greatest Stretch": "World's Greatest Stretch (Ausfallschritt mit Drehung)",
+   "Take a long step into a lunge and put both hands on the floor inside your front foot.": "Mach einen langen Ausfallschritt und stell beide Hände innen neben den vorderen Fuß.",
+   "Drop the elbow next to your front leg toward the floor.": "Senk den Ellbogen neben dem vorderen Bein Richtung Boden.",
+   "Turn your chest and reach that arm to the ceiling, following your hand with your eyes.": "Dreh die Brust auf und streck diesen Arm zur Decke, der Blick folgt der Hand.",
+   "Put the hand down again and step back.": "Setz die Hand wieder ab und tritt zurück.",
+   "Keep switching sides with every rep.": "Wechsle bei jeder Wiederholung die Seite.",
+   "Deep Squat with Rotation": "Tiefe Hocke mit Drehung",
+   "Squat as low as you can with your heels on the floor and hold on to one foot or shin.": "Geh so tief wie möglich in die Hocke, die Fersen bleiben am Boden, und fass einen Fuß oder ein Schienbein.",
+   "Reach the other arm to the ceiling and turn your chest open.": "Streck den anderen Arm zur Decke und dreh die Brust auf.",
+   "Hold for one breath and push your knees out with your elbows.": "Halte einen Atemzug und drück die Knie mit den Ellbogen nach außen.",
+   "Tip: If your heels lift, put a rolled-up towel under them.": "Tipp: Heben die Fersen ab, leg ein gerolltes Handtuch darunter.",
+   "90/90 Hip Switch": "90/90-Hüftwechsel",
+   "Sit with one leg bent to 90 degrees in front of you and the other bent to 90 degrees at your side.": "Setz dich hin, ein Bein im 90-Grad-Winkel vor dir, das andere im 90-Grad-Winkel seitlich.",
+   "Keep your chest tall and your heels on the floor.": "Halte die Brust aufrecht und die Fersen am Boden.",
+   "Turn both knees over to the other side in one smooth motion.": "Dreh beide Knie in einer fließenden Bewegung auf die andere Seite.",
+   "Tip: Lean back on your hands to make it easier.": "Tipp: Stütz dich hinten mit den Händen ab, dann wird es leichter.",
+   "Thread the Needle": "Nadel einfädeln",
+   "Kneel on all fours.": "Geh in den Vierfüßlerstand.",
+   "Slide one arm under your chest to the other side until your shoulder rests on the floor.": "Schieb einen Arm unter der Brust durch, bis die Schulter am Boden liegt.",
+   "Come back and open the same arm up to the ceiling.": "Komm zurück und öffne denselben Arm zur Decke.",
+   "Do all reps on one side, then switch.": "Mach alle Wiederholungen auf einer Seite, dann wechsle.",
+   "Bodyweight Single-Leg Deadlift": "Einbeiniges Kreuzheben ohne Gewicht",
+   "Stand on one leg with a soft knee.": "Steh auf einem Bein, das Knie ist locker.",
+   "Lean forward at the hip while the other leg goes straight back, until your body is about level.": "Beug dich aus der Hüfte vor, das andere Bein geht gestreckt nach hinten, bis der Körper fast waagerecht ist.",
+   "Keep your back flat and your hips square to the floor.": "Halte den Rücken gerade und die Hüfte parallel zum Boden.",
+   "Squeeze your glute and stand up again.": "Spann den Po an und richte dich wieder auf.",
+   "Downward Dog Pedal": "Herabschauender Hund im Wechsel",
+   "Start on your hands and feet with your hips high, your body like an upside-down V.": "Stütz dich auf Hände und Füße, die Hüfte hoch, der Körper wie ein umgedrehtes V.",
+   "Push the floor away and move your chest toward your legs.": "Drück den Boden weg und schieb die Brust Richtung Beine.",
+   "Bend one knee and press the other heel down, then change without stopping.": "Beug ein Knie und drück die andere Ferse nach unten, dann wechsle ohne Pause.",
+   "Half-Kneeling Hip Flexor Stretch": "Hüftbeuger-Dehnung im Halbkniestand",
+   "Kneel on one knee with the other foot in front of you.": "Knie dich auf ein Knie, der andere Fuß steht vorn.",
+   "Squeeze the glute of the back leg and move your hips slightly forward.": "Spann den Po des hinteren Beins an und schieb die Hüfte leicht nach vorn.",
+   "Reach the arm of the kneeling side up and a little across.": "Streck den Arm der knienden Seite nach oben und leicht zur anderen Seite.",
+   "Change sides after half the time.": "Wechsle nach der Hälfte der Zeit die Seite.",
+   "Pigeon Stretch": "Taubenhaltung",
+   "From all fours, bring one knee forward and lay that shin across in front of you.": "Bring aus dem Vierfüßlerstand ein Knie nach vorn und leg das Schienbein quer vor dich.",
+   "Stretch the other leg out behind you.": "Streck das andere Bein nach hinten aus.",
+   "Lower your chest over the front leg and breathe slowly.": "Senk die Brust über das vordere Bein und atme ruhig.",
+   "Tip: If your knee hurts, lie on your back and cross one ankle over the other knee instead.": "Tipp: Schmerzt das Knie, leg dich auf den Rücken und leg einen Knöchel auf das andere Knie.",
+   "Mobility and leg strength": "Mobilität und Beinkraft",
+   "Full body with only your own weight, about 1 hour and 30 minutes. Mobility and leg strength without long breaks. All you need is a pull-up bar and a step.": "Ganzkörper nur mit dem eigenen Gewicht, etwa 1 Stunde und 30 Minuten. Mobilität und Beinkraft ohne lange Pausen. Du brauchst nur eine Klimmzugstange und eine Stufe.",
+   "Keep moving: rests are 20 to 30 seconds. Lower for 3 seconds on squats and lunges to make them harder. Lunges, single-leg deadlift, single-leg bridge and thread the needle: do the reps on each side. Side plank: 30 seconds per side. Hip flexor and pigeon stretch: 45 seconds per side. If chin-ups are too hard, jump up and lower yourself slowly.": "Bleib in Bewegung: Die Pausen dauern 20 bis 30 Sekunden. Geh bei Kniebeugen und Ausfallschritten 3 Sekunden lang nach unten, dann werden sie schwerer. Ausfallschritte, einbeiniges Kreuzheben, einbeinige Brücke und Nadel einfädeln: die Wiederholungen auf jeder Seite machen. Seitstütz: 30 Sekunden pro Seite. Hüftbeuger und Taubenhaltung: 45 Sekunden pro Seite. Sind Klimmzüge zu schwer, spring hoch und lass dich langsam ab."
+  }
+ }
+}

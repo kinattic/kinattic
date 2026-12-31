@@ -1,0 +1,3821 @@
+{
+ "bikeride": {
+  "version": 1,
+  "formats": {
+   "outdoor ride": {
+    "root": "app.fittrack.bikeride.CompletedBikeRide",
+    "types": {
+     "app.fittrack.bikeride.BikeSplit": {
+      "avgHr": {
+       "type": "kotlin.Int?",
+       "optional": true
+      },
+      "avgPowerW": {
+       "type": "kotlin.Int?",
+       "optional": true
+      },
+      "distanceM": {
+       "type": "kotlin.Double",
+       "optional": false
+      },
+      "durationS": {
+       "type": "kotlin.Double",
+       "optional": false
+      },
+      "elevGainM": {
+       "type": "kotlin.Double",
+       "optional": true
+      },
+      "index": {
+       "type": "kotlin.Int",
+       "optional": false
+      }
+     },
+     "app.fittrack.bikeride.CompletedBikeRide": {
+      "activeKcal": {
+       "type": "kotlin.Double",
+       "optional": false
+      },
+      "avgCadence": {
+       "type": "kotlin.Int?",
+       "optional": true
+      },
+      "avgHr": {
+       "type": "kotlin.Int?",
+       "optional": true
+      },
+      "avgPowerW": {
+       "type": "kotlin.Int?",
+       "optional": true
+      },
+      "before": {
+       "type": "app.fittrack.bikeride.CompletedBikeRide?",
+       "optional": true
+      },
+      "bodyWeightKg": {
+       "type": "kotlin.Double?",
+       "optional": true
+      },
+      "devices": {
+       "type": "List<kotlin.String>",
+       "optional": true
+      },
+      "distanceFrom": {
+       "type": "kotlin.String?",
+       "optional": true
+      },
+      "distanceM": {
+       "type": "kotlin.Double",
+       "optional": false
+      },
+      "distanceSource": {
+       "type": "app.fittrack.bikeride.DistanceSource",
+       "optional": true
+      },
+      "elevGainM": {
+       "type": "kotlin.Double",
+       "optional": false
+      },
+      "endMs": {
+       "type": "kotlin.Long",
+       "optional": false
+      },
+      "energySource": {
+       "type": "kotlin.String",
+       "optional": false
+      },
+      "goal": {
+       "type": "kotlin.String?",
+       "optional": true
+      },
+      "heartRate": {
+       "type": "List<app.fittrack.plugin.HeartRatePoint>",
+       "optional": true
+      },
+      "id": {
+       "type": "kotlin.String",
+       "optional": false
+      },
+      "maxHr": {
+       "type": "kotlin.Int?",
+       "optional": true
+      },
+      "maxPowerW": {
+       "type": "kotlin.Int?",
+       "optional": true
+      },
+      "maxSpeedKmh": {
+       "type": "kotlin.Double",
+       "optional": false
+      },
+      "movingS": {
+       "type": "kotlin.Long",
+       "optional": false
+      },
+      "name": {
+       "type": "kotlin.String",
+       "optional": false
+      },
+      "recordId": {
+       "type": "kotlin.String",
+       "optional": true
+      },
+      "samples": {
+       "type": "List<app.fittrack.shared.DistSample>",
+       "optional": true
+      },
+      "sensors": {
+       "type": "List<app.fittrack.plugin.SensorTrace>",
+       "optional": true
+      },
+      "splits": {
+       "type": "List<app.fittrack.bikeride.BikeSplit>",
+       "optional": true
+      },
+      "startMs": {
+       "type": "kotlin.Long",
+       "optional": false
+      },
+      "track": {
+       "type": "List<app.fittrack.plugin.TrackPoint>",
+       "optional": true
+      },
+      "unit": {
+       "type": "app.fittrack.shared.DistanceUnit",
+       "optional": true
+      },
+      "workKj": {
+       "type": "kotlin.Double?",
+       "optional": true
+      }
+     },
+     "app.fittrack.bikeride.DistanceSource": {
+      "enum": [
+       "GPS",
+       "WHEEL_SENSOR",
+       "GPS_AND_WHEEL"
+      ]
+     },
+     "app.fittrack.plugin.HeartRatePoint": {
+      "bpm": {
+       "type": "kotlin.Int",
+       "optional": false
+      },
+      "timeEpochMs": {
+       "type": "kotlin.Long",
+       "optional": false
+      }
+     },
+     "app.fittrack.plugin.Metric": {
+      "enum": [
+       "POWER",
+       "POWER_AVG",
+       "POWER_MAX",
+       "CADENCE",
+       "CADENCE_AVG",
+       "SPEED",
+       "SPEED_AVG",
+       "DISTANCE",
+       "HEART_RATE",
+       "HEART_RATE_AVG",
+       "HEART_RATE_MAX",
+       "RR_INTERVAL",
+       "ENERGY",
+       "TARGET_POWER",
+       "FTP",
+       "BODY_WEIGHT",
+       "BODY_FAT",
+       "DIETARY_ENERGY",
+       "PROTEIN",
+       "CARBOHYDRATES",
+       "FAT",
+       "ACTIVE_ENERGY_BURNED",
+       "STRENGTH_VOLUME",
+       "SETS",
+       "REPETITIONS",
+       "STEPS",
+       "HEART_RATE_MIN",
+       "RESTING_HEART_RATE",
+       "OXYGEN_SATURATION",
+       "SLEEP_DURATION",
+       "SLEEP_DEEP",
+       "SLEEP_LIGHT",
+       "SLEEP_REM",
+       "SLEEP_AWAKE",
+       "ELEVATION_GAINED",
+       "BMI",
+       "IMPEDANCE",
+       "FAT_FREE_MASS",
+       "SUBCUTANEOUS_FAT",
+       "VISCERAL_FAT",
+       "BODY_WATER",
+       "SKELETAL_MUSCLE",
+       "MUSCLE_MASS",
+       "BONE_MASS",
+       "BODY_PROTEIN",
+       "BASAL_METABOLIC_RATE",
+       "METABOLIC_AGE",
+       "HEART_RATE_VARIABILITY",
+       "STRESS",
+       "BODY_BATTERY",
+       "RESPIRATORY_RATE",
+       "VO2_MAX",
+       "CLOTHES",
+       "REST_BETWEEN_EXERCISES",
+       "STEPS_TOGETHER"
+      ]
+     },
+     "app.fittrack.plugin.SensorTrace": {
+      "address": {
+       "type": "kotlin.String",
+       "optional": false
+      },
+      "deviceName": {
+       "type": "kotlin.String",
+       "optional": false
+      },
+      "metric": {
+       "type": "app.fittrack.plugin.Metric",
+       "optional": false
+      },
+      "points": {
+       "type": "List<app.fittrack.plugin.SeriesRecord.Point>",
+       "optional": true
+      }
+     },
+     "app.fittrack.plugin.SeriesRecord.Point": {
+      "timeEpochMs": {
+       "type": "kotlin.Long",
+       "optional": false
+      },
+      "value": {
+       "type": "kotlin.Double",
+       "optional": false
+      }
+     },
+     "app.fittrack.plugin.TrackPoint": {
+      "alt": {
+       "type": "kotlin.Double?",
+       "optional": true
+      },
+      "lat": {
+       "type": "kotlin.Double",
+       "optional": false
+      },
+      "lon": {
+       "type": "kotlin.Double",
+       "optional": false
+      },
+      "t": {
+       "type": "kotlin.Long",
+       "optional": false
+      }
+     },
+     "app.fittrack.shared.DistSample": {
+      "alt": {
+       "type": "kotlin.Double?",
+       "optional": true
+      },
+      "distM": {
+       "type": "kotlin.Double",
+       "optional": false
+      },
+      "movingS": {
+       "type": "kotlin.Double",
+       "optional": false
+      },
+      "t": {
+       "type": "kotlin.Long",
+       "optional": false
+      }
+     },
+     "app.fittrack.shared.DistanceUnit": {
+      "enum": [
+       "KM",
+       "MILE"
+      ]
+     }
+    }
+   },
+   "outdoor ride in progress": {
+    "root": "app.fittrack.bikeride.LiveBikeState",
+    "types": {
+     "app.fittrack.bikeride.BikeSplit": {
+      "avgHr": {
+       "type": "kotlin.Int?",
+       "optional": true
+      },
+      "avgPowerW": {
+       "type": "kotlin.Int?",
+       "optional": true
+      },
+      "distanceM": {
+       "type": "kotlin.Double",
+       "optional": false
+      },
+      "durationS": {
+       "type": "kotlin.Double",
+       "optional": false
+      },
+      "elevGainM": {
+       "type": "kotlin.Double",
+       "optional": true
+      },
+      "index": {
+       "type": "kotlin.Int",
+       "optional": false
+      }
+     },
+     "app.fittrack.bikeride.BikeStatus": {
+      "enum": [
+       "RIDING",
+       "PAUSED",
+       "AUTO_PAUSED"
+      ]
+     },
+     "app.fittrack.bikeride.LiveBikeState": {
+      "altRef": {
+       "type": "kotlin.Double?",
+       "optional": true
+      },
+      "altSmooth": {
+       "type": "kotlin.Double?",
+       "optional": true
+      },
+      "autoPause": {
+       "type": "kotlin.Boolean",
+       "optional": true
+      },
+      "cadence": {
+       "type": "kotlin.Int?",
+       "optional": true
+      },
+      "cadenceMs": {
+       "type": "kotlin.Long",
+       "optional": true
+      },
+      "devices": {
+       "type": "List<kotlin.String>",
+       "optional": true
+      },
+      "distanceM": {
+       "type": "kotlin.Double",
+       "optional": true
+      },
+      "elevGainM": {
+       "type": "kotlin.Double",
+       "optional": true
+      },
+      "goal": {
+       "type": "app.fittrack.bikeride.RideGoal",
+       "optional": true
+      },
+      "goalCued": {
+       "type": "kotlin.Boolean",
+       "optional": true
+      },
+      "gpsDistanceM": {
+       "type": "kotlin.Double",
+       "optional": true
+      },
+      "halfwayCued": {
+       "type": "kotlin.Boolean",
+       "optional": true
+      },
+      "hr": {
+       "type": "kotlin.Int?",
+       "optional": true
+      },
+      "hrMs": {
+       "type": "kotlin.Long",
+       "optional": true
+      },
+      "id": {
+       "type": "kotlin.String",
+       "optional": false
+      },
+      "lastAccrueMs": {
+       "type": "kotlin.Long",
+       "optional": true
+      },
+      "lastAccuracy": {
+       "type": "kotlin.Float?",
+       "optional": true
+      },
+      "lastDist": {
+       "type": "kotlin.Double",
+       "optional": true
+      },
+      "lastFixAnyMs": {
+       "type": "kotlin.Long",
+       "optional": true
+      },
+      "lastFixMs": {
+       "type": "kotlin.Long",
+       "optional": true
+      },
+      "lastLat": {
+       "type": "kotlin.Double?",
+       "optional": true
+      },
+      "lastLon": {
+       "type": "kotlin.Double?",
+       "optional": true
+      },
+      "lastMovingS": {
+       "type": "kotlin.Double",
+       "optional": true
+      },
+      "maxSpeedMps": {
+       "type": "kotlin.Double",
+       "optional": true
+      },
+      "movingMs": {
+       "type": "kotlin.Long",
+       "optional": true
+      },
+      "name": {
+       "type": "kotlin.String",
+       "optional": false
+      },
+      "power": {
+       "type": "kotlin.Int?",
+       "optional": true
+      },
+      "powerMs": {
+       "type": "kotlin.Long",
+       "optional": true
+      },
+      "samples": {
+       "type": "List<app.fittrack.shared.DistSample>",
+       "optional": true
+      },
+      "sensors": {
+       "type": "List<app.fittrack.plugin.SensorTrace>",
+       "optional": true
+      },
+      "slowSinceMs": {
+       "type": "kotlin.Long?",
+       "optional": true
+      },
+      "speedEma": {
+       "type": "kotlin.Double",
+       "optional": true
+      },
+      "splitStartDist": {
+       "type": "kotlin.Double",
+       "optional": true
+      },
+      "splitStartElev": {
+       "type": "kotlin.Double",
+       "optional": true
+      },
+      "splitStartMovingS": {
+       "type": "kotlin.Double",
+       "optional": true
+      },
+      "splitStartT": {
+       "type": "kotlin.Long",
+       "optional": true
+      },
+      "splits": {
+       "type": "List<app.fittrack.bikeride.BikeSplit>",
+       "optional": true
+      },
+      "startMs": {
+       "type": "kotlin.Long",
+       "optional": false
+      },
+      "status": {
+       "type": "app.fittrack.bikeride.BikeStatus",
+       "optional": true
+      },
+      "track": {
+       "type": "List<app.fittrack.plugin.TrackPoint>",
+       "optional": true
+      },
+      "unit": {
+       "type": "app.fittrack.shared.DistanceUnit",
+       "optional": false
+      },
+      "wheelAccrueMs": {
+       "type": "kotlin.Long",
+       "optional": true
+      },
+      "wheelDistanceM": {
+       "type": "kotlin.Double",
+       "optional": true
+      },
+      "wheelKmh": {
+       "type": "kotlin.Double?",
+       "optional": true
+      },
+      "wheelMs": {
+       "type": "kotlin.Long",
+       "optional": true
+      }
+     },
+     "app.fittrack.bikeride.RideGoal": {
+      "sealed": [
+       "app.fittrack.bikeride.RideGoal.Distance",
+       "app.fittrack.bikeride.RideGoal.Free",
+       "app.fittrack.bikeride.RideGoal.Time"
+      ]
+     },
+     "app.fittrack.bikeride.RideGoal.Distance": {
+      "meters": {
+       "type": "kotlin.Double",
+       "optional": false
+      }
+     },
+     "app.fittrack.bikeride.RideGoal.Free": {},
+     "app.fittrack.bikeride.RideGoal.Time": {
+      "seconds": {
+       "type": "kotlin.Int",
+       "optional": false
+      }
+     },
+     "app.fittrack.plugin.Metric": {
+      "enum": [
+       "POWER",
+       "POWER_AVG",
+       "POWER_MAX",
+       "CADENCE",
+       "CADENCE_AVG",
+       "SPEED",
+       "SPEED_AVG",
+       "DISTANCE",
+       "HEART_RATE",
+       "HEART_RATE_AVG",
+       "HEART_RATE_MAX",
+       "RR_INTERVAL",
+       "ENERGY",
+       "TARGET_POWER",
+       "FTP",
+       "BODY_WEIGHT",
+       "BODY_FAT",
+       "DIETARY_ENERGY",
+       "PROTEIN",
+       "CARBOHYDRATES",
+       "FAT",
+       "ACTIVE_ENERGY_BURNED",
+       "STRENGTH_VOLUME",
+       "SETS",
+       "REPETITIONS",
+       "STEPS",
+       "HEART_RATE_MIN",
+       "RESTING_HEART_RATE",
+       "OXYGEN_SATURATION",
+       "SLEEP_DURATION",
+       "SLEEP_DEEP",
+       "SLEEP_LIGHT",
+       "SLEEP_REM",
+       "SLEEP_AWAKE",
+       "ELEVATION_GAINED",
+       "BMI",
+       "IMPEDANCE",
+       "FAT_FREE_MASS",
+       "SUBCUTANEOUS_FAT",
+       "VISCERAL_FAT",
+       "BODY_WATER",
+       "SKELETAL_MUSCLE",
+       "MUSCLE_MASS",
+       "BONE_MASS",
+       "BODY_PROTEIN",
+       "BASAL_METABOLIC_RATE",
+       "METABOLIC_AGE",
+       "HEART_RATE_VARIABILITY",
+       "STRESS",
+       "BODY_BATTERY",
+       "RESPIRATORY_RATE",
+       "VO2_MAX",
+       "CLOTHES",
+       "REST_BETWEEN_EXERCISES",
+       "STEPS_TOGETHER"
+      ]
+     },
+     "app.fittrack.plugin.SensorTrace": {
+      "address": {
+       "type": "kotlin.String",
+       "optional": false
+      },
+      "deviceName": {
+       "type": "kotlin.String",
+       "optional": false
+      },
+      "metric": {
+       "type": "app.fittrack.plugin.Metric",
+       "optional": false
+      },
+      "points": {
+       "type": "List<app.fittrack.plugin.SeriesRecord.Point>",
+       "optional": true
+      }
+     },
+     "app.fittrack.plugin.SeriesRecord.Point": {
+      "timeEpochMs": {
+       "type": "kotlin.Long",
+       "optional": false
+      },
+      "value": {
+       "type": "kotlin.Double",
+       "optional": false
+      }
+     },
+     "app.fittrack.plugin.TrackPoint": {
+      "alt": {
+       "type": "kotlin.Double?",
+       "optional": true
+      },
+      "lat": {
+       "type": "kotlin.Double",
+       "optional": false
+      },
+      "lon": {
+       "type": "kotlin.Double",
+       "optional": false
+      },
+      "t": {
+       "type": "kotlin.Long",
+       "optional": false
+      }
+     },
+     "app.fittrack.shared.DistSample": {
+      "alt": {
+       "type": "kotlin.Double?",
+       "optional": true
+      },
+      "distM": {
+       "type": "kotlin.Double",
+       "optional": false
+      },
+      "movingS": {
+       "type": "kotlin.Double",
+       "optional": false
+      },
+      "t": {
+       "type": "kotlin.Long",
+       "optional": false
+      }
+     },
+     "app.fittrack.shared.DistanceUnit": {
+      "enum": [
+       "KM",
+       "MILE"
+      ]
+     }
+    }
+   }
+  }
+ },
+ "healthconnect": {
+  "version": 1,
+  "formats": {
+   "band workout route": {
+    "root": "app.fittrack.shared.health.WorkoutTrack",
+    "types": {
+     "app.fittrack.shared.health.WorkoutTrack": {
+      "hcId": {
+       "type": "kotlin.String",
+       "optional": false
+      },
+      "heartRate": {
+       "type": "List<app.fittrack.shared.health.WorkoutTrack.Beat>",
+       "optional": true
+      },
+      "points": {
+       "type": "List<app.fittrack.shared.health.WorkoutTrack.Point>",
+       "optional": true
+      },
+      "speeds": {
+       "type": "List<app.fittrack.shared.health.WorkoutTrack.Speed>",
+       "optional": true
+      }
+     },
+     "app.fittrack.shared.health.WorkoutTrack.Beat": {
+      "bpm": {
+       "type": "kotlin.Int",
+       "optional": false
+      },
+      "t": {
+       "type": "kotlin.Long",
+       "optional": false
+      }
+     },
+     "app.fittrack.shared.health.WorkoutTrack.Point": {
+      "alt": {
+       "type": "kotlin.Double?",
+       "optional": true
+      },
+      "lat": {
+       "type": "kotlin.Double",
+       "optional": false
+      },
+      "lon": {
+       "type": "kotlin.Double",
+       "optional": false
+      },
+      "t": {
+       "type": "kotlin.Long",
+       "optional": false
+      }
+     },
+     "app.fittrack.shared.health.WorkoutTrack.Speed": {
+      "t": {
+       "type": "kotlin.Long",
+       "optional": false
+      },
+      "v": {
+       "type": "kotlin.Double",
+       "optional": false
+      }
+     }
+    }
+   }
+  }
+ },
+ "homegym": {
+  "version": 3,
+  "formats": {
+   "gym session": {
+    "root": "app.fittrack.homegym.workout.CompletedWorkout",
+    "types": {
+     "app.fittrack.homegym.catalog.MuscleGroup": {
+      "enum": [
+       "CHEST",
+       "BACK",
+       "LOWER_BACK",
+       "TRAPS",
+       "NECK",
+       "SHOULDERS",
+       "BICEPS",
+       "TRICEPS",
+       "FOREARMS",
+       "CORE",
+       "OBLIQUES",
+       "QUADS",
+       "HAMSTRINGS",
+       "GLUTES",
+       "ABDUCTORS",
+       "ADDUCTORS",
+       "CALVES",
+       "FULL_BODY",
+       "CARDIO"
+      ]
+     },
+     "app.fittrack.homegym.workout.CompletedExercise": {
+      "exerciseId": {
+       "type": "kotlin.String",
+       "optional": false
+      },
+      "met": {
+       "type": "kotlin.Double",
+       "optional": false
+      },
+      "muscle": {
+       "type": "app.fittrack.homegym.catalog.MuscleGroup",
+       "optional": false
+      },
+      "name": {
+       "type": "kotlin.String",
+       "optional": false
+      },
+      "sets": {
+       "type": "List<app.fittrack.homegym.workout.SetEntry>",
+       "optional": false
+      }
+     },
+     "app.fittrack.homegym.workout.CompletedWorkout": {
+      "activeKcal": {
+       "type": "kotlin.Double",
+       "optional": false
+      },
+      "avgHeartRate": {
+       "type": "kotlin.Int?",
+       "optional": true
+      },
+      "bodyWeightKg": {
+       "type": "kotlin.Double",
+       "optional": false
+      },
+      "endMs": {
+       "type": "kotlin.Long",
+       "optional": false
+      },
+      "energySource": {
+       "type": "kotlin.String",
+       "optional": true
+      },
+      "exercises": {
+       "type": "List<app.fittrack.homegym.workout.CompletedExercise>",
+       "optional": false
+      },
+      "grossKcal": {
+       "type": "kotlin.Double",
+       "optional": false
+      },
+      "heartRate": {
+       "type": "List<app.fittrack.plugin.HeartRatePoint>",
+       "optional": true
+      },
+      "id": {
+       "type": "kotlin.String",
+       "optional": false
+      },
+      "maxHeartRate": {
+       "type": "kotlin.Int?",
+       "optional": true
+      },
+      "name": {
+       "type": "kotlin.String",
+       "optional": false
+      },
+      "routineId": {
+       "type": "kotlin.String?",
+       "optional": true
+      },
+      "sensors": {
+       "type": "List<app.fittrack.plugin.SensorTrace>",
+       "optional": true
+      },
+      "startMs": {
+       "type": "kotlin.Long",
+       "optional": false
+      }
+     },
+     "app.fittrack.homegym.workout.SetEntry": {
+      "completedAtMs": {
+       "type": "kotlin.Long?",
+       "optional": true
+      },
+      "done": {
+       "type": "kotlin.Boolean",
+       "optional": true
+      },
+      "durationS": {
+       "type": "kotlin.Int?",
+       "optional": true
+      },
+      "reps": {
+       "type": "kotlin.Int?",
+       "optional": true
+      },
+      "weightKg": {
+       "type": "kotlin.Double?",
+       "optional": true
+      }
+     },
+     "app.fittrack.plugin.HeartRatePoint": {
+      "bpm": {
+       "type": "kotlin.Int",
+       "optional": false
+      },
+      "timeEpochMs": {
+       "type": "kotlin.Long",
+       "optional": false
+      }
+     },
+     "app.fittrack.plugin.Metric": {
+      "enum": [
+       "POWER",
+       "POWER_AVG",
+       "POWER_MAX",
+       "CADENCE",
+       "CADENCE_AVG",
+       "SPEED",
+       "SPEED_AVG",
+       "DISTANCE",
+       "HEART_RATE",
+       "HEART_RATE_AVG",
+       "HEART_RATE_MAX",
+       "RR_INTERVAL",
+       "ENERGY",
+       "TARGET_POWER",
+       "FTP",
+       "BODY_WEIGHT",
+       "BODY_FAT",
+       "DIETARY_ENERGY",
+       "PROTEIN",
+       "CARBOHYDRATES",
+       "FAT",
+       "ACTIVE_ENERGY_BURNED",
+       "STRENGTH_VOLUME",
+       "SETS",
+       "REPETITIONS",
+       "STEPS",
+       "HEART_RATE_MIN",
+       "RESTING_HEART_RATE",
+       "OXYGEN_SATURATION",
+       "SLEEP_DURATION",
+       "SLEEP_DEEP",
+       "SLEEP_LIGHT",
+       "SLEEP_REM",
+       "SLEEP_AWAKE",
+       "ELEVATION_GAINED",
+       "BMI",
+       "IMPEDANCE",
+       "FAT_FREE_MASS",
+       "SUBCUTANEOUS_FAT",
+       "VISCERAL_FAT",
+       "BODY_WATER",
+       "SKELETAL_MUSCLE",
+       "MUSCLE_MASS",
+       "BONE_MASS",
+       "BODY_PROTEIN",
+       "BASAL_METABOLIC_RATE",
+       "METABOLIC_AGE",
+       "HEART_RATE_VARIABILITY",
+       "STRESS",
+       "BODY_BATTERY",
+       "RESPIRATORY_RATE",
+       "VO2_MAX",
+       "CLOTHES",
+       "REST_BETWEEN_EXERCISES",
+       "STEPS_TOGETHER"
+      ]
+     },
+     "app.fittrack.plugin.SensorTrace": {
+      "address": {
+       "type": "kotlin.String",
+       "optional": false
+      },
+      "deviceName": {
+       "type": "kotlin.String",
+       "optional": false
+      },
+      "metric": {
+       "type": "app.fittrack.plugin.Metric",
+       "optional": false
+      },
+      "points": {
+       "type": "List<app.fittrack.plugin.SeriesRecord.Point>",
+       "optional": true
+      }
+     },
+     "app.fittrack.plugin.SeriesRecord.Point": {
+      "timeEpochMs": {
+       "type": "kotlin.Long",
+       "optional": false
+      },
+      "value": {
+       "type": "kotlin.Double",
+       "optional": false
+      }
+     }
+    }
+   },
+   "gym routines": {
+    "root": "List<app.fittrack.homegym.workout.Routine>",
+    "types": {
+     "app.fittrack.homegym.workout.Routine": {
+      "exercises": {
+       "type": "List<app.fittrack.homegym.workout.RoutineExercise>",
+       "optional": true
+      },
+      "id": {
+       "type": "kotlin.String",
+       "optional": false
+      },
+      "name": {
+       "type": "kotlin.String",
+       "optional": false
+      },
+      "notes": {
+       "type": "kotlin.String",
+       "optional": true
+      },
+      "updatedMs": {
+       "type": "kotlin.Long",
+       "optional": true
+      }
+     },
+     "app.fittrack.homegym.workout.RoutineExercise": {
+      "exerciseId": {
+       "type": "kotlin.String",
+       "optional": false
+      },
+      "restSeconds": {
+       "type": "kotlin.Int",
+       "optional": true
+      },
+      "sets": {
+       "type": "List<app.fittrack.homegym.workout.SetEntry>",
+       "optional": true
+      }
+     },
+     "app.fittrack.homegym.workout.SetEntry": {
+      "completedAtMs": {
+       "type": "kotlin.Long?",
+       "optional": true
+      },
+      "done": {
+       "type": "kotlin.Boolean",
+       "optional": true
+      },
+      "durationS": {
+       "type": "kotlin.Int?",
+       "optional": true
+      },
+      "reps": {
+       "type": "kotlin.Int?",
+       "optional": true
+      },
+      "weightKg": {
+       "type": "kotlin.Double?",
+       "optional": true
+      }
+     }
+    }
+   },
+   "own exercises": {
+    "root": "List<app.fittrack.homegym.catalog.Exercise>",
+    "types": {
+     "app.fittrack.homegym.catalog.Equipment": {
+      "enum": [
+       "BARBELL",
+       "DUMBBELL",
+       "KETTLEBELL",
+       "PLATE",
+       "CABLE",
+       "MACHINE",
+       "BAND",
+       "SUSPENSION",
+       "MEDICINE_BALL",
+       "EXERCISE_BALL",
+       "BODYWEIGHT",
+       "CARDIO_MACHINE",
+       "MACE",
+       "OTHER"
+      ]
+     },
+     "app.fittrack.homegym.catalog.Exercise": {
+      "custom": {
+       "type": "kotlin.Boolean",
+       "optional": true
+      },
+      "equipment": {
+       "type": "app.fittrack.homegym.catalog.Equipment",
+       "optional": false
+      },
+      "id": {
+       "type": "kotlin.String",
+       "optional": false
+      },
+      "instructions": {
+       "type": "kotlin.String",
+       "optional": true
+      },
+      "keywords": {
+       "type": "List<kotlin.String>",
+       "optional": true
+      },
+      "kind": {
+       "type": "app.fittrack.homegym.catalog.ExerciseKind",
+       "optional": true
+      },
+      "met": {
+       "type": "kotlin.Double",
+       "optional": true
+      },
+      "muscle": {
+       "type": "app.fittrack.homegym.catalog.MuscleGroup",
+       "optional": false
+      },
+      "name": {
+       "type": "kotlin.String",
+       "optional": false
+      },
+      "secondary": {
+       "type": "List<app.fittrack.homegym.catalog.MuscleGroup>",
+       "optional": true
+      },
+      "source": {
+       "type": "kotlin.String",
+       "optional": true
+      }
+     },
+     "app.fittrack.homegym.catalog.ExerciseKind": {
+      "enum": [
+       "WEIGHT_REPS",
+       "BODYWEIGHT_REPS",
+       "DURATION"
+      ]
+     },
+     "app.fittrack.homegym.catalog.MuscleGroup": {
+      "enum": [
+       "CHEST",
+       "BACK",
+       "LOWER_BACK",
+       "TRAPS",
+       "NECK",
+       "SHOULDERS",
+       "BICEPS",
+       "TRICEPS",
+       "FOREARMS",
+       "CORE",
+       "OBLIQUES",
+       "QUADS",
+       "HAMSTRINGS",
+       "GLUTES",
+       "ABDUCTORS",
+       "ADDUCTORS",
+       "CALVES",
+       "FULL_BODY",
+       "CARDIO"
+      ]
+     }
+    }
+   },
+   "gym session in progress": {
+    "root": "app.fittrack.homegym.workout.LiveWorkout",
+    "types": {
+     "app.fittrack.homegym.workout.LiveExercise": {
+      "exerciseId": {
+       "type": "kotlin.String",
+       "optional": false
+      },
+      "restSeconds": {
+       "type": "kotlin.Int",
+       "optional": true
+      },
+      "sets": {
+       "type": "List<app.fittrack.homegym.workout.SetEntry>",
+       "optional": true
+      },
+      "uid": {
+       "type": "kotlin.Long",
+       "optional": false
+      }
+     },
+     "app.fittrack.homegym.workout.LiveWorkout": {
+      "bodyWeightKg": {
+       "type": "kotlin.Double",
+       "optional": false
+      },
+      "exercises": {
+       "type": "List<app.fittrack.homegym.workout.LiveExercise>",
+       "optional": true
+      },
+      "heartRate": {
+       "type": "List<app.fittrack.plugin.HeartRatePoint>",
+       "optional": true
+      },
+      "id": {
+       "type": "kotlin.String",
+       "optional": false
+      },
+      "name": {
+       "type": "kotlin.String",
+       "optional": false
+      },
+      "nextUid": {
+       "type": "kotlin.Long",
+       "optional": true
+      },
+      "rest": {
+       "type": "app.fittrack.homegym.workout.Rest?",
+       "optional": true
+      },
+      "routineId": {
+       "type": "kotlin.String?",
+       "optional": true
+      },
+      "sensors": {
+       "type": "List<app.fittrack.plugin.SensorTrace>",
+       "optional": true
+      },
+      "startMs": {
+       "type": "kotlin.Long",
+       "optional": false
+      }
+     },
+     "app.fittrack.homegym.workout.Rest": {
+      "durationS": {
+       "type": "kotlin.Int",
+       "optional": false
+      },
+      "exerciseIndex": {
+       "type": "kotlin.Int",
+       "optional": false
+      },
+      "setIndex": {
+       "type": "kotlin.Int",
+       "optional": false
+      },
+      "startMs": {
+       "type": "kotlin.Long",
+       "optional": false
+      }
+     },
+     "app.fittrack.homegym.workout.SetEntry": {
+      "completedAtMs": {
+       "type": "kotlin.Long?",
+       "optional": true
+      },
+      "done": {
+       "type": "kotlin.Boolean",
+       "optional": true
+      },
+      "durationS": {
+       "type": "kotlin.Int?",
+       "optional": true
+      },
+      "reps": {
+       "type": "kotlin.Int?",
+       "optional": true
+      },
+      "weightKg": {
+       "type": "kotlin.Double?",
+       "optional": true
+      }
+     },
+     "app.fittrack.plugin.HeartRatePoint": {
+      "bpm": {
+       "type": "kotlin.Int",
+       "optional": false
+      },
+      "timeEpochMs": {
+       "type": "kotlin.Long",
+       "optional": false
+      }
+     },
+     "app.fittrack.plugin.Metric": {
+      "enum": [
+       "POWER",
+       "POWER_AVG",
+       "POWER_MAX",
+       "CADENCE",
+       "CADENCE_AVG",
+       "SPEED",
+       "SPEED_AVG",
+       "DISTANCE",
+       "HEART_RATE",
+       "HEART_RATE_AVG",
+       "HEART_RATE_MAX",
+       "RR_INTERVAL",
+       "ENERGY",
+       "TARGET_POWER",
+       "FTP",
+       "BODY_WEIGHT",
+       "BODY_FAT",
+       "DIETARY_ENERGY",
+       "PROTEIN",
+       "CARBOHYDRATES",
+       "FAT",
+       "ACTIVE_ENERGY_BURNED",
+       "STRENGTH_VOLUME",
+       "SETS",
+       "REPETITIONS",
+       "STEPS",
+       "HEART_RATE_MIN",
+       "RESTING_HEART_RATE",
+       "OXYGEN_SATURATION",
+       "SLEEP_DURATION",
+       "SLEEP_DEEP",
+       "SLEEP_LIGHT",
+       "SLEEP_REM",
+       "SLEEP_AWAKE",
+       "ELEVATION_GAINED",
+       "BMI",
+       "IMPEDANCE",
+       "FAT_FREE_MASS",
+       "SUBCUTANEOUS_FAT",
+       "VISCERAL_FAT",
+       "BODY_WATER",
+       "SKELETAL_MUSCLE",
+       "MUSCLE_MASS",
+       "BONE_MASS",
+       "BODY_PROTEIN",
+       "BASAL_METABOLIC_RATE",
+       "METABOLIC_AGE",
+       "HEART_RATE_VARIABILITY",
+       "STRESS",
+       "BODY_BATTERY",
+       "RESPIRATORY_RATE",
+       "VO2_MAX",
+       "CLOTHES",
+       "REST_BETWEEN_EXERCISES",
+       "STEPS_TOGETHER"
+      ]
+     },
+     "app.fittrack.plugin.SensorTrace": {
+      "address": {
+       "type": "kotlin.String",
+       "optional": false
+      },
+      "deviceName": {
+       "type": "kotlin.String",
+       "optional": false
+      },
+      "metric": {
+       "type": "app.fittrack.plugin.Metric",
+       "optional": false
+      },
+      "points": {
+       "type": "List<app.fittrack.plugin.SeriesRecord.Point>",
+       "optional": true
+      }
+     },
+     "app.fittrack.plugin.SeriesRecord.Point": {
+      "timeEpochMs": {
+       "type": "kotlin.Long",
+       "optional": false
+      },
+      "value": {
+       "type": "kotlin.Double",
+       "optional": false
+      }
+     }
+    }
+   }
+  }
+ },
+ "huaweiband": {
+  "version": 2,
+  "formats": {
+   "band workouts": {
+    "root": "List<app.fittrack.shared.health.SavedWorkout>",
+    "types": {
+     "app.fittrack.plugin.ActivityType": {
+      "enum": [
+       "CYCLING_INDOOR",
+       "CYCLING",
+       "RUNNING",
+       "WALKING",
+       "STRENGTH",
+       "OTHER",
+       "MEAL",
+       "SLEEP",
+       "SWIMMING",
+       "HIKING"
+      ]
+     },
+     "app.fittrack.shared.health.SavedWorkout": {
+      "activeS": {
+       "type": "kotlin.Long?",
+       "optional": true
+      },
+      "cadenceAvg": {
+       "type": "kotlin.Double?",
+       "optional": true
+      },
+      "climbM": {
+       "type": "kotlin.Double?",
+       "optional": true
+      },
+      "distanceM": {
+       "type": "kotlin.Double?",
+       "optional": true
+      },
+      "end": {
+       "type": "kotlin.Long",
+       "optional": false
+      },
+      "hasHeartRate": {
+       "type": "kotlin.Boolean",
+       "optional": true
+      },
+      "hasRoute": {
+       "type": "kotlin.Boolean",
+       "optional": true
+      },
+      "heartRateAvg": {
+       "type": "kotlin.Double?",
+       "optional": true
+      },
+      "heartRateMax": {
+       "type": "kotlin.Double?",
+       "optional": true
+      },
+      "kcal": {
+       "type": "kotlin.Double?",
+       "optional": true
+      },
+      "name": {
+       "type": "kotlin.String",
+       "optional": true
+      },
+      "powerAvg": {
+       "type": "kotlin.Double?",
+       "optional": true
+      },
+      "powerMax": {
+       "type": "kotlin.Double?",
+       "optional": true
+      },
+      "routeDistanceM": {
+       "type": "kotlin.Double?",
+       "optional": true
+      },
+      "sport": {
+       "type": "app.fittrack.plugin.ActivityType?",
+       "optional": true
+      },
+      "start": {
+       "type": "kotlin.Long",
+       "optional": false
+      },
+      "steps": {
+       "type": "kotlin.Long?",
+       "optional": true
+      },
+      "treadmill": {
+       "type": "kotlin.Boolean",
+       "optional": true
+      }
+     }
+    }
+   },
+   "band sleep": {
+    "root": "List<app.fittrack.shared.health.SavedSleep>",
+    "types": {
+     "app.fittrack.shared.health.SavedSleep": {
+      "deep": {
+       "type": "kotlin.Boolean",
+       "optional": true
+      },
+      "end": {
+       "type": "kotlin.Long",
+       "optional": false
+      },
+      "stage": {
+       "type": "app.fittrack.shared.health.SleepStage?",
+       "optional": true
+      },
+      "start": {
+       "type": "kotlin.Long",
+       "optional": false
+      }
+     },
+     "app.fittrack.shared.health.SleepStage": {
+      "enum": [
+       "AWAKE",
+       "OUT_OF_BED",
+       "LIGHT",
+       "DEEP",
+       "REM",
+       "SLEEPING",
+       "UNKNOWN"
+      ]
+     }
+    }
+   },
+   "band days": {
+    "root": "List<app.fittrack.shared.health.SavedDay>",
+    "types": {
+     "app.fittrack.shared.health.SavedDay": {
+      "date": {
+       "type": "kotlin.String",
+       "optional": false
+      },
+      "hrv": {
+       "type": "kotlin.Double?",
+       "optional": true
+      },
+      "restingHeartRate": {
+       "type": "kotlin.Int?",
+       "optional": true
+      },
+      "vo2Max": {
+       "type": "kotlin.Double?",
+       "optional": true
+      }
+     }
+    }
+   },
+   "band files copied": {
+    "root": "List<kotlin.String>",
+    "types": {}
+   },
+   "band minutes": {
+    "layout": "csv:time,steps,distanceM,heartRate,restingHeartRate,oxygen,stress,bodyBattery,respiration"
+   },
+   "band counts": {
+    "layout": "csv:time,kind,steps,distanceM"
+   },
+   "band workout route": {
+    "root": "app.fittrack.shared.health.WorkoutTrack",
+    "types": {
+     "app.fittrack.shared.health.WorkoutTrack": {
+      "hcId": {
+       "type": "kotlin.String",
+       "optional": false
+      },
+      "heartRate": {
+       "type": "List<app.fittrack.shared.health.WorkoutTrack.Beat>",
+       "optional": true
+      },
+      "points": {
+       "type": "List<app.fittrack.shared.health.WorkoutTrack.Point>",
+       "optional": true
+      },
+      "speeds": {
+       "type": "List<app.fittrack.shared.health.WorkoutTrack.Speed>",
+       "optional": true
+      }
+     },
+     "app.fittrack.shared.health.WorkoutTrack.Beat": {
+      "bpm": {
+       "type": "kotlin.Int",
+       "optional": false
+      },
+      "t": {
+       "type": "kotlin.Long",
+       "optional": false
+      }
+     },
+     "app.fittrack.shared.health.WorkoutTrack.Point": {
+      "alt": {
+       "type": "kotlin.Double?",
+       "optional": true
+      },
+      "lat": {
+       "type": "kotlin.Double",
+       "optional": false
+      },
+      "lon": {
+       "type": "kotlin.Double",
+       "optional": false
+      },
+      "t": {
+       "type": "kotlin.Long",
+       "optional": false
+      }
+     },
+     "app.fittrack.shared.health.WorkoutTrack.Speed": {
+      "t": {
+       "type": "kotlin.Long",
+       "optional": false
+      },
+      "v": {
+       "type": "kotlin.Double",
+       "optional": false
+      }
+     }
+    }
+   }
+  }
+ },
+ "live-sport.json": {
+  "version": 1,
+  "formats": {
+   "plugin sport in progress": {
+    "root": "app.fittrack.pluginkit.LiveState",
+    "types": {
+     "app.fittrack.plugin.Metric": {
+      "enum": [
+       "POWER",
+       "POWER_AVG",
+       "POWER_MAX",
+       "CADENCE",
+       "CADENCE_AVG",
+       "SPEED",
+       "SPEED_AVG",
+       "DISTANCE",
+       "HEART_RATE",
+       "HEART_RATE_AVG",
+       "HEART_RATE_MAX",
+       "RR_INTERVAL",
+       "ENERGY",
+       "TARGET_POWER",
+       "FTP",
+       "BODY_WEIGHT",
+       "BODY_FAT",
+       "DIETARY_ENERGY",
+       "PROTEIN",
+       "CARBOHYDRATES",
+       "FAT",
+       "ACTIVE_ENERGY_BURNED",
+       "STRENGTH_VOLUME",
+       "SETS",
+       "REPETITIONS",
+       "STEPS",
+       "HEART_RATE_MIN",
+       "RESTING_HEART_RATE",
+       "OXYGEN_SATURATION",
+       "SLEEP_DURATION",
+       "SLEEP_DEEP",
+       "SLEEP_LIGHT",
+       "SLEEP_REM",
+       "SLEEP_AWAKE",
+       "ELEVATION_GAINED",
+       "BMI",
+       "IMPEDANCE",
+       "FAT_FREE_MASS",
+       "SUBCUTANEOUS_FAT",
+       "VISCERAL_FAT",
+       "BODY_WATER",
+       "SKELETAL_MUSCLE",
+       "MUSCLE_MASS",
+       "BONE_MASS",
+       "BODY_PROTEIN",
+       "BASAL_METABOLIC_RATE",
+       "METABOLIC_AGE",
+       "HEART_RATE_VARIABILITY",
+       "STRESS",
+       "BODY_BATTERY",
+       "RESPIRATORY_RATE",
+       "VO2_MAX",
+       "CLOTHES",
+       "REST_BETWEEN_EXERCISES",
+       "STEPS_TOGETHER"
+      ]
+     },
+     "app.fittrack.plugin.SensorTrace": {
+      "address": {
+       "type": "kotlin.String",
+       "optional": false
+      },
+      "deviceName": {
+       "type": "kotlin.String",
+       "optional": false
+      },
+      "metric": {
+       "type": "app.fittrack.plugin.Metric",
+       "optional": false
+      },
+      "points": {
+       "type": "List<app.fittrack.plugin.SeriesRecord.Point>",
+       "optional": true
+      }
+     },
+     "app.fittrack.plugin.SeriesRecord.Point": {
+      "timeEpochMs": {
+       "type": "kotlin.Long",
+       "optional": false
+      },
+      "value": {
+       "type": "kotlin.Double",
+       "optional": false
+      }
+     },
+     "app.fittrack.plugin.TrackPoint": {
+      "alt": {
+       "type": "kotlin.Double?",
+       "optional": true
+      },
+      "lat": {
+       "type": "kotlin.Double",
+       "optional": false
+      },
+      "lon": {
+       "type": "kotlin.Double",
+       "optional": false
+      },
+      "t": {
+       "type": "kotlin.Long",
+       "optional": false
+      }
+     },
+     "app.fittrack.pluginkit.Effort": {
+      "enum": [
+       "LIGHT",
+       "MODERATE",
+       "HARD"
+      ]
+     },
+     "app.fittrack.pluginkit.LiveState": {
+      "activeMs": {
+       "type": "kotlin.Long",
+       "optional": true
+      },
+      "countedMs": {
+       "type": "kotlin.Long",
+       "optional": true
+      },
+      "distanceM": {
+       "type": "kotlin.Double",
+       "optional": true
+      },
+      "effort": {
+       "type": "app.fittrack.pluginkit.Effort",
+       "optional": true
+      },
+      "fixMs": {
+       "type": "kotlin.Long",
+       "optional": true
+      },
+      "inputs": {
+       "type": "Map<kotlin.String,kotlin.String>",
+       "optional": true
+      },
+      "kcal": {
+       "type": "kotlin.Double",
+       "optional": true
+      },
+      "lat": {
+       "type": "kotlin.Double?",
+       "optional": true
+      },
+      "lon": {
+       "type": "kotlin.Double?",
+       "optional": true
+      },
+      "packId": {
+       "type": "kotlin.String",
+       "optional": false
+      },
+      "paused": {
+       "type": "kotlin.Boolean",
+       "optional": true
+      },
+      "pausedMs": {
+       "type": "kotlin.Long?",
+       "optional": true
+      },
+      "pauses": {
+       "type": "List<app.fittrack.pluginkit.Pause>",
+       "optional": true
+      },
+      "results": {
+       "type": "Map<kotlin.String,app.fittrack.pluginkit.Tally>",
+       "optional": true
+      },
+      "seenMs": {
+       "type": "kotlin.Long",
+       "optional": true
+      },
+      "sensors": {
+       "type": "List<app.fittrack.plugin.SensorTrace>",
+       "optional": true
+      },
+      "speeds": {
+       "type": "List<app.fittrack.plugin.SeriesRecord.Point>",
+       "optional": true
+      },
+      "startMs": {
+       "type": "kotlin.Long",
+       "optional": false
+      },
+      "steps": {
+       "type": "kotlin.Int",
+       "optional": true
+      },
+      "track": {
+       "type": "List<app.fittrack.plugin.TrackPoint>",
+       "optional": true
+      }
+     },
+     "app.fittrack.pluginkit.Pause": {
+      "fromMs": {
+       "type": "kotlin.Long",
+       "optional": false
+      },
+      "toMs": {
+       "type": "kotlin.Long",
+       "optional": false
+      }
+     },
+     "app.fittrack.pluginkit.Tally": {
+      "changes": {
+       "type": "kotlin.Int",
+       "optional": true
+      },
+      "heldS": {
+       "type": "kotlin.Double",
+       "optional": true
+      },
+      "highest": {
+       "type": "kotlin.Double",
+       "optional": true
+      },
+      "latest": {
+       "type": "kotlin.Double",
+       "optional": true
+      },
+      "minutes": {
+       "type": "kotlin.Double",
+       "optional": true
+      },
+      "settled": {
+       "type": "kotlin.Double?",
+       "optional": true
+      },
+      "starts": {
+       "type": "kotlin.Int",
+       "optional": true
+      },
+      "sum": {
+       "type": "kotlin.Double",
+       "optional": true
+      }
+     }
+    }
+   }
+  }
+ },
+ "phone": {
+  "version": 2,
+  "formats": {
+   "band minutes": {
+    "layout": "csv:time,steps,distanceM,heartRate,restingHeartRate,oxygen,stress,bodyBattery,respiration"
+   }
+  }
+ },
+ "planner": {
+  "version": 1,
+  "formats": {
+   "AI plans": {
+    "root": "List<app.fittrack.planner.Plan>",
+    "types": {
+     "app.fittrack.planner.Horizon": {
+      "enum": [
+       "TODAY",
+       "THREE_DAYS",
+       "WEEK",
+       "TWO_WEEKS",
+       "MONTH"
+      ]
+     },
+     "app.fittrack.planner.Plan": {
+      "content": {
+       "type": "Map<kotlin.String,List<Map<kotlin.String,kotlinx.serialization.json.JsonElement>>>",
+       "optional": true
+      },
+      "costUsd": {
+       "type": "kotlin.Double",
+       "optional": true
+      },
+      "createdEpochMs": {
+       "type": "kotlin.Long",
+       "optional": true
+      },
+      "days": {
+       "type": "List<app.fittrack.planner.PlanDay>",
+       "optional": true
+      },
+      "horizon": {
+       "type": "app.fittrack.planner.Horizon",
+       "optional": true
+      },
+      "id": {
+       "type": "kotlin.String",
+       "optional": true
+      },
+      "mealTemplate": {
+       "type": "List<app.fittrack.planner.PlanItem>",
+       "optional": true
+      },
+      "model": {
+       "type": "kotlin.String",
+       "optional": true
+      },
+      "prompt": {
+       "type": "kotlin.String",
+       "optional": true
+      },
+      "provider": {
+       "type": "app.fittrack.planner.ProviderId?",
+       "optional": true
+      },
+      "startDate": {
+       "type": "kotlin.String",
+       "optional": true
+      },
+      "summary": {
+       "type": "kotlin.String",
+       "optional": true
+      },
+      "tips": {
+       "type": "List<kotlin.String>",
+       "optional": true
+      },
+      "title": {
+       "type": "kotlin.String",
+       "optional": true
+      }
+     },
+     "app.fittrack.planner.PlanDay": {
+      "date": {
+       "type": "kotlin.String",
+       "optional": true
+      },
+      "day": {
+       "type": "kotlin.Int",
+       "optional": true
+      },
+      "focus": {
+       "type": "kotlin.String",
+       "optional": true
+      },
+      "items": {
+       "type": "List<app.fittrack.planner.PlanItem>",
+       "optional": true
+      }
+     },
+     "app.fittrack.planner.PlanExercise": {
+      "durationS": {
+       "type": "kotlin.Int?",
+       "optional": true
+      },
+      "exerciseId": {
+       "type": "kotlin.String",
+       "optional": true
+      },
+      "name": {
+       "type": "kotlin.String",
+       "optional": true
+      },
+      "reps": {
+       "type": "kotlin.Int?",
+       "optional": true
+      },
+      "restSeconds": {
+       "type": "kotlin.Int",
+       "optional": true
+      },
+      "sets": {
+       "type": "kotlin.Int",
+       "optional": true
+      },
+      "weightKg": {
+       "type": "kotlin.Double?",
+       "optional": true
+      }
+     },
+     "app.fittrack.planner.PlanFood": {
+      "carbsG": {
+       "type": "kotlin.Double?",
+       "optional": true
+      },
+      "fatG": {
+       "type": "kotlin.Double?",
+       "optional": true
+      },
+      "foodId": {
+       "type": "kotlin.String?",
+       "optional": true
+      },
+      "grams": {
+       "type": "kotlin.Double",
+       "optional": true
+      },
+      "kcal": {
+       "type": "kotlin.Double?",
+       "optional": true
+      },
+      "name": {
+       "type": "kotlin.String",
+       "optional": true
+      },
+      "proteinG": {
+       "type": "kotlin.Double?",
+       "optional": true
+      }
+     },
+     "app.fittrack.planner.PlanItem": {
+      "carbsG": {
+       "type": "kotlin.Double?",
+       "optional": true
+      },
+      "durationMin": {
+       "type": "kotlin.Int?",
+       "optional": true
+      },
+      "effort": {
+       "type": "kotlin.String?",
+       "optional": true
+      },
+      "exercises": {
+       "type": "List<app.fittrack.planner.PlanExercise>",
+       "optional": true
+      },
+      "fatG": {
+       "type": "kotlin.Double?",
+       "optional": true
+      },
+      "foods": {
+       "type": "List<app.fittrack.planner.PlanFood>",
+       "optional": true
+      },
+      "inputs": {
+       "type": "Map<kotlin.String,kotlin.String>",
+       "optional": true
+      },
+      "kcal": {
+       "type": "kotlin.Double?",
+       "optional": true
+      },
+      "meal": {
+       "type": "kotlin.String?",
+       "optional": true
+      },
+      "notes": {
+       "type": "kotlin.String",
+       "optional": true
+      },
+      "phases": {
+       "type": "List<app.fittrack.planner.RidePhase>",
+       "optional": true
+      },
+      "proteinG": {
+       "type": "kotlin.Double?",
+       "optional": true
+      },
+      "ref": {
+       "type": "kotlin.String?",
+       "optional": true
+      },
+      "title": {
+       "type": "kotlin.String",
+       "optional": true
+      },
+      "type": {
+       "type": "kotlin.String",
+       "optional": true
+      }
+     },
+     "app.fittrack.planner.ProviderId": {
+      "enum": [
+       "ANTHROPIC",
+       "OPENAI",
+       "GEMINI",
+       "OPENROUTER"
+      ]
+     },
+     "app.fittrack.planner.RidePhase": {
+      "ftpPercent": {
+       "type": "kotlin.Double",
+       "optional": true
+      },
+      "minutes": {
+       "type": "kotlin.Double",
+       "optional": true
+      },
+      "notes": {
+       "type": "kotlin.String",
+       "optional": true
+      }
+     },
+     "kotlinx.serialization.json.JsonElement": {
+      "sealed": []
+     }
+    }
+   },
+   "AI usage": {
+    "root": "List<app.fittrack.planner.UsageEntry>",
+    "types": {
+     "app.fittrack.planner.ProviderId": {
+      "enum": [
+       "ANTHROPIC",
+       "OPENAI",
+       "GEMINI",
+       "OPENROUTER"
+      ]
+     },
+     "app.fittrack.planner.UsageEntry": {
+      "costUsd": {
+       "type": "kotlin.Double",
+       "optional": false
+      },
+      "inputTokens": {
+       "type": "kotlin.Long",
+       "optional": false
+      },
+      "model": {
+       "type": "kotlin.String",
+       "optional": false
+      },
+      "outputTokens": {
+       "type": "kotlin.Long",
+       "optional": false
+      },
+      "provider": {
+       "type": "app.fittrack.planner.ProviderId",
+       "optional": false
+      },
+      "timeEpochMs": {
+       "type": "kotlin.Long",
+       "optional": false
+      }
+     }
+    }
+   },
+   "AI prompts": {
+    "root": "List<app.fittrack.planner.PromptEntry>",
+    "types": {
+     "app.fittrack.planner.Horizon": {
+      "enum": [
+       "TODAY",
+       "THREE_DAYS",
+       "WEEK",
+       "TWO_WEEKS",
+       "MONTH"
+      ]
+     },
+     "app.fittrack.planner.PromptEntry": {
+      "epochMs": {
+       "type": "kotlin.Long",
+       "optional": false
+      },
+      "files": {
+       "type": "List<kotlin.String>",
+       "optional": true
+      },
+      "horizon": {
+       "type": "app.fittrack.planner.Horizon",
+       "optional": false
+      },
+      "id": {
+       "type": "kotlin.String",
+       "optional": false
+      },
+      "message": {
+       "type": "kotlin.String?",
+       "optional": true
+      },
+      "outcome": {
+       "type": "app.fittrack.planner.PromptOutcome",
+       "optional": true
+      },
+      "planId": {
+       "type": "kotlin.String?",
+       "optional": true
+      },
+      "text": {
+       "type": "kotlin.String",
+       "optional": false
+      }
+     },
+     "app.fittrack.planner.PromptOutcome": {
+      "enum": [
+       "WAITING",
+       "DONE",
+       "FAILED",
+       "CANCELLED"
+      ]
+     }
+    }
+   }
+  }
+ },
+ "records.jsonl": {
+  "version": 1,
+  "formats": {
+   "record": {
+    "root": "app.fittrack.plugin.Record",
+    "types": {
+     "app.fittrack.plugin.ActivityType": {
+      "enum": [
+       "CYCLING_INDOOR",
+       "CYCLING",
+       "RUNNING",
+       "WALKING",
+       "STRENGTH",
+       "OTHER",
+       "MEAL",
+       "SLEEP",
+       "SWIMMING",
+       "HIKING"
+      ]
+     },
+     "app.fittrack.plugin.EnergyRevisionRecord": {
+      "activeKcal": {
+       "type": "kotlin.Double?",
+       "optional": false
+      },
+      "energySource": {
+       "type": "kotlin.String?",
+       "optional": true
+      },
+      "previousKcal": {
+       "type": "kotlin.Double?",
+       "optional": true
+      },
+      "previousSource": {
+       "type": "kotlin.String?",
+       "optional": true
+      },
+      "provenance": {
+       "type": "app.fittrack.plugin.Provenance",
+       "optional": false
+      },
+      "sessionId": {
+       "type": "kotlin.String",
+       "optional": false
+      },
+      "summary": {
+       "type": "Map<app.fittrack.plugin.Metric,kotlin.Double>",
+       "optional": true
+      },
+      "tags": {
+       "type": "Map<kotlin.String,kotlin.String>",
+       "optional": true
+      },
+      "timeEpochMs": {
+       "type": "kotlin.Long",
+       "optional": false
+      }
+     },
+     "app.fittrack.plugin.GoalRecord": {
+      "createdEpochMs": {
+       "type": "kotlin.Long",
+       "optional": false
+      },
+      "id": {
+       "type": "kotlin.String",
+       "optional": false
+      },
+      "metric": {
+       "type": "app.fittrack.plugin.Metric",
+       "optional": false
+      },
+      "provenance": {
+       "type": "app.fittrack.plugin.Provenance",
+       "optional": false
+      },
+      "startValue": {
+       "type": "kotlin.Double?",
+       "optional": true
+      },
+      "targetEpochMs": {
+       "type": "kotlin.Long?",
+       "optional": true
+      },
+      "targetValue": {
+       "type": "kotlin.Double",
+       "optional": false
+      }
+     },
+     "app.fittrack.plugin.MarkerRecord": {
+      "id": {
+       "type": "kotlin.String",
+       "optional": false
+      },
+      "marker": {
+       "type": "kotlin.String",
+       "optional": false
+      },
+      "measurement": {
+       "type": "kotlin.String?",
+       "optional": true
+      },
+      "provenance": {
+       "type": "app.fittrack.plugin.Provenance",
+       "optional": false
+      },
+      "timeEpochMs": {
+       "type": "kotlin.Long",
+       "optional": false
+      },
+      "unit": {
+       "type": "kotlin.String",
+       "optional": false
+      },
+      "value": {
+       "type": "kotlin.Double",
+       "optional": false
+      }
+     },
+     "app.fittrack.plugin.Metric": {
+      "enum": [
+       "POWER",
+       "POWER_AVG",
+       "POWER_MAX",
+       "CADENCE",
+       "CADENCE_AVG",
+       "SPEED",
+       "SPEED_AVG",
+       "DISTANCE",
+       "HEART_RATE",
+       "HEART_RATE_AVG",
+       "HEART_RATE_MAX",
+       "RR_INTERVAL",
+       "ENERGY",
+       "TARGET_POWER",
+       "FTP",
+       "BODY_WEIGHT",
+       "BODY_FAT",
+       "DIETARY_ENERGY",
+       "PROTEIN",
+       "CARBOHYDRATES",
+       "FAT",
+       "ACTIVE_ENERGY_BURNED",
+       "STRENGTH_VOLUME",
+       "SETS",
+       "REPETITIONS",
+       "STEPS",
+       "HEART_RATE_MIN",
+       "RESTING_HEART_RATE",
+       "OXYGEN_SATURATION",
+       "SLEEP_DURATION",
+       "SLEEP_DEEP",
+       "SLEEP_LIGHT",
+       "SLEEP_REM",
+       "SLEEP_AWAKE",
+       "ELEVATION_GAINED",
+       "BMI",
+       "IMPEDANCE",
+       "FAT_FREE_MASS",
+       "SUBCUTANEOUS_FAT",
+       "VISCERAL_FAT",
+       "BODY_WATER",
+       "SKELETAL_MUSCLE",
+       "MUSCLE_MASS",
+       "BONE_MASS",
+       "BODY_PROTEIN",
+       "BASAL_METABOLIC_RATE",
+       "METABOLIC_AGE",
+       "HEART_RATE_VARIABILITY",
+       "STRESS",
+       "BODY_BATTERY",
+       "RESPIRATORY_RATE",
+       "VO2_MAX",
+       "CLOTHES",
+       "REST_BETWEEN_EXERCISES",
+       "STEPS_TOGETHER"
+      ]
+     },
+     "app.fittrack.plugin.ProfileRecord": {
+      "activityFactor": {
+       "type": "kotlin.Double",
+       "optional": true
+      },
+      "birthYear": {
+       "type": "kotlin.Int",
+       "optional": false
+      },
+      "heightCm": {
+       "type": "kotlin.Double",
+       "optional": false
+      },
+      "provenance": {
+       "type": "app.fittrack.plugin.Provenance",
+       "optional": false
+      },
+      "sex": {
+       "type": "app.fittrack.plugin.ProfileRecord.Sex",
+       "optional": false
+      },
+      "timeEpochMs": {
+       "type": "kotlin.Long",
+       "optional": false
+      }
+     },
+     "app.fittrack.plugin.ProfileRecord.Sex": {
+      "enum": [
+       "FEMALE",
+       "MALE"
+      ]
+     },
+     "app.fittrack.plugin.Provenance": {
+      "device": {
+       "type": "kotlin.String?",
+       "optional": true
+      },
+      "deviceKind": {
+       "type": "kotlin.String?",
+       "optional": true
+      },
+      "pluginId": {
+       "type": "kotlin.String",
+       "optional": false
+      },
+      "pluginVersion": {
+       "type": "kotlin.String",
+       "optional": false
+      }
+     },
+     "app.fittrack.plugin.Record": {
+      "sealed": [
+       "app.fittrack.plugin.EnergyRevisionRecord",
+       "app.fittrack.plugin.GoalRecord",
+       "app.fittrack.plugin.MarkerRecord",
+       "app.fittrack.plugin.ProfileRecord",
+       "app.fittrack.plugin.RetractionRecord",
+       "app.fittrack.plugin.SampleRecord",
+       "app.fittrack.plugin.SeriesRecord",
+       "app.fittrack.plugin.SessionRecord"
+      ]
+     },
+     "app.fittrack.plugin.RetractionRecord": {
+      "provenance": {
+       "type": "app.fittrack.plugin.Provenance",
+       "optional": false
+      },
+      "recordId": {
+       "type": "kotlin.String",
+       "optional": false
+      },
+      "timeEpochMs": {
+       "type": "kotlin.Long",
+       "optional": false
+      }
+     },
+     "app.fittrack.plugin.SampleRecord": {
+      "id": {
+       "type": "kotlin.String?",
+       "optional": true
+      },
+      "metric": {
+       "type": "app.fittrack.plugin.Metric",
+       "optional": false
+      },
+      "provenance": {
+       "type": "app.fittrack.plugin.Provenance",
+       "optional": false
+      },
+      "timeEpochMs": {
+       "type": "kotlin.Long",
+       "optional": false
+      },
+      "value": {
+       "type": "kotlin.Double",
+       "optional": false
+      }
+     },
+     "app.fittrack.plugin.SeriesRecord": {
+      "metric": {
+       "type": "app.fittrack.plugin.Metric",
+       "optional": false
+      },
+      "points": {
+       "type": "List<app.fittrack.plugin.SeriesRecord.Point>",
+       "optional": false
+      },
+      "provenance": {
+       "type": "app.fittrack.plugin.Provenance",
+       "optional": false
+      }
+     },
+     "app.fittrack.plugin.SeriesRecord.Point": {
+      "timeEpochMs": {
+       "type": "kotlin.Long",
+       "optional": false
+      },
+      "value": {
+       "type": "kotlin.Double",
+       "optional": false
+      }
+     },
+     "app.fittrack.plugin.SessionRecord": {
+      "activeSeconds": {
+       "type": "kotlin.Long",
+       "optional": false
+      },
+      "activity": {
+       "type": "app.fittrack.plugin.ActivityType",
+       "optional": false
+      },
+      "attachments": {
+       "type": "Map<kotlin.String,kotlin.String>",
+       "optional": true
+      },
+      "endEpochMs": {
+       "type": "kotlin.Long",
+       "optional": false
+      },
+      "id": {
+       "type": "kotlin.String",
+       "optional": false
+      },
+      "provenance": {
+       "type": "app.fittrack.plugin.Provenance",
+       "optional": false
+      },
+      "startEpochMs": {
+       "type": "kotlin.Long",
+       "optional": false
+      },
+      "summary": {
+       "type": "Map<app.fittrack.plugin.Metric,kotlin.Double>",
+       "optional": false
+      },
+      "tags": {
+       "type": "Map<kotlin.String,kotlin.String>",
+       "optional": true
+      },
+      "title": {
+       "type": "kotlin.String",
+       "optional": false
+      }
+     }
+    }
+   }
+  }
+ },
+ "run": {
+  "version": 1,
+  "formats": {
+   "run": {
+    "root": "app.fittrack.run.CompletedRun",
+    "types": {
+     "app.fittrack.plugin.HeartRatePoint": {
+      "bpm": {
+       "type": "kotlin.Int",
+       "optional": false
+      },
+      "timeEpochMs": {
+       "type": "kotlin.Long",
+       "optional": false
+      }
+     },
+     "app.fittrack.plugin.Metric": {
+      "enum": [
+       "POWER",
+       "POWER_AVG",
+       "POWER_MAX",
+       "CADENCE",
+       "CADENCE_AVG",
+       "SPEED",
+       "SPEED_AVG",
+       "DISTANCE",
+       "HEART_RATE",
+       "HEART_RATE_AVG",
+       "HEART_RATE_MAX",
+       "RR_INTERVAL",
+       "ENERGY",
+       "TARGET_POWER",
+       "FTP",
+       "BODY_WEIGHT",
+       "BODY_FAT",
+       "DIETARY_ENERGY",
+       "PROTEIN",
+       "CARBOHYDRATES",
+       "FAT",
+       "ACTIVE_ENERGY_BURNED",
+       "STRENGTH_VOLUME",
+       "SETS",
+       "REPETITIONS",
+       "STEPS",
+       "HEART_RATE_MIN",
+       "RESTING_HEART_RATE",
+       "OXYGEN_SATURATION",
+       "SLEEP_DURATION",
+       "SLEEP_DEEP",
+       "SLEEP_LIGHT",
+       "SLEEP_REM",
+       "SLEEP_AWAKE",
+       "ELEVATION_GAINED",
+       "BMI",
+       "IMPEDANCE",
+       "FAT_FREE_MASS",
+       "SUBCUTANEOUS_FAT",
+       "VISCERAL_FAT",
+       "BODY_WATER",
+       "SKELETAL_MUSCLE",
+       "MUSCLE_MASS",
+       "BONE_MASS",
+       "BODY_PROTEIN",
+       "BASAL_METABOLIC_RATE",
+       "METABOLIC_AGE",
+       "HEART_RATE_VARIABILITY",
+       "STRESS",
+       "BODY_BATTERY",
+       "RESPIRATORY_RATE",
+       "VO2_MAX",
+       "CLOTHES",
+       "REST_BETWEEN_EXERCISES",
+       "STEPS_TOGETHER"
+      ]
+     },
+     "app.fittrack.plugin.SensorTrace": {
+      "address": {
+       "type": "kotlin.String",
+       "optional": false
+      },
+      "deviceName": {
+       "type": "kotlin.String",
+       "optional": false
+      },
+      "metric": {
+       "type": "app.fittrack.plugin.Metric",
+       "optional": false
+      },
+      "points": {
+       "type": "List<app.fittrack.plugin.SeriesRecord.Point>",
+       "optional": true
+      }
+     },
+     "app.fittrack.plugin.SeriesRecord.Point": {
+      "timeEpochMs": {
+       "type": "kotlin.Long",
+       "optional": false
+      },
+      "value": {
+       "type": "kotlin.Double",
+       "optional": false
+      }
+     },
+     "app.fittrack.plugin.TrackPoint": {
+      "alt": {
+       "type": "kotlin.Double?",
+       "optional": true
+      },
+      "lat": {
+       "type": "kotlin.Double",
+       "optional": false
+      },
+      "lon": {
+       "type": "kotlin.Double",
+       "optional": false
+      },
+      "t": {
+       "type": "kotlin.Long",
+       "optional": false
+      }
+     },
+     "app.fittrack.run.BestEffort": {
+      "distanceM": {
+       "type": "kotlin.Double",
+       "optional": false
+      },
+      "durationS": {
+       "type": "kotlin.Double",
+       "optional": false
+      },
+      "name": {
+       "type": "kotlin.String",
+       "optional": false
+      }
+     },
+     "app.fittrack.run.CadencePoint": {
+      "spm": {
+       "type": "kotlin.Int",
+       "optional": false
+      },
+      "t": {
+       "type": "kotlin.Long",
+       "optional": false
+      }
+     },
+     "app.fittrack.run.CompletedRun": {
+      "activeKcal": {
+       "type": "kotlin.Double",
+       "optional": false
+      },
+      "avgCadence": {
+       "type": "kotlin.Int?",
+       "optional": true
+      },
+      "avgHr": {
+       "type": "kotlin.Int?",
+       "optional": true
+      },
+      "before": {
+       "type": "app.fittrack.run.CompletedRun?",
+       "optional": true
+      },
+      "bestEfforts": {
+       "type": "List<app.fittrack.run.BestEffort>",
+       "optional": true
+      },
+      "bodyWeightKg": {
+       "type": "kotlin.Double?",
+       "optional": true
+      },
+      "cadence": {
+       "type": "List<app.fittrack.run.CadencePoint>",
+       "optional": true
+      },
+      "devices": {
+       "type": "List<kotlin.String>",
+       "optional": true
+      },
+      "distanceFrom": {
+       "type": "kotlin.String?",
+       "optional": true
+      },
+      "distanceM": {
+       "type": "kotlin.Double",
+       "optional": false
+      },
+      "elevGainM": {
+       "type": "kotlin.Double",
+       "optional": false
+      },
+      "endMs": {
+       "type": "kotlin.Long",
+       "optional": false
+      },
+      "energySource": {
+       "type": "kotlin.String",
+       "optional": false
+      },
+      "goal": {
+       "type": "kotlin.String?",
+       "optional": true
+      },
+      "heartRate": {
+       "type": "List<app.fittrack.plugin.HeartRatePoint>",
+       "optional": true
+      },
+      "id": {
+       "type": "kotlin.String",
+       "optional": false
+      },
+      "kind": {
+       "type": "app.fittrack.run.RunKind",
+       "optional": false
+      },
+      "laps": {
+       "type": "List<app.fittrack.run.Split>",
+       "optional": true
+      },
+      "maxHr": {
+       "type": "kotlin.Int?",
+       "optional": true
+      },
+      "movingS": {
+       "type": "kotlin.Long",
+       "optional": false
+      },
+      "name": {
+       "type": "kotlin.String",
+       "optional": false
+      },
+      "recordId": {
+       "type": "kotlin.String",
+       "optional": true
+      },
+      "samples": {
+       "type": "List<app.fittrack.shared.DistSample>",
+       "optional": true
+      },
+      "sensors": {
+       "type": "List<app.fittrack.plugin.SensorTrace>",
+       "optional": true
+      },
+      "splits": {
+       "type": "List<app.fittrack.run.Split>",
+       "optional": true
+      },
+      "startMs": {
+       "type": "kotlin.Long",
+       "optional": false
+      },
+      "steps": {
+       "type": "kotlin.Int",
+       "optional": true
+      },
+      "track": {
+       "type": "List<app.fittrack.plugin.TrackPoint>",
+       "optional": true
+      },
+      "workoutId": {
+       "type": "kotlin.String?",
+       "optional": true
+      }
+     },
+     "app.fittrack.run.RunKind": {
+      "enum": [
+       "OUTDOOR",
+       "TREADMILL",
+       "WALK"
+      ]
+     },
+     "app.fittrack.run.Split": {
+      "avgHr": {
+       "type": "kotlin.Int?",
+       "optional": true
+      },
+      "distanceM": {
+       "type": "kotlin.Double",
+       "optional": false
+      },
+      "durationS": {
+       "type": "kotlin.Double",
+       "optional": false
+      },
+      "elevGainM": {
+       "type": "kotlin.Double",
+       "optional": true
+      },
+      "index": {
+       "type": "kotlin.Int",
+       "optional": false
+      }
+     },
+     "app.fittrack.shared.DistSample": {
+      "alt": {
+       "type": "kotlin.Double?",
+       "optional": true
+      },
+      "distM": {
+       "type": "kotlin.Double",
+       "optional": false
+      },
+      "movingS": {
+       "type": "kotlin.Double",
+       "optional": false
+      },
+      "t": {
+       "type": "kotlin.Long",
+       "optional": false
+      }
+     }
+    }
+   },
+   "run in progress": {
+    "root": "app.fittrack.run.LiveRunState",
+    "types": {
+     "app.fittrack.plugin.HeartRatePoint": {
+      "bpm": {
+       "type": "kotlin.Int",
+       "optional": false
+      },
+      "timeEpochMs": {
+       "type": "kotlin.Long",
+       "optional": false
+      }
+     },
+     "app.fittrack.plugin.Metric": {
+      "enum": [
+       "POWER",
+       "POWER_AVG",
+       "POWER_MAX",
+       "CADENCE",
+       "CADENCE_AVG",
+       "SPEED",
+       "SPEED_AVG",
+       "DISTANCE",
+       "HEART_RATE",
+       "HEART_RATE_AVG",
+       "HEART_RATE_MAX",
+       "RR_INTERVAL",
+       "ENERGY",
+       "TARGET_POWER",
+       "FTP",
+       "BODY_WEIGHT",
+       "BODY_FAT",
+       "DIETARY_ENERGY",
+       "PROTEIN",
+       "CARBOHYDRATES",
+       "FAT",
+       "ACTIVE_ENERGY_BURNED",
+       "STRENGTH_VOLUME",
+       "SETS",
+       "REPETITIONS",
+       "STEPS",
+       "HEART_RATE_MIN",
+       "RESTING_HEART_RATE",
+       "OXYGEN_SATURATION",
+       "SLEEP_DURATION",
+       "SLEEP_DEEP",
+       "SLEEP_LIGHT",
+       "SLEEP_REM",
+       "SLEEP_AWAKE",
+       "ELEVATION_GAINED",
+       "BMI",
+       "IMPEDANCE",
+       "FAT_FREE_MASS",
+       "SUBCUTANEOUS_FAT",
+       "VISCERAL_FAT",
+       "BODY_WATER",
+       "SKELETAL_MUSCLE",
+       "MUSCLE_MASS",
+       "BONE_MASS",
+       "BODY_PROTEIN",
+       "BASAL_METABOLIC_RATE",
+       "METABOLIC_AGE",
+       "HEART_RATE_VARIABILITY",
+       "STRESS",
+       "BODY_BATTERY",
+       "RESPIRATORY_RATE",
+       "VO2_MAX",
+       "CLOTHES",
+       "REST_BETWEEN_EXERCISES",
+       "STEPS_TOGETHER"
+      ]
+     },
+     "app.fittrack.plugin.SensorTrace": {
+      "address": {
+       "type": "kotlin.String",
+       "optional": false
+      },
+      "deviceName": {
+       "type": "kotlin.String",
+       "optional": false
+      },
+      "metric": {
+       "type": "app.fittrack.plugin.Metric",
+       "optional": false
+      },
+      "points": {
+       "type": "List<app.fittrack.plugin.SeriesRecord.Point>",
+       "optional": true
+      }
+     },
+     "app.fittrack.plugin.SeriesRecord.Point": {
+      "timeEpochMs": {
+       "type": "kotlin.Long",
+       "optional": false
+      },
+      "value": {
+       "type": "kotlin.Double",
+       "optional": false
+      }
+     },
+     "app.fittrack.plugin.TrackPoint": {
+      "alt": {
+       "type": "kotlin.Double?",
+       "optional": true
+      },
+      "lat": {
+       "type": "kotlin.Double",
+       "optional": false
+      },
+      "lon": {
+       "type": "kotlin.Double",
+       "optional": false
+      },
+      "t": {
+       "type": "kotlin.Long",
+       "optional": false
+      }
+     },
+     "app.fittrack.run.CadencePoint": {
+      "spm": {
+       "type": "kotlin.Int",
+       "optional": false
+      },
+      "t": {
+       "type": "kotlin.Long",
+       "optional": false
+      }
+     },
+     "app.fittrack.run.Effort": {
+      "enum": [
+       "EASY",
+       "STEADY",
+       "TEMPO",
+       "THRESHOLD",
+       "INTERVAL",
+       "REPS",
+       "RECOVERY",
+       "WALK"
+      ]
+     },
+     "app.fittrack.run.LiveRunState": {
+      "altRef": {
+       "type": "kotlin.Double?",
+       "optional": true
+      },
+      "altSmooth": {
+       "type": "kotlin.Double?",
+       "optional": true
+      },
+      "autoPause": {
+       "type": "kotlin.Boolean",
+       "optional": true
+      },
+      "cadence": {
+       "type": "List<app.fittrack.run.CadencePoint>",
+       "optional": true
+      },
+      "devices": {
+       "type": "List<kotlin.String>",
+       "optional": true
+      },
+      "distanceM": {
+       "type": "kotlin.Double",
+       "optional": true
+      },
+      "elevGainM": {
+       "type": "kotlin.Double",
+       "optional": true
+      },
+      "firstStepCued": {
+       "type": "kotlin.Boolean",
+       "optional": true
+      },
+      "goal": {
+       "type": "app.fittrack.run.RunGoal",
+       "optional": false
+      },
+      "goalCued": {
+       "type": "kotlin.Boolean",
+       "optional": true
+      },
+      "halfwayCued": {
+       "type": "kotlin.Boolean",
+       "optional": true
+      },
+      "heartRate": {
+       "type": "List<app.fittrack.plugin.HeartRatePoint>",
+       "optional": true
+      },
+      "id": {
+       "type": "kotlin.String",
+       "optional": false
+      },
+      "kind": {
+       "type": "app.fittrack.run.RunKind",
+       "optional": false
+      },
+      "lapStartDist": {
+       "type": "kotlin.Double",
+       "optional": true
+      },
+      "lapStartElev": {
+       "type": "kotlin.Double",
+       "optional": true
+      },
+      "lapStartMovingS": {
+       "type": "kotlin.Double",
+       "optional": true
+      },
+      "lapStartT": {
+       "type": "kotlin.Long",
+       "optional": true
+      },
+      "laps": {
+       "type": "List<app.fittrack.run.Split>",
+       "optional": true
+      },
+      "lastAccrueMs": {
+       "type": "kotlin.Long",
+       "optional": true
+      },
+      "lastAccuracy": {
+       "type": "kotlin.Float?",
+       "optional": true
+      },
+      "lastCadencePointMs": {
+       "type": "kotlin.Long",
+       "optional": true
+      },
+      "lastDist": {
+       "type": "kotlin.Double",
+       "optional": true
+      },
+      "lastFixAnyMs": {
+       "type": "kotlin.Long",
+       "optional": true
+      },
+      "lastFixMs": {
+       "type": "kotlin.Long",
+       "optional": true
+      },
+      "lastLat": {
+       "type": "kotlin.Double?",
+       "optional": true
+      },
+      "lastLon": {
+       "type": "kotlin.Double?",
+       "optional": true
+      },
+      "lastMovingS": {
+       "type": "kotlin.Double",
+       "optional": true
+      },
+      "movingMs": {
+       "type": "kotlin.Long",
+       "optional": true
+      },
+      "name": {
+       "type": "kotlin.String",
+       "optional": false
+      },
+      "podBase": {
+       "type": "kotlin.Double?",
+       "optional": true
+      },
+      "podLast": {
+       "type": "kotlin.Double?",
+       "optional": true
+      },
+      "samples": {
+       "type": "List<app.fittrack.shared.DistSample>",
+       "optional": true
+      },
+      "sensors": {
+       "type": "List<app.fittrack.plugin.SensorTrace>",
+       "optional": true
+      },
+      "slowSinceMs": {
+       "type": "kotlin.Long?",
+       "optional": true
+      },
+      "speedEma": {
+       "type": "kotlin.Double",
+       "optional": true
+      },
+      "splitStartDist": {
+       "type": "kotlin.Double",
+       "optional": true
+      },
+      "splitStartElev": {
+       "type": "kotlin.Double",
+       "optional": true
+      },
+      "splitStartMovingS": {
+       "type": "kotlin.Double",
+       "optional": true
+      },
+      "splitStartT": {
+       "type": "kotlin.Long",
+       "optional": true
+      },
+      "splits": {
+       "type": "List<app.fittrack.run.Split>",
+       "optional": true
+      },
+      "startMs": {
+       "type": "kotlin.Long",
+       "optional": false
+      },
+      "status": {
+       "type": "app.fittrack.run.RunStatus",
+       "optional": true
+      },
+      "stepIndex": {
+       "type": "kotlin.Int",
+       "optional": true
+      },
+      "stepStartDist": {
+       "type": "kotlin.Double",
+       "optional": true
+      },
+      "stepStartMovingS": {
+       "type": "kotlin.Double",
+       "optional": true
+      },
+      "stepWindow": {
+       "type": "List<kotlin.Pair>",
+       "optional": true
+      },
+      "steps": {
+       "type": "kotlin.Int",
+       "optional": true
+      },
+      "stepsLast": {
+       "type": "kotlin.Long?",
+       "optional": true
+      },
+      "strideM": {
+       "type": "kotlin.Double",
+       "optional": true
+      },
+      "track": {
+       "type": "List<app.fittrack.plugin.TrackPoint>",
+       "optional": true
+      },
+      "unit": {
+       "type": "app.fittrack.shared.DistanceUnit",
+       "optional": false
+      },
+      "workoutDone": {
+       "type": "kotlin.Boolean",
+       "optional": true
+      }
+     },
+     "app.fittrack.run.RunGoal": {
+      "sealed": [
+       "app.fittrack.run.RunGoal.Distance",
+       "app.fittrack.run.RunGoal.Free",
+       "app.fittrack.run.RunGoal.Time",
+       "app.fittrack.run.RunGoal.Workout"
+      ]
+     },
+     "app.fittrack.run.RunGoal.Distance": {
+      "meters": {
+       "type": "kotlin.Double",
+       "optional": false
+      }
+     },
+     "app.fittrack.run.RunGoal.Free": {},
+     "app.fittrack.run.RunGoal.Time": {
+      "seconds": {
+       "type": "kotlin.Int",
+       "optional": false
+      }
+     },
+     "app.fittrack.run.RunGoal.Workout": {
+      "workout": {
+       "type": "app.fittrack.run.RunWorkout",
+       "optional": false
+      }
+     },
+     "app.fittrack.run.RunKind": {
+      "enum": [
+       "OUTDOOR",
+       "TREADMILL",
+       "WALK"
+      ]
+     },
+     "app.fittrack.run.RunStatus": {
+      "enum": [
+       "RUNNING",
+       "PAUSED",
+       "AUTO_PAUSED"
+      ]
+     },
+     "app.fittrack.run.RunWorkout": {
+      "category": {
+       "type": "kotlin.String",
+       "optional": false
+      },
+      "description": {
+       "type": "kotlin.String",
+       "optional": false
+      },
+      "id": {
+       "type": "kotlin.String",
+       "optional": false
+      },
+      "name": {
+       "type": "kotlin.String",
+       "optional": false
+      },
+      "steps": {
+       "type": "List<app.fittrack.run.WorkoutStep>",
+       "optional": false
+      }
+     },
+     "app.fittrack.run.Split": {
+      "avgHr": {
+       "type": "kotlin.Int?",
+       "optional": true
+      },
+      "distanceM": {
+       "type": "kotlin.Double",
+       "optional": false
+      },
+      "durationS": {
+       "type": "kotlin.Double",
+       "optional": false
+      },
+      "elevGainM": {
+       "type": "kotlin.Double",
+       "optional": true
+      },
+      "index": {
+       "type": "kotlin.Int",
+       "optional": false
+      }
+     },
+     "app.fittrack.run.StepKind": {
+      "enum": [
+       "WARMUP",
+       "RUN",
+       "RECOVER",
+       "WALK",
+       "COOLDOWN"
+      ]
+     },
+     "app.fittrack.run.WorkoutStep": {
+      "distanceM": {
+       "type": "kotlin.Double?",
+       "optional": true
+      },
+      "durationS": {
+       "type": "kotlin.Int?",
+       "optional": true
+      },
+      "effort": {
+       "type": "app.fittrack.run.Effort",
+       "optional": false
+      },
+      "kind": {
+       "type": "app.fittrack.run.StepKind",
+       "optional": false
+      }
+     },
+     "app.fittrack.shared.DistSample": {
+      "alt": {
+       "type": "kotlin.Double?",
+       "optional": true
+      },
+      "distM": {
+       "type": "kotlin.Double",
+       "optional": false
+      },
+      "movingS": {
+       "type": "kotlin.Double",
+       "optional": false
+      },
+      "t": {
+       "type": "kotlin.Long",
+       "optional": false
+      }
+     },
+     "app.fittrack.shared.DistanceUnit": {
+      "enum": [
+       "KM",
+       "MILE"
+      ]
+     },
+     "kotlin.Pair": {
+      "first": {
+       "type": "kotlin.Long",
+       "optional": false
+      },
+      "second": {
+       "type": "kotlin.Long",
+       "optional": false
+      }
+     }
+    }
+   },
+   "run workouts": {
+    "root": "List<app.fittrack.run.RunWorkout>",
+    "types": {
+     "app.fittrack.run.Effort": {
+      "enum": [
+       "EASY",
+       "STEADY",
+       "TEMPO",
+       "THRESHOLD",
+       "INTERVAL",
+       "REPS",
+       "RECOVERY",
+       "WALK"
+      ]
+     },
+     "app.fittrack.run.RunWorkout": {
+      "category": {
+       "type": "kotlin.String",
+       "optional": false
+      },
+      "description": {
+       "type": "kotlin.String",
+       "optional": false
+      },
+      "id": {
+       "type": "kotlin.String",
+       "optional": false
+      },
+      "name": {
+       "type": "kotlin.String",
+       "optional": false
+      },
+      "steps": {
+       "type": "List<app.fittrack.run.WorkoutStep>",
+       "optional": false
+      }
+     },
+     "app.fittrack.run.StepKind": {
+      "enum": [
+       "WARMUP",
+       "RUN",
+       "RECOVER",
+       "WALK",
+       "COOLDOWN"
+      ]
+     },
+     "app.fittrack.run.WorkoutStep": {
+      "distanceM": {
+       "type": "kotlin.Double?",
+       "optional": true
+      },
+      "durationS": {
+       "type": "kotlin.Int?",
+       "optional": true
+      },
+      "effort": {
+       "type": "app.fittrack.run.Effort",
+       "optional": false
+      },
+      "kind": {
+       "type": "app.fittrack.run.StepKind",
+       "optional": false
+      }
+     }
+    }
+   }
+  }
+ },
+ "smarttrainer": {
+  "version": 1,
+  "formats": {
+   "trainer ride": {
+    "root": "app.fittrack.smarttrainer.ride.Activity",
+    "types": {
+     "app.fittrack.plugin.HeartRatePoint": {
+      "bpm": {
+       "type": "kotlin.Int",
+       "optional": false
+      },
+      "timeEpochMs": {
+       "type": "kotlin.Long",
+       "optional": false
+      }
+     },
+     "app.fittrack.smarttrainer.ride.Activity": {
+      "activeSeconds": {
+       "type": "kotlin.Long",
+       "optional": false
+      },
+      "band": {
+       "type": "List<app.fittrack.plugin.HeartRatePoint>",
+       "optional": true
+      },
+      "bandName": {
+       "type": "kotlin.String?",
+       "optional": true
+      },
+      "distanceM": {
+       "type": "kotlin.Double",
+       "optional": false
+      },
+      "endEpochMs": {
+       "type": "kotlin.Long",
+       "optional": false
+      },
+      "ftpW": {
+       "type": "kotlin.Int",
+       "optional": false
+      },
+      "id": {
+       "type": "kotlin.String",
+       "optional": false
+      },
+      "name": {
+       "type": "kotlin.String",
+       "optional": false
+      },
+      "points": {
+       "type": "List<app.fittrack.smarttrainer.ride.TrackPoint>",
+       "optional": false
+      },
+      "sensorNames": {
+       "type": "List<kotlin.String>",
+       "optional": true
+      },
+      "startEpochMs": {
+       "type": "kotlin.Long",
+       "optional": false
+      },
+      "trainerName": {
+       "type": "kotlin.String?",
+       "optional": false
+      },
+      "workoutId": {
+       "type": "kotlin.String?",
+       "optional": true
+      }
+     },
+     "app.fittrack.smarttrainer.ride.TrackPoint": {
+      "cadenceRpm": {
+       "type": "kotlin.Int",
+       "optional": false
+      },
+      "distanceM": {
+       "type": "kotlin.Double",
+       "optional": false
+      },
+      "heartRate": {
+       "type": "kotlin.Int?",
+       "optional": true
+      },
+      "powerW": {
+       "type": "kotlin.Int",
+       "optional": false
+      },
+      "speedKmh": {
+       "type": "kotlin.Double",
+       "optional": false
+      },
+      "targetW": {
+       "type": "kotlin.Int?",
+       "optional": true
+      },
+      "timeEpochMs": {
+       "type": "kotlin.Long",
+       "optional": false
+      }
+     }
+    }
+   }
+  }
+ },
+ "sport-routes": {
+  "version": 1,
+  "formats": {
+   "band workout route": {
+    "root": "app.fittrack.shared.health.WorkoutTrack",
+    "types": {
+     "app.fittrack.shared.health.WorkoutTrack": {
+      "hcId": {
+       "type": "kotlin.String",
+       "optional": false
+      },
+      "heartRate": {
+       "type": "List<app.fittrack.shared.health.WorkoutTrack.Beat>",
+       "optional": true
+      },
+      "points": {
+       "type": "List<app.fittrack.shared.health.WorkoutTrack.Point>",
+       "optional": true
+      },
+      "speeds": {
+       "type": "List<app.fittrack.shared.health.WorkoutTrack.Speed>",
+       "optional": true
+      }
+     },
+     "app.fittrack.shared.health.WorkoutTrack.Beat": {
+      "bpm": {
+       "type": "kotlin.Int",
+       "optional": false
+      },
+      "t": {
+       "type": "kotlin.Long",
+       "optional": false
+      }
+     },
+     "app.fittrack.shared.health.WorkoutTrack.Point": {
+      "alt": {
+       "type": "kotlin.Double?",
+       "optional": true
+      },
+      "lat": {
+       "type": "kotlin.Double",
+       "optional": false
+      },
+      "lon": {
+       "type": "kotlin.Double",
+       "optional": false
+      },
+      "t": {
+       "type": "kotlin.Long",
+       "optional": false
+      }
+     },
+     "app.fittrack.shared.health.WorkoutTrack.Speed": {
+      "t": {
+       "type": "kotlin.Long",
+       "optional": false
+      },
+      "v": {
+       "type": "kotlin.Double",
+       "optional": false
+      }
+     }
+    }
+   }
+  }
+ },
+ "watches": {
+  "version": 2,
+  "formats": {
+   "band workouts": {
+    "root": "List<app.fittrack.shared.health.SavedWorkout>",
+    "types": {
+     "app.fittrack.plugin.ActivityType": {
+      "enum": [
+       "CYCLING_INDOOR",
+       "CYCLING",
+       "RUNNING",
+       "WALKING",
+       "STRENGTH",
+       "OTHER",
+       "MEAL",
+       "SLEEP",
+       "SWIMMING",
+       "HIKING"
+      ]
+     },
+     "app.fittrack.shared.health.SavedWorkout": {
+      "activeS": {
+       "type": "kotlin.Long?",
+       "optional": true
+      },
+      "cadenceAvg": {
+       "type": "kotlin.Double?",
+       "optional": true
+      },
+      "climbM": {
+       "type": "kotlin.Double?",
+       "optional": true
+      },
+      "distanceM": {
+       "type": "kotlin.Double?",
+       "optional": true
+      },
+      "end": {
+       "type": "kotlin.Long",
+       "optional": false
+      },
+      "hasHeartRate": {
+       "type": "kotlin.Boolean",
+       "optional": true
+      },
+      "hasRoute": {
+       "type": "kotlin.Boolean",
+       "optional": true
+      },
+      "heartRateAvg": {
+       "type": "kotlin.Double?",
+       "optional": true
+      },
+      "heartRateMax": {
+       "type": "kotlin.Double?",
+       "optional": true
+      },
+      "kcal": {
+       "type": "kotlin.Double?",
+       "optional": true
+      },
+      "name": {
+       "type": "kotlin.String",
+       "optional": true
+      },
+      "powerAvg": {
+       "type": "kotlin.Double?",
+       "optional": true
+      },
+      "powerMax": {
+       "type": "kotlin.Double?",
+       "optional": true
+      },
+      "routeDistanceM": {
+       "type": "kotlin.Double?",
+       "optional": true
+      },
+      "sport": {
+       "type": "app.fittrack.plugin.ActivityType?",
+       "optional": true
+      },
+      "start": {
+       "type": "kotlin.Long",
+       "optional": false
+      },
+      "steps": {
+       "type": "kotlin.Long?",
+       "optional": true
+      },
+      "treadmill": {
+       "type": "kotlin.Boolean",
+       "optional": true
+      }
+     }
+    }
+   },
+   "band sleep": {
+    "root": "List<app.fittrack.shared.health.SavedSleep>",
+    "types": {
+     "app.fittrack.shared.health.SavedSleep": {
+      "deep": {
+       "type": "kotlin.Boolean",
+       "optional": true
+      },
+      "end": {
+       "type": "kotlin.Long",
+       "optional": false
+      },
+      "stage": {
+       "type": "app.fittrack.shared.health.SleepStage?",
+       "optional": true
+      },
+      "start": {
+       "type": "kotlin.Long",
+       "optional": false
+      }
+     },
+     "app.fittrack.shared.health.SleepStage": {
+      "enum": [
+       "AWAKE",
+       "OUT_OF_BED",
+       "LIGHT",
+       "DEEP",
+       "REM",
+       "SLEEPING",
+       "UNKNOWN"
+      ]
+     }
+    }
+   },
+   "band days": {
+    "root": "List<app.fittrack.shared.health.SavedDay>",
+    "types": {
+     "app.fittrack.shared.health.SavedDay": {
+      "date": {
+       "type": "kotlin.String",
+       "optional": false
+      },
+      "hrv": {
+       "type": "kotlin.Double?",
+       "optional": true
+      },
+      "restingHeartRate": {
+       "type": "kotlin.Int?",
+       "optional": true
+      },
+      "vo2Max": {
+       "type": "kotlin.Double?",
+       "optional": true
+      }
+     }
+    }
+   },
+   "band files copied": {
+    "root": "List<kotlin.String>",
+    "types": {}
+   },
+   "band minutes": {
+    "layout": "csv:time,steps,distanceM,heartRate,restingHeartRate,oxygen,stress,bodyBattery,respiration"
+   },
+   "band counts": {
+    "layout": "csv:time,kind,steps,distanceM"
+   },
+   "band workout route": {
+    "root": "app.fittrack.shared.health.WorkoutTrack",
+    "types": {
+     "app.fittrack.shared.health.WorkoutTrack": {
+      "hcId": {
+       "type": "kotlin.String",
+       "optional": false
+      },
+      "heartRate": {
+       "type": "List<app.fittrack.shared.health.WorkoutTrack.Beat>",
+       "optional": true
+      },
+      "points": {
+       "type": "List<app.fittrack.shared.health.WorkoutTrack.Point>",
+       "optional": true
+      },
+      "speeds": {
+       "type": "List<app.fittrack.shared.health.WorkoutTrack.Speed>",
+       "optional": true
+      }
+     },
+     "app.fittrack.shared.health.WorkoutTrack.Beat": {
+      "bpm": {
+       "type": "kotlin.Int",
+       "optional": false
+      },
+      "t": {
+       "type": "kotlin.Long",
+       "optional": false
+      }
+     },
+     "app.fittrack.shared.health.WorkoutTrack.Point": {
+      "alt": {
+       "type": "kotlin.Double?",
+       "optional": true
+      },
+      "lat": {
+       "type": "kotlin.Double",
+       "optional": false
+      },
+      "lon": {
+       "type": "kotlin.Double",
+       "optional": false
+      },
+      "t": {
+       "type": "kotlin.Long",
+       "optional": false
+      }
+     },
+     "app.fittrack.shared.health.WorkoutTrack.Speed": {
+      "t": {
+       "type": "kotlin.Long",
+       "optional": false
+      },
+      "v": {
+       "type": "kotlin.Double",
+       "optional": false
+      }
+     }
+    }
+   }
+  }
+ },
+ "workouts": {
+  "version": 1,
+  "formats": {
+   "ride workout": {
+    "root": "app.fittrack.smarttrainer.workout.Workout",
+    "types": {
+     "app.fittrack.smarttrainer.workout.Workout": {
+      "description": {
+       "type": "kotlin.String",
+       "optional": true
+      },
+      "duration": {
+       "type": "kotlin.Int",
+       "optional": false
+      },
+      "id": {
+       "type": "kotlin.String",
+       "optional": false
+      },
+      "phases": {
+       "type": "List<app.fittrack.smarttrainer.workout.Workout.Phase>",
+       "optional": false
+      },
+      "training_name": {
+       "type": "kotlin.String",
+       "optional": false
+      }
+     },
+     "app.fittrack.smarttrainer.workout.Workout.Phase": {
+      "ftp_ratio": {
+       "type": "kotlin.Double",
+       "optional": false
+      },
+      "notes": {
+       "type": "kotlin.String",
+       "optional": true
+      },
+      "start": {
+       "type": "kotlin.Int",
+       "optional": false
+      }
+     }
+    }
+   }
+  }
+ }
+}

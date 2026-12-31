@@ -1,0 +1,127 @@
+{
+  "format": "fittrack-pack",
+  "formatVersion": 1,
+  "id": "example-tennis",
+  "version": 3,
+  "name": "Tennis",
+  "description": "Log tennis by the way you played: singles, doubles or practice, minus the breaks.",
+  "author": "FitTrack",
+  "attribution": "Effort values (MET) from the 2024 Adult Compendium of Physical Activities, codes 15690, 15685 and 15695.",
+  "content": {
+    "sports": [
+      {
+        "api": 3,
+        "name": "Tennis",
+        "countsAs": "OTHER",
+        "inputs": [
+          {
+            "key": "met",
+            "label": "How you played",
+            "options": [
+              { "id": "singles", "label": "Singles", "value": 8.0 },
+              { "id": "doubles", "label": "Doubles", "value": 4.5 },
+              { "id": "practice", "label": "Practice", "value": 5.0 }
+            ],
+            "default": "singles"
+          },
+          { "key": "breaks", "label": "Breaks", "unit": "min", "min": 0, "max": 180, "default": "0", "live": false }
+        ],
+        "energy": {
+          "activeKcal": "if(heartRateKcal > 0, heartRateKcal, (met * effort - 1) * weightKg * max(0, minutes - breaks) / 60)"
+        },
+        "live": {
+          "accepts": ["HEART_RATE"],
+          "kcalPerMinute": "if(heartRateKcalPerMinute > 0, heartRateKcalPerMinute, (met * effort - 1) * weightKg / 60)",
+          "results": [
+            { "key": "hardMinutes", "label": "Hard minutes", "value": "heartRate >= hardFrom", "total": "sum", "unit": "min" }
+          ],
+          "stats": [
+            { "label": "Highest", "value": "heartRateMax", "unit": "bpm" }
+          ],
+          "tests": [
+            { "minutes": 60, "weightKg": 70, "expectKcal": 490, "expect": { "hardMinutes": 0 } },
+            { "minutes": 30, "weightKg": 70, "data": { "HEART_RATE": 155 }, "expectKcal": 430.5, "expect": { "hardMinutes": 30 } }
+          ]
+        },
+        "ui": {
+          "iconPath": "M3 12a9 9 0 1 1 18 0a9 9 0 1 1 -18 0ZM5.7 5.7C9.5 9.2 9.5 14.8 5.7 18.3M18.3 5.7C14.5 9.2 14.5 14.8 18.3 18.3",
+          "colors": { "light": "#44700B", "dark": "#A3E635" },
+          "homeCard": {
+            "stats": [
+              { "label": "This week", "value": "weekSessions", "unit": "x" },
+              { "label": "Time", "value": "weekMinutes", "unit": "min" },
+              { "label": "Burnt", "value": "weekKcal", "unit": "kcal" }
+            ],
+            "progress": "weekSessions / weeklyGoal"
+          },
+          "tab": {
+            "label": "Tennis",
+            "stats": [
+              { "label": "This week", "value": "weekSessions", "unit": "x" },
+              { "label": "Last 30 days", "value": "monthSessions", "unit": "x" },
+              { "label": "Per session", "value": "monthMinutes / monthSessions", "unit": "min" }
+            ]
+          },
+          "settings": [
+            { "key": "weeklyGoal", "label": "Sessions per week to aim for", "min": 1, "max": 14, "default": "2" },
+            { "key": "hardFrom", "label": "Hard from a heart rate of", "unit": "bpm", "min": 100, "max": 200, "default": "150" }
+          ]
+        },
+        "prompt": {
+          "label": "Tennis sessions",
+          "about": "Tennis the person played, logged by hand. Singles is hard interval work for legs and shoulders; doubles and practice are lighter. Plan recovery and leg training around it.",
+          "stats": [
+            { "label": "Sessions in 7 days", "value": "weekSessions" },
+            { "label": "Weekly goal", "value": "weeklyGoal", "unit": "sessions" },
+            { "label": "Active energy in 7 days", "value": "weekKcal", "unit": "kcal" }
+          ]
+        },
+        "tests": [
+          { "minutes": 60, "weightKg": 70, "expectKcal": 490 },
+          { "minutes": 90, "weightKg": 80, "effort": "HARD", "inputs": { "met": "doubles", "breaks": "15" }, "expectKcal": 462.5 },
+          { "minutes": 60, "weightKg": 70, "heartRateAvg": 145, "heartRateKcal": 610, "expectKcal": 610 }
+        ]
+      }
+    ]
+  },
+  "translations": {
+    "es-419": {
+      "Hard minutes": "Minutos intensos",
+      "Hard from a heart rate of": "Intenso desde una frecuencia de",
+      "Highest": "Máxima",
+      "Tennis": "Tenis",
+      "Log tennis by the way you played: singles, doubles or practice, minus the breaks.": "Registra tu tenis según cómo jugaste: individual, dobles o práctica, sin contar las pausas.",
+      "How you played": "Cómo jugaste",
+      "Singles": "Individual",
+      "Doubles": "Dobles",
+      "Practice": "Práctica",
+      "Breaks": "Pausas",
+      "This week": "Esta semana",
+      "Time": "Tiempo",
+      "Burnt": "Gastadas",
+      "Last 30 days": "Últimos 30 días",
+      "Per session": "Por sesión",
+      "Sessions per week to aim for": "Sesiones por semana que quieres lograr",
+      "Tennis sessions": "Sesiones de tenis"
+    },
+    "de": {
+      "Hard minutes": "Harte Minuten",
+      "Hard from a heart rate of": "Hart ab einem Puls von",
+      "Highest": "Höchster",
+      "Tennis": "Tennis",
+      "Log tennis by the way you played: singles, doubles or practice, minus the breaks.": "Tennis so eintragen, wie du gespielt hast: Einzel, Doppel oder Training, ohne die Pausen.",
+      "How you played": "Wie du gespielt hast",
+      "Singles": "Einzel",
+      "Doubles": "Doppel",
+      "Practice": "Training",
+      "Breaks": "Pausen",
+      "This week": "Diese Woche",
+      "Time": "Zeit",
+      "Burnt": "Verbraucht",
+      "Last 30 days": "Letzte 30 Tage",
+      "Per session": "Pro Einheit",
+      "Sessions per week to aim for": "Angestrebte Einheiten pro Woche",
+      "Tennis sessions": "Tenniseinheiten"
+    }
+  }
+}

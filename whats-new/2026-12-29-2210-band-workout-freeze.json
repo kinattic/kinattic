@@ -1,0 +1,6 @@
+{
+  "kind": "fixed",
+  "en": "Opening a workout from a band, or attaching it to a workout, no longer freezes the app when the band's clock gave wrong times.",
+  "es-419": "Abrir un entrenamiento de una pulsera, o vincularlo a un entrenamiento, ya no congela la app cuando el reloj de la pulsera dio horas equivocadas.",
+  "de": "Das Öffnen eines Trainings vom Band oder das Zuordnen zu einem Training friert die App nicht mehr ein, wenn die Uhr des Bands falsche Zeiten lieferte."
+}

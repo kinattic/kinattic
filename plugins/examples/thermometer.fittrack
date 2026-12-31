@@ -1,0 +1,161 @@
+{
+  "format": "fittrack-pack",
+  "formatVersion": 1,
+  "id": "example-thermometer",
+  "version": 4,
+  "name": "Bluetooth thermometer",
+  "description": "Body temperature from a Bluetooth thermometer. A fever raises the energy your body uses at rest, so it counts in the day's calorie balance.",
+  "author": "KinAttic",
+  "attribution": "Bluetooth Health Thermometer Profile. Studies put the rise in resting energy at roughly 7 to 16 % per °C of fever; this plugin uses 10 %. An estimate for calorie tracking, not medical advice.",
+  "content": {
+    "devices": [
+      {
+        "api": 10,
+        "name": "Bluetooth thermometer",
+        "models": ["Thermometers with the standard Bluetooth Health Thermometer service (0x1809)"],
+        "marker": {
+          "key": "bodyTemperature",
+          "name": "Body temperature",
+          "unit": "°C",
+          "min": 33,
+          "max": 43,
+          "normal": 36.8,
+          "decimals": 1,
+          "measurement": "body.temperature"
+        },
+        "bluetooth": {
+          "service": "1809",
+          "characteristic": "2A1C",
+          "mode": "indicate",
+          "fields": {
+            "flags": { "offset": 0, "type": "uint8" },
+            "raw": { "offset": 1, "type": "medfloat32" }
+          },
+          "value": "if(bit(flags, 0), (raw - 32) / 1.8, raw)",
+          "tests": [
+            { "hex": "00 6E 01 00 FF", "expect": 36.6 },
+            { "hex": "01 F6 03 00 FF", "expect": 38.5556 },
+            { "hex": "00 FF FF 7F 00", "expect": null }
+          ]
+        },
+        "manualEntry": true,
+        "effect": {
+          "kcalPerDay": "restingKcalPerDay * clamp((average - feverFrom) * 0.10, 0, 0.40)",
+          "explanation": "Above your fever limit, each degree adds about 10 % to the energy your body uses at rest that day.",
+          "tests": [
+            { "readings": [36.8], "restingKcalPerDay": 1700, "expectKcal": 0 },
+            { "readings": [38.5, 39.5], "restingKcalPerDay": 1700, "expectKcal": 255 },
+            { "readings": [39], "restingKcalPerDay": 1700, "settings": { "feverFrom": "38" }, "expectKcal": 170 }
+          ]
+        },
+        "ui": {
+          "iconPath": "M14 13.5V5a2 2 0 1 0 -4 0V13.5a4 4 0 1 0 4 0ZM12 9V16",
+          "colors": { "light": "#C8234F", "dark": "#FF4D7E" },
+          "homeCard": {
+            "stats": [
+              { "label": "Latest", "value": "latest", "unit": "°C", "decimals": 1 },
+              { "label": "Highest today", "value": "todayHighest", "unit": "°C", "decimals": 1 },
+              { "label": "Effect today", "value": "todayKcal", "unit": "kcal" }
+            ]
+          },
+          "settings": [
+            { "key": "feverFrom", "label": "Fever starts at", "unit": "°C", "min": 37, "max": 38.5, "default": "37.5" }
+          ]
+        },
+        "guide": {
+          "en": [
+            "This plugin keeps your body temperature, from a Bluetooth thermometer or typed in. A fever makes your body use more",
+            "energy at rest, so it counts in the day's calorie balance.",
+            "",
+            "## Measuring",
+            "",
+            "- **By hand:** tap **Add a reading** on this plugin's page.",
+            "- **By Bluetooth:** tap **Pair a device** once and pick your thermometer. Later, open KinAttic and measure; the reading",
+            "  arrives by itself. It works with thermometers that use the standard Bluetooth thermometer service.",
+            "",
+            "Readings below 33 °C and above 43 °C are thrown away as errors.",
+            "",
+            "## What a fever changes",
+            "",
+            "Above your fever limit, each degree adds about 10 % to the energy your body uses at rest that day, up to 40 %. The limit",
+            "is 37.5 °C at first; change it in the settings. A normal temperature changes nothing. When two plugins measure your",
+            "temperature, the fever still counts once.",
+            "",
+            "This is an estimate for calorie tracking, not medical advice."
+          ],
+          "es-419": [
+            "Este plugin guarda tu temperatura corporal, desde un termómetro Bluetooth o escrita a mano. Con fiebre, tu cuerpo usa más",
+            "energía en reposo, así que cuenta en el balance de calorías del día.",
+            "",
+            "## Medir",
+            "",
+            "- **A mano:** toca **Agregar una lectura** en la página de este plugin.",
+            "- **Por Bluetooth:** toca **Vincular un dispositivo** una vez y elige tu termómetro. Después, abre KinAttic y mide; la medición",
+            "  llega sola. Funciona con termómetros que usan el servicio estándar de termómetro de Bluetooth.",
+            "",
+            "Las mediciones de menos de 33 °C y de más de 43 °C se descartan como errores.",
+            "",
+            "## Qué cambia con fiebre",
+            "",
+            "Por encima de tu límite de fiebre, cada grado suma cerca de un 10 % a la energía que tu cuerpo usa en reposo ese día, hasta un",
+            "40 %. El límite es 37.5 °C al principio; cámbialo en los ajustes. Una temperatura normal no cambia nada. Cuando dos plugins",
+            "miden tu temperatura, la fiebre cuenta una sola vez.",
+            "",
+            "Es una estimación para llevar tus calorías, no un consejo médico."
+          ],
+          "de": [
+            "Dieses Plugin speichert deine Körpertemperatur, von einem Bluetooth-Thermometer oder von Hand eingegeben. Bei Fieber",
+            "verbraucht dein Körper in Ruhe mehr Energie, deshalb zählt es in der Kalorienbilanz des Tages mit.",
+            "",
+            "## Messen",
+            "",
+            "- **Von Hand:** Tippe auf der Seite dieses Plugins auf **Messwert hinzufügen**.",
+            "- **Über Bluetooth:** Tippe einmal auf **Gerät koppeln** und wähle dein Thermometer. Später öffnest du KinAttic und misst; der",
+            "  Wert kommt von selbst an. Es geht mit Thermometern, die den üblichen Bluetooth-Dienst für Thermometer nutzen.",
+            "",
+            "Werte unter 33 °C und über 43 °C werden als Fehler verworfen.",
+            "",
+            "## Was Fieber ändert",
+            "",
+            "Über deiner Fiebergrenze erhöht jedes Grad den Ruheenergieverbrauch an diesem Tag um etwa 10 %, höchstens um 40 %. Die Grenze",
+            "liegt anfangs bei 37,5 °C und lässt sich in den Einstellungen ändern. Eine normale Temperatur ändert nichts. Messen zwei",
+            "Plugins deine Temperatur, zählt das Fieber trotzdem nur einmal.",
+            "",
+            "Das ist eine Schätzung für die Kalorien, kein medizinischer Rat."
+          ]
+        },
+        "prompt": {
+          "label": "Body temperature",
+          "about": "Body temperature from a thermometer. At or above the fever limit the person may be ill: suggest rest and no hard training until readings are back to normal.",
+          "stats": [
+            { "label": "Latest", "value": "latest", "unit": "°C", "decimals": 1 },
+            { "label": "Hours since", "value": "hoursSinceLatest" },
+            { "label": "Fever limit", "value": "feverFrom", "unit": "°C", "decimals": 1 }
+          ]
+        }
+      }
+    ]
+  },
+  "translations": {
+    "es-419": {
+      "Bluetooth thermometer": "Termómetro Bluetooth",
+      "Body temperature": "Temperatura corporal",
+      "Latest": "Última",
+      "Highest today": "Máxima de hoy",
+      "Effect today": "Efecto hoy",
+      "Fever starts at": "La fiebre empieza en",
+      "Body temperature from a Bluetooth thermometer. A fever raises the energy your body uses at rest, so it counts in the day's calorie balance.": "Temperatura corporal desde un termómetro Bluetooth. La fiebre aumenta la energía que tu cuerpo usa en reposo, así que cuenta en el balance de calorías del día.",
+      "Above your fever limit, each degree adds about 10 % to the energy your body uses at rest that day.": "Por encima de tu límite de fiebre, cada grado suma cerca de un 10 % a la energía que tu cuerpo usa en reposo ese día."
+    },
+    "de": {
+      "Bluetooth thermometer": "Bluetooth-Thermometer",
+      "Body temperature": "Körpertemperatur",
+      "Latest": "Letzter Wert",
+      "Highest today": "Höchster heute",
+      "Effect today": "Wirkung heute",
+      "Fever starts at": "Fieber beginnt bei",
+      "Body temperature from a Bluetooth thermometer. A fever raises the energy your body uses at rest, so it counts in the day's calorie balance.": "Körpertemperatur von einem Bluetooth-Thermometer. Fieber erhöht den Ruheenergieverbrauch, deshalb zählt es in der Kalorienbilanz des Tages mit.",
+      "Above your fever limit, each degree adds about 10 % to the energy your body uses at rest that day.": "Über deiner Fiebergrenze erhöht jedes Grad den Ruheenergieverbrauch an diesem Tag um etwa 10 %."
+    }
+  }
+}

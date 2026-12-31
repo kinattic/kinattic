@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Bluetooth permissions come from the smart trainer plugin's manifest, merged into the app. -->
+<manifest />

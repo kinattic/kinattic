@@ -1,0 +1,44 @@
+KinAttic kann sich selbst mit einem **Huawei Band 4 Pro** verbinden, ohne Huawei Health oder Gadgetbridge. Du bekommst
+**Live-Herzfrequenz bei jedem Training** (Läufe, Spaziergänge, Fahrten, Gym und installierte Sportarten, die sie
+nutzen), dazu Schritte, Herzfrequenz, Schlaf und Trainings mit ihren Routen.
+
+Ein Band, das gekoppelt war, bevor daraus eine Plugin-Datei wurde, bleibt gekoppelt: Installiere die Datei, und KinAttic
+macht mit demselben Schlüssel und denselben Daten weiter.
+
+## Koppeln
+
+1. Das Band verbindet sich immer nur mit einer App. Ist es mit Gadgetbridge oder Huawei Health gekoppelt, synchronisiere
+   es dort ein letztes Mal, entferne es dann dort oder schalte die Bluetooth-Verbindung dieser App aus.
+2. Öffne die Seite dieses Plugins und tippe auf **Suchen**, das Band liegt dabei neben dem Telefon. Die Suche dauert bis
+   zu 30 Sekunden. Ein Band, mit dem eine andere App oder ein anderes Telefon verbunden ist, bleibt verborgen oder steht
+   mit einem Hinweis in der Liste: Trenne es zuerst dort.
+3. Tippe auf dein Band. Zeigt es eine Frage, bestätige sie auf seinem Bildschirm.
+4. Lehnt das Band ab, setz es zurück (am Band: **Einstellungen › System › Zurücksetzen**) und koppel es erneut. Dabei
+   wird gelöscht, was auf dem Band gespeichert ist.
+
+KinAttic hält das Band verbunden, solange die App offen ist und während jedes Trainings. Es synchronisiert beim
+Verbinden (höchstens alle 10 Minuten), nach jedem Training und mit **Jetzt synchronisieren**. Die erste Synchronisierung
+liest bis zu 30 Tage, soweit das Band sie noch hat, und kann ein paar Minuten dauern.
+
+## Gut zu wissen
+
+- **Die Live-Herzfrequenz** zählt wie ein Brustgurt: Sie wird mit dem Training aufgezeichnet und für Zonen und Kalorien
+  genutzt. Trägst du auch einen Gurt, zählt der Gurt, und das Band springt ein, wenn er aussetzt. Bleiben die Live-Werte
+  aus, fragt KinAttic das Band erneut.
+- **Herzfrequenz zwischen den Trainings** ist das, was das Band von selbst misst: **Alle 10 Minuten** (bei intensiver
+  Anstrengung wechselt es auf jede Sekunde), **Jede Sekunde**, wenn das Band es anbietet, was den Akku viel schneller
+  leert, oder **Nicht messen**, dann gibt es keinen Ruhepuls. Das Band kennt nur diese Stufen, und sie gelten auch, wenn
+  das Telefon nicht in der Nähe ist. Während eines Trainings mit KinAttic misst es immer durchgehend.
+- **Blutsauerstoff den ganzen Tag messen** wirkt, wenn das Band es anbietet; das Verbindungsprotokoll sagt es. Sonst
+  miss ihn am Band selbst und tippe dann auf **Jetzt synchronisieren**, um den Wert zu holen. Die Herzfrequenz jede
+  Sekunde zu messen misst keinen Blutsauerstoff.
+- **Der Schlaf** kommt als leichter und tiefer Schlaf. Die feinere Schlafanalyse des Bands braucht Huawei Health und ist
+  hier nicht verfügbar.
+- **Benachrichtigungen** vom Telefon kommen nicht mehr auf das Band; das haben Gadgetbridge oder Huawei Health erledigt.
+- **GPS** wird nie live gesendet. Startest du auch am Band ein Training im Freien, kommt dessen Strecke mit der nächsten
+  Synchronisierung. Huawei Health schickt dem Band außerdem Satellitendaten, damit es seine Position schneller findet.
+  KinAttic hat sie nicht, deshalb kann das erste GPS-Signal am Band länger dauern.
+- **Verbindungsprotokoll kopieren** unten auf der Seite hilft herauszufinden, warum etwas nicht funktioniert.
+- Was vorher über Health Connect kam, bleibt, und Tage, Nächte und Trainings, die beide kennen, zählen einmal.
+
+Der Code für die Verbindung stammt aus dem Open-Source-Projekt Gadgetbridge (AGPL-3.0).

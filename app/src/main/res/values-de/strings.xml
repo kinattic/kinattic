@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_description">Kalorien von heute, Verbrauch, Gewicht und Woche</string>
+    <string name="widget_cover_description">KinAttic für das Außendisplay des Galaxy Z Flip</string>
+    <string name="open_content">Zu KinAttic hinzufügen</string>
+</resources>

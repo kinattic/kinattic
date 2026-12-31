@@ -1,0 +1,222 @@
+{
+  "format": "fittrack-pack",
+  "formatVersion": 1,
+  "id": "example-paired-sensor",
+  "version": 4,
+  "name": "Heart sensor with a pairing code",
+  "description": "A made-up heart rate sensor that shows how a plugin pairs a device by itself: a code on its screen, a key and encrypted readings.",
+  "author": "KinAttic",
+  "attribution": "The sensor does not exist. Copy this file for a device that pairs in a similar way.",
+  "content": {
+    "devices": [
+      {
+        "api": 10,
+        "name": "Heart sensor",
+        "models": ["A made-up sensor, to copy from"],
+        "marker": {
+          "key": "restingHeartRate",
+          "name": "Resting heart rate",
+          "unit": "bpm",
+          "min": 25,
+          "max": 120,
+          "normal": 60,
+          "decimals": 0,
+          "measurement": "RESTING_HEART_RATE"
+        },
+        "code": {
+          "find": {
+            "services": ["5f1c0000-3a7e-4b52-9d0e-2f6a7c1b8e00"]
+          },
+          "characteristics": {
+            "control": { "service": "5f1c0000-3a7e-4b52-9d0e-2f6a7c1b8e00", "characteristic": "5f1c0000-3a7e-4b52-9d0e-2f6a7c1b8e01" },
+            "data": { "service": "5f1c0000-3a7e-4b52-9d0e-2f6a7c1b8e00", "characteristic": "5f1c0000-3a7e-4b52-9d0e-2f6a7c1b8e02" }
+          },
+          "gives": ["HEART_RATE"],
+          "script": [
+            "// First time: the sensor sends 16 random bytes and shows a code. The code and those bytes make the key.",
+            "// Later: the sensor sends new random bytes and wants them back encrypted with that key.",
+            "var challenge = null;",
+            "var pairing = false;",
+            "",
+            "function onPair() {",
+            "  pairing = true;",
+            "  device.subscribe(\"control\");",
+            "  device.write(\"control\", [1]);",
+            "}",
+            "",
+            "function onAnswer(code) {",
+            "  if (!challenge) return;",
+            "  var key = bytes.sha256(bytes.text(code.trim()).concat(challenge)).slice(0, 16);",
+            "  device.remember(\"key\", bytes.hex(key));",
+            "  device.write(\"control\", [2].concat(bytes.aesEncrypt(key, challenge)));",
+            "}",
+            "",
+            "function onConnect() {",
+            "  pairing = false;",
+            "  if (!device.recall(\"key\")) return device.fail(\"Pair the sensor again\");",
+            "  device.subscribe(\"control\");",
+            "  device.write(\"control\", [3]);",
+            "}",
+            "",
+            "function key() { return bytes.from(device.recall(\"key\")); }",
+            "",
+            "function onNotify(from, p) {",
+            "  if (from === \"control\") onControl(p);",
+            "  else if (p.length === 16 && device.recall(\"key\")) onData(bytes.aesDecrypt(key(), p));",
+            "}",
+            "",
+            "function onControl(p) {",
+            "  if (p[0] === 1 && p.length === 17 && pairing) {",
+            "    challenge = p.slice(1);",
+            "    device.ask(\"Code on the sensor's screen\");",
+            "  } else if (p[0] === 2 && pairing) {",
+            "    if (p[1] === 0) device.paired();",
+            "    else device.fail(\"The code was not right\");",
+            "  } else if (p[0] === 3 && p.length === 17 && device.recall(\"key\")) {",
+            "    device.write(\"control\", [4].concat(bytes.aesEncrypt(key(), p.slice(1))));",
+            "  } else if (p[0] === 4) {",
+            "    if (p[1] === 0) device.subscribe(\"data\");",
+            "    else device.fail(\"Pair the sensor again\");",
+            "  }",
+            "}",
+            "",
+            "function onData(d) {",
+            "  // Kind 1 is the live heart rate, kind 2 the resting heart rate the sensor worked out overnight.",
+            "  if (d[0] === 1) device.sensor(\"HEART_RATE\", d[1]);",
+            "  else if (d[0] === 2 && d[1] >= 25 && d[1] <= 120) device.reading(d[1]);",
+            "}"
+          ],
+          "tests": [
+            {
+              "name": "pairing with the right code",
+              "steps": [
+                { "on": "pair" },
+                { "expect": "subscribe", "at": "control" },
+                { "expect": "write", "at": "control", "hex": "01" },
+                { "on": "notify", "at": "control", "hex": "01 A0 A1 A2 A3 A4 A5 A6 A7 A8 A9 AA AB AC AD AE AF" },
+                { "expect": "ask" },
+                { "on": "answer", "text": "4711" },
+                { "expect": "write", "at": "control", "hex": "02 24 1A 6A A4 50 8E 44 97 06 43 D4 27 45 58 CA BD" },
+                { "on": "notify", "at": "control", "hex": "02 00" },
+                { "expect": "paired" },
+                { "on": "connect" },
+                { "expect": "subscribe", "at": "control" },
+                { "expect": "write", "at": "control", "hex": "03" }
+              ]
+            },
+            {
+              "name": "a wrong code",
+              "steps": [
+                { "on": "pair" },
+                { "expect": "subscribe", "at": "control" },
+                { "expect": "write", "at": "control", "hex": "01" },
+                { "on": "notify", "at": "control", "hex": "02 01" },
+                { "expect": "fail" }
+              ]
+            },
+            {
+              "name": "connecting later",
+              "remembered": { "key": "facd61814b8ec77d01782c53548a7bf5" },
+              "steps": [
+                { "on": "connect" },
+                { "expect": "subscribe", "at": "control" },
+                { "expect": "write", "at": "control", "hex": "03" },
+                { "on": "notify", "at": "control", "hex": "03 10 11 12 13 14 15 16 17 18 19 1A 1B 1C 1D 1E 1F" },
+                { "expect": "write", "at": "control", "hex": "04 D1 69 64 D5 66 B2 08 1A AE E5 CE E5 01 CB 3F 5B" },
+                { "on": "notify", "at": "control", "hex": "04 00" },
+                { "expect": "subscribe", "at": "data" },
+                { "on": "notify", "at": "data", "hex": "93 B7 8E 47 7D 33 C3 E3 E4 54 AE 66 09 7F 09 CA" },
+                { "expect": "sensor", "metric": "HEART_RATE", "value": 142 },
+                { "on": "notify", "at": "data", "hex": "54 D9 41 B8 D1 46 A6 71 ED 5E 0E 64 9F 69 F1 3A" },
+                { "expect": "reading", "value": 58 }
+              ]
+            }
+          ]
+        },
+        "manualEntry": false,
+        "ui": {
+          "icon": "heart",
+          "colors": { "light": "#9B1FB0", "dark": "#E879F9" },
+          "homeCard": {
+            "stats": [
+              { "label": "Resting", "value": "latest", "unit": "bpm" },
+              { "label": "Month average", "value": "monthAverage", "unit": "bpm" }
+            ]
+          }
+        },
+        "guide": {
+          "en": [
+            "This plugin is a pattern for authors. The sensor it talks to does not exist, so there is nothing to pair at home.",
+            "",
+            "## What it shows",
+            "",
+            "- **Pairing with a code:** the sensor shows a code on its screen, KinAttic asks for it, and both make a key from it. The key",
+            "  is remembered, so the code is needed once.",
+            "- **Encrypted readings** of the resting heart rate, and a live heart rate for every workout.",
+            "- **Starting over:** when the sensor has forgotten the key, KinAttic asks to pair again.",
+            "",
+            "To write a plugin like it, copy the file and follow [the developer guide](plugin-api.md#code-for-a-devices-own-protocol)."
+          ],
+          "es-419": [
+            "Este plugin es un modelo para autores. El sensor con el que habla no existe, así que no hay nada que vincular en casa.",
+            "",
+            "## Qué muestra",
+            "",
+            "- **Vincular con un código:** el sensor muestra un código en su pantalla, KinAttic lo pide y los dos crean una clave con él. La",
+            "  clave se recuerda, así que el código se necesita una sola vez.",
+            "- **Lecturas cifradas** de la frecuencia en reposo, y una frecuencia cardíaca en vivo para todos los entrenamientos.",
+            "- **Empezar de nuevo:** cuando el sensor olvidó la clave, KinAttic pide vincularlo otra vez.",
+            "",
+            "Para escribir un plugin parecido, copia el archivo y sigue [la guía para desarrolladores](plugin-api.md#código-para-el-protocolo-propio-de-un-dispositivo)."
+          ],
+          "de": [
+            "Dieses Plugin ist eine Vorlage für Autoren. Den Sensor, mit dem es spricht, gibt es nicht, also ist zu Hause nichts zu koppeln.",
+            "",
+            "## Was es zeigt",
+            "",
+            "- **Koppeln mit einem Code:** Der Sensor zeigt einen Code auf seinem Display, KinAttic fragt danach, und beide bilden daraus einen",
+            "  Schlüssel. Er wird gemerkt, der Code ist also nur einmal nötig.",
+            "- **Verschlüsselte Messwerte** des Ruhepulses und eine Herzfrequenz live für jedes Training.",
+            "- **Von vorn anfangen:** Hat der Sensor den Schlüssel vergessen, bittet KinAttic darum, ihn neu zu koppeln.",
+            "",
+            "Um ein ähnliches Plugin zu schreiben, kopiere die Datei und folge [der Anleitung für Entwickler](plugin-api.md#code-für-das-eigene-protokoll-eines-geräts)."
+          ]
+        },
+        "prompt": {
+          "label": "Resting heart rate",
+          "about": "Resting heart rate from a chest sensor. Several beats above the month average can mean tiredness or illness.",
+          "stats": [
+            { "label": "Latest", "value": "latest", "unit": "bpm" },
+            { "label": "Month average", "value": "monthAverage", "unit": "bpm" }
+          ]
+        }
+      }
+    ]
+  },
+  "translations": {
+    "es-419": {
+      "Heart sensor with a pairing code": "Sensor cardíaco con código de vinculación",
+      "Heart sensor": "Sensor cardíaco",
+      "Resting heart rate": "Frecuencia cardíaca en reposo",
+      "Resting": "En reposo",
+      "Month average": "Promedio mensual",
+      "A made-up sensor, to copy from": "Un sensor inventado, para copiar",
+      "Code on the sensor's screen": "Código en la pantalla del sensor",
+      "The code was not right": "El código no es correcto",
+      "Pair the sensor again": "Vincula el sensor de nuevo",
+      "A made-up heart rate sensor that shows how a plugin pairs a device by itself: a code on its screen, a key and encrypted readings.": "Un sensor cardíaco inventado que muestra cómo un plugin vincula un dispositivo por sí mismo: un código en su pantalla, una clave y lecturas cifradas."
+    },
+    "de": {
+      "Heart sensor with a pairing code": "Herzsensor mit Kopplungscode",
+      "Heart sensor": "Herzsensor",
+      "Resting heart rate": "Ruhepuls",
+      "Resting": "Ruhe",
+      "Month average": "Monatsmittel",
+      "A made-up sensor, to copy from": "Ein erfundener Sensor als Vorlage",
+      "Code on the sensor's screen": "Code auf dem Display des Sensors",
+      "The code was not right": "Der Code war nicht richtig",
+      "Pair the sensor again": "Kopple den Sensor erneut",
+      "A made-up heart rate sensor that shows how a plugin pairs a device by itself: a code on its screen, a key and encrypted readings.": "Ein erfundener Herzsensor, der zeigt, wie ein Plugin ein Gerät selbst koppelt: ein Code auf dem Display, ein Schlüssel und verschlüsselte Messwerte."
+    }
+  }
+}

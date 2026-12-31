@@ -1,0 +1,148 @@
+{
+ "format": "fittrack-pack",
+ "formatVersion": 1,
+ "id": "rides-short",
+ "version": 1,
+ "name": "Short rides",
+ "description": "Five smart trainer workouts of 30 minutes or less, from tempo to hard intervals.",
+ "author": "FitTrack",
+ "content": {
+  "rideWorkouts": [
+   {
+    "id": "threshold_2x8",
+    "training_name": "Threshold 2x8",
+    "description": "Two 8-minute blocks right at your FTP, with 3 easy minutes between them. 30 min.",
+    "duration": 1800,
+    "phases": [
+     { "start": 0, "ftp_ratio": 0.5 },
+     { "start": 120, "ftp_ratio": 0.65 },
+     { "start": 240, "ftp_ratio": 0.8 },
+     { "start": 300, "ftp_ratio": 1.0 },
+     { "start": 780, "ftp_ratio": 0.5 },
+     { "start": 960, "ftp_ratio": 1.0 },
+     { "start": 1440, "ftp_ratio": 0.5 }
+    ]
+   },
+   {
+    "id": "short_30_30",
+    "training_name": "30/30 intervals",
+    "description": "Twelve times 30 seconds hard and 30 seconds easy, in two sets of six. 22 min.",
+    "duration": 1320,
+    "phases": [
+     { "start": 0, "ftp_ratio": 0.5 },
+     { "start": 120, "ftp_ratio": 0.65 },
+     { "start": 240, "ftp_ratio": 0.8 },
+     { "start": 300, "ftp_ratio": 1.2 },
+     { "start": 330, "ftp_ratio": 0.5 },
+     { "start": 360, "ftp_ratio": 1.2 },
+     { "start": 390, "ftp_ratio": 0.5 },
+     { "start": 420, "ftp_ratio": 1.2 },
+     { "start": 450, "ftp_ratio": 0.5 },
+     { "start": 480, "ftp_ratio": 1.2 },
+     { "start": 510, "ftp_ratio": 0.5 },
+     { "start": 540, "ftp_ratio": 1.2 },
+     { "start": 570, "ftp_ratio": 0.5 },
+     { "start": 600, "ftp_ratio": 1.2 },
+     { "start": 630, "ftp_ratio": 0.5 },
+     { "start": 780, "ftp_ratio": 1.2 },
+     { "start": 810, "ftp_ratio": 0.5 },
+     { "start": 840, "ftp_ratio": 1.2 },
+     { "start": 870, "ftp_ratio": 0.5 },
+     { "start": 900, "ftp_ratio": 1.2 },
+     { "start": 930, "ftp_ratio": 0.5 },
+     { "start": 960, "ftp_ratio": 1.2 },
+     { "start": 990, "ftp_ratio": 0.5 },
+     { "start": 1020, "ftp_ratio": 1.2 },
+     { "start": 1050, "ftp_ratio": 0.5 },
+     { "start": 1080, "ftp_ratio": 1.2 },
+     { "start": 1110, "ftp_ratio": 0.5 },
+     { "start": 1140, "ftp_ratio": 0.45 }
+    ]
+   },
+   {
+    "id": "minutes_5x1",
+    "training_name": "Five hard minutes",
+    "description": "Five 1-minute efforts at 115% FTP, each followed by an easy minute. 16 min.",
+    "duration": 960,
+    "phases": [
+     { "start": 0, "ftp_ratio": 0.5 },
+     { "start": 120, "ftp_ratio": 0.7 },
+     { "start": 240, "ftp_ratio": 1.15 },
+     { "start": 300, "ftp_ratio": 0.55 },
+     { "start": 360, "ftp_ratio": 1.15 },
+     { "start": 420, "ftp_ratio": 0.55 },
+     { "start": 480, "ftp_ratio": 1.15 },
+     { "start": 540, "ftp_ratio": 0.55 },
+     { "start": 600, "ftp_ratio": 1.15 },
+     { "start": 660, "ftp_ratio": 0.55 },
+     { "start": 720, "ftp_ratio": 1.15 },
+     { "start": 780, "ftp_ratio": 0.55 },
+     { "start": 840, "ftp_ratio": 0.45 }
+    ]
+   },
+   {
+    "id": "zone_ladder_30",
+    "training_name": "Zone ladder",
+    "description": "Up one zone at a time from easy to your FTP, then back down. 30 min.",
+    "duration": 1800,
+    "phases": [
+     { "start": 0, "ftp_ratio": 0.5 },
+     { "start": 180, "ftp_ratio": 0.6 },
+     { "start": 420, "ftp_ratio": 0.7 },
+     { "start": 720, "ftp_ratio": 0.8 },
+     { "start": 1020, "ftp_ratio": 0.9 },
+     { "start": 1260, "ftp_ratio": 1.0 },
+     { "start": 1380, "ftp_ratio": 0.7 },
+     { "start": 1560, "ftp_ratio": 0.5 }
+    ]
+   },
+   {
+    "id": "tempo_3x5",
+    "training_name": "Tempo 3x5",
+    "description": "Three 5-minute blocks at 85% FTP: brisk, but you can still talk. 30 min.",
+    "duration": 1800,
+    "phases": [
+     { "start": 0, "ftp_ratio": 0.5 },
+     { "start": 120, "ftp_ratio": 0.65 },
+     { "start": 240, "ftp_ratio": 0.8 },
+     { "start": 300, "ftp_ratio": 0.85 },
+     { "start": 600, "ftp_ratio": 0.5 },
+     { "start": 750, "ftp_ratio": 0.85 },
+     { "start": 1050, "ftp_ratio": 0.5 },
+     { "start": 1200, "ftp_ratio": 0.85 },
+     { "start": 1500, "ftp_ratio": 0.5 }
+    ]
+   }
+  ]
+ },
+ "translations": {
+  "es-419": {
+   "Threshold 2x8": "Umbral 2x8",
+   "Two 8-minute blocks right at your FTP, with 3 easy minutes between them. 30 min.": "Dos bloques de 8 minutos justo en tu FTP, con 3 minutos suaves entre ellos. 30 min.",
+   "30/30 intervals": "Intervalos 30/30",
+   "Twelve times 30 seconds hard and 30 seconds easy, in two sets of six. 22 min.": "Doce veces 30 segundos fuertes y 30 segundos suaves, en dos series de seis. 22 min.",
+   "Five hard minutes": "Cinco minutos fuertes",
+   "Five 1-minute efforts at 115% FTP, each followed by an easy minute. 16 min.": "Cinco esfuerzos de 1 minuto al 115% de FTP, cada uno seguido de un minuto suave. 16 min.",
+   "Zone ladder": "Escalera de zonas",
+   "Up one zone at a time from easy to your FTP, then back down. 30 min.": "Sube una zona a la vez, desde suave hasta tu FTP, y vuelve a bajar. 30 min.",
+   "Tempo 3x5": "Tempo 3x5",
+   "Three 5-minute blocks at 85% FTP: brisk, but you can still talk. 30 min.": "Tres bloques de 5 minutos al 85% de FTP: a buen ritmo, pero todavía puedes hablar. 30 min.",
+   "Short rides": "Rodadas cortas",
+   "Five smart trainer workouts of 30 minutes or less, from tempo to hard intervals.": "Cinco entrenamientos para rodillo inteligente de 30 minutos o menos, de tempo a intervalos fuertes."
+  },
+  "de": {
+   "Threshold 2x8": "Schwelle 2x8",
+   "Two 8-minute blocks right at your FTP, with 3 easy minutes between them. 30 min.": "Zwei 8-Minuten-Blöcke genau an deiner FTP, mit 3 lockeren Minuten dazwischen. 30 min.",
+   "30/30 intervals": "30/30-Intervalle",
+   "Twelve times 30 seconds hard and 30 seconds easy, in two sets of six. 22 min.": "Zwölfmal 30 Sekunden hart und 30 Sekunden locker, in zwei Serien zu je sechs. 22 min.",
+   "Five hard minutes": "Fünf harte Minuten",
+   "Five 1-minute efforts at 115% FTP, each followed by an easy minute. 16 min.": "Fünf 1-Minuten-Belastungen bei 115 % FTP, jeweils gefolgt von einer lockeren Minute. 16 min.",
+   "Zone ladder": "Zonenleiter",
+   "Up one zone at a time from easy to your FTP, then back down. 30 min.": "Zone für Zone von locker bis zu deiner FTP hinauf und wieder hinunter. 30 min.",
+   "Tempo 3x5": "Tempo 3x5",
+   "Three 5-minute blocks at 85% FTP: brisk, but you can still talk. 30 min.": "Drei 5-Minuten-Blöcke bei 85 % FTP: zügig, aber du kannst noch reden. 30 min.",
+   "Short rides": "Kurze Fahrten",
+   "Five smart trainer workouts of 30 minutes or less, from tempo to hard intervals.": "Fünf Workouts für den Smart Trainer mit höchstens 30 Minuten, von Tempo bis zu harten Intervallen."
+  }
+ }
+}

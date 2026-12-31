@@ -1,0 +1,224 @@
+{
+ "format": "fittrack-pack",
+ "formatVersion": 1,
+ "id": "full-body-rest-day",
+ "version": 4,
+ "name": "Full body for rest days",
+ "description": "Twelve exercises in about 1 hour and 10 minutes. Compound movements with low weight, mainly with kettlebells and bands, core in between, and 45 seconds of rest.",
+ "author": "KinAttic",
+ "content": {
+  "routines": [
+   {
+    "id": "full-body-rest-day-v3",
+    "name": "Full body for rest days",
+    "notes": "This is for a rest day, so use low weight: at the end of a set you should still have 3 to 4 reps in reserve. Start with a few slow squats without weight. Lunge: do the reps on each side. Around the body: 10 circles each way. If you are still sore, do one set less of each exercise.",
+    "exercises": [
+     {
+      "exerciseId": "kb_goblet_squat",
+      "restSeconds": 45,
+      "sets": [
+       {
+        "reps": 15
+       },
+       {
+        "reps": 15
+       },
+       {
+        "reps": 15
+       },
+       {
+        "reps": 15
+       }
+      ]
+     },
+     {
+      "exerciseId": "band_row",
+      "restSeconds": 45,
+      "sets": [
+       {
+        "reps": 20
+       },
+       {
+        "reps": 20
+       },
+       {
+        "reps": 20
+       },
+       {
+        "reps": 20
+       }
+      ]
+     },
+     {
+      "exerciseId": "captains_chair_raise",
+      "restSeconds": 45,
+      "sets": [
+       {
+        "reps": 12
+       },
+       {
+        "reps": 12
+       }
+      ]
+     },
+     {
+      "exerciseId": "kb_swing",
+      "restSeconds": 45,
+      "sets": [
+       {
+        "reps": 20
+       },
+       {
+        "reps": 20
+       },
+       {
+        "reps": 20
+       },
+       {
+        "reps": 20
+       }
+      ]
+     },
+     {
+      "exerciseId": "chest_press_band",
+      "restSeconds": 45,
+      "sets": [
+       {
+        "reps": 20
+       },
+       {
+        "reps": 20
+       },
+       {
+        "reps": 20
+       },
+       {
+        "reps": 20
+       }
+      ]
+     },
+     {
+      "exerciseId": "kb_around_body",
+      "restSeconds": 45,
+      "sets": [
+       {
+        "reps": 20
+       },
+       {
+        "reps": 20
+       }
+      ]
+     },
+     {
+      "exerciseId": "kb_lunge",
+      "restSeconds": 45,
+      "sets": [
+       {
+        "reps": 10
+       },
+       {
+        "reps": 10
+       },
+       {
+        "reps": 10
+       },
+       {
+        "reps": 10
+       }
+      ]
+     },
+     {
+      "exerciseId": "pull_up_band",
+      "restSeconds": 45,
+      "sets": [
+       {
+        "reps": 10
+       },
+       {
+        "reps": 10
+       },
+       {
+        "reps": 10
+       },
+       {
+        "reps": 10
+       }
+      ]
+     },
+     {
+      "exerciseId": "plank",
+      "restSeconds": 45,
+      "sets": [
+       {
+        "durationS": 45
+       },
+       {
+        "durationS": 45
+       }
+      ]
+     },
+     {
+      "exerciseId": "kb_sumo_high_pull",
+      "restSeconds": 45,
+      "sets": [
+       {
+        "reps": 15
+       },
+       {
+        "reps": 15
+       },
+       {
+        "reps": 15
+       },
+       {
+        "reps": 15
+       }
+      ]
+     },
+     {
+      "exerciseId": "superman",
+      "restSeconds": 45,
+      "sets": [
+       {
+        "durationS": 30
+       },
+       {
+        "durationS": 30
+       }
+      ]
+     },
+     {
+      "exerciseId": "kb_thruster",
+      "restSeconds": 45,
+      "sets": [
+       {
+        "reps": 12
+       },
+       {
+        "reps": 12
+       },
+       {
+        "reps": 12
+       },
+       {
+        "reps": 12
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "translations": {
+  "es-419": {
+   "Full body for rest days": "Cuerpo completo para días de descanso",
+   "Twelve exercises in about 1 hour and 10 minutes. Compound movements with low weight, mainly with kettlebells and bands, core in between, and 45 seconds of rest.": "Doce ejercicios en cerca de 1 hora y 10 minutos. Movimientos compuestos con poco peso, sobre todo con pesas rusas y bandas, core entre medio y 45 segundos de descanso.",
+   "This is for a rest day, so use low weight: at the end of a set you should still have 3 to 4 reps in reserve. Start with a few slow squats without weight. Lunge: do the reps on each side. Around the body: 10 circles each way. If you are still sore, do one set less of each exercise.": "Es para un día de descanso, así que usa poco peso: al final de cada serie deberías tener todavía 3 o 4 repeticiones de reserva. Empieza con unas sentadillas lentas sin peso. Zancada: haz las repeticiones por cada lado. Pesa rusa alrededor del cuerpo: 10 vueltas en cada dirección. Si todavía te duelen los músculos, haz una serie menos de cada ejercicio."
+  },
+  "de": {
+   "Full body for rest days": "Ganzkörper für Ruhetage",
+   "Twelve exercises in about 1 hour and 10 minutes. Compound movements with low weight, mainly with kettlebells and bands, core in between, and 45 seconds of rest.": "Zwölf Übungen in etwa 1 Stunde und 10 Minuten. Grundübungen mit wenig Gewicht, vor allem mit Kettlebells und Bändern, dazwischen Core, und 45 Sekunden Pause.",
+   "This is for a rest day, so use low weight: at the end of a set you should still have 3 to 4 reps in reserve. Start with a few slow squats without weight. Lunge: do the reps on each side. Around the body: 10 circles each way. If you are still sore, do one set less of each exercise.": "Das ist für einen Ruhetag, also nimm wenig Gewicht: Am Ende eines Satzes sollten noch 3 bis 4 Wiederholungen möglich sein. Beginne mit ein paar langsamen Kniebeugen ohne Gewicht. Ausfallschritt: die Wiederholungen auf jeder Seite machen. Kettlebell um den Körper: 10 Kreise in jede Richtung. Wenn du noch Muskelkater hast, mach bei jeder Übung einen Satz weniger."
+  }
+ }
+}

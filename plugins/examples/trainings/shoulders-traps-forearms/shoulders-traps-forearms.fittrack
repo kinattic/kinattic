@@ -1,0 +1,254 @@
+{
+ "format": "fittrack-pack",
+ "formatVersion": 1,
+ "id": "shoulders-traps-forearms",
+ "version": 4,
+ "name": "Shoulders, traps and forearms",
+ "description": "Shoulders, traps and forearms with 4 sets, and core and small muscles in between with 2: calves, rotator cuff, hips and neck. 45 seconds of rest.",
+ "author": "KinAttic",
+ "content": {
+  "routines": [
+   {
+    "id": "shoulders-traps-forearms-v3",
+    "name": "Shoulders, traps and forearms",
+    "notes": "Start with an easy set of presses to warm up. Pick weights that leave 1 to 2 reps in reserve, and add weight once you reach every rep. Keep the Y raise, the band rotation and the neck hold light. Band walk: 10 steps to each side. Russian twist: 20 turns in total. Around the body: 10 circles each way. Neck hold: 20 seconds to the front, then 20 seconds to the back.",
+    "exercises": [
+     {
+      "exerciseId": "shoulder_press_db",
+      "restSeconds": 45,
+      "sets": [
+       {
+        "reps": 10
+       },
+       {
+        "reps": 10
+       },
+       {
+        "reps": 10
+       },
+       {
+        "reps": 10
+       }
+      ]
+     },
+     {
+      "exerciseId": "standing_calf_raise",
+      "restSeconds": 45,
+      "sets": [
+       {
+        "reps": 15
+       },
+       {
+        "reps": 15
+       }
+      ]
+     },
+     {
+      "exerciseId": "lateral_raise_db",
+      "restSeconds": 45,
+      "sets": [
+       {
+        "reps": 12
+       },
+       {
+        "reps": 12
+       },
+       {
+        "reps": 12
+       },
+       {
+        "reps": 12
+       }
+      ]
+     },
+     {
+      "exerciseId": "lying_leg_raise",
+      "restSeconds": 45,
+      "sets": [
+       {
+        "reps": 15
+       },
+       {
+        "reps": 15
+       }
+      ]
+     },
+     {
+      "exerciseId": "face_pull",
+      "restSeconds": 45,
+      "sets": [
+       {
+        "reps": 15
+       },
+       {
+        "reps": 15
+       },
+       {
+        "reps": 15
+       },
+       {
+        "reps": 15
+       }
+      ]
+     },
+     {
+      "exerciseId": "kb_around_body",
+      "restSeconds": 45,
+      "sets": [
+       {
+        "reps": 20
+       },
+       {
+        "reps": 20
+       }
+      ]
+     },
+     {
+      "exerciseId": "external_rotation_band",
+      "restSeconds": 45,
+      "sets": [
+       {
+        "reps": 15
+       },
+       {
+        "reps": 15
+       }
+      ]
+     },
+     {
+      "exerciseId": "y_raise_cable",
+      "restSeconds": 45,
+      "sets": [
+       {
+        "reps": 12
+       },
+       {
+        "reps": 12
+       },
+       {
+        "reps": 12
+       },
+       {
+        "reps": 12
+       }
+      ]
+     },
+     {
+      "exerciseId": "lateral_band_walk",
+      "restSeconds": 45,
+      "sets": [
+       {
+        "reps": 20
+       },
+       {
+        "reps": 20
+       }
+      ]
+     },
+     {
+      "exerciseId": "shrug_bb",
+      "restSeconds": 45,
+      "sets": [
+       {
+        "reps": 12
+       },
+       {
+        "reps": 12
+       },
+       {
+        "reps": 12
+       },
+       {
+        "reps": 12
+       }
+      ]
+     },
+     {
+      "exerciseId": "kb_russian_twist",
+      "restSeconds": 45,
+      "sets": [
+       {
+        "reps": 20
+       },
+       {
+        "reps": 20
+       }
+      ]
+     },
+     {
+      "exerciseId": "reverse_curl_ez",
+      "restSeconds": 45,
+      "sets": [
+       {
+        "reps": 12
+       },
+       {
+        "reps": 12
+       },
+       {
+        "reps": 12
+       },
+       {
+        "reps": 12
+       }
+      ]
+     },
+     {
+      "exerciseId": "superman",
+      "restSeconds": 45,
+      "sets": [
+       {
+        "durationS": 30
+       },
+       {
+        "durationS": 30
+       }
+      ]
+     },
+     {
+      "exerciseId": "neck_isometric_front",
+      "restSeconds": 45,
+      "sets": [
+       {
+        "durationS": 40
+       },
+       {
+        "durationS": 40
+       }
+      ]
+     },
+     {
+      "exerciseId": "wrist_curl_bb",
+      "restSeconds": 45,
+      "sets": [
+       {
+        "reps": 15
+       },
+       {
+        "reps": 15
+       },
+       {
+        "reps": 15
+       },
+       {
+        "reps": 15
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "translations": {
+  "es-419": {
+   "Shoulders, traps and forearms": "Hombros, trapecio y antebrazos",
+   "Shoulders, traps and forearms with 4 sets, and core and small muscles in between with 2: calves, rotator cuff, hips and neck. 45 seconds of rest.": "Hombros, trapecio y antebrazos con 4 series, y core y músculos pequeños entre medio con 2: pantorrillas, manguito rotador, cadera y cuello. 45 segundos de descanso.",
+   "Start with an easy set of presses to warm up. Pick weights that leave 1 to 2 reps in reserve, and add weight once you reach every rep. Keep the Y raise, the band rotation and the neck hold light. Band walk: 10 steps to each side. Russian twist: 20 turns in total. Around the body: 10 circles each way. Neck hold: 20 seconds to the front, then 20 seconds to the back.": "Calienta con una serie fácil de press. Elige pesos que te dejen 1 o 2 repeticiones de reserva y sube el peso cuando completes todas las repeticiones. Haz con poca carga la elevación en Y, la rotación con banda y el isométrico de cuello. Pasos con banda: 10 pasos a cada lado. Giro ruso: 20 giros en total. Pesa rusa alrededor del cuerpo: 10 vueltas en cada dirección. Cuello: 20 segundos hacia adelante y luego 20 segundos hacia atrás."
+  },
+  "de": {
+   "Shoulders, traps and forearms": "Schultern, Trapez und Unterarme",
+   "Shoulders, traps and forearms with 4 sets, and core and small muscles in between with 2: calves, rotator cuff, hips and neck. 45 seconds of rest.": "Schultern, Trapez und Unterarme mit 4 Sätzen, dazwischen Core und kleine Muskeln mit 2: Waden, Rotatorenmanschette, Hüfte und Nacken. 45 Sekunden Pause.",
+   "Start with an easy set of presses to warm up. Pick weights that leave 1 to 2 reps in reserve, and add weight once you reach every rep. Keep the Y raise, the band rotation and the neck hold light. Band walk: 10 steps to each side. Russian twist: 20 turns in total. Around the body: 10 circles each way. Neck hold: 20 seconds to the front, then 20 seconds to the back.": "Wärm dich mit einem leichten Satz Schulterdrücken auf. Wähle Gewichte, bei denen noch 1 bis 2 Wiederholungen möglich wären, und steigere sie, sobald du alle Wiederholungen schaffst. Y-Heben, Außenrotation mit Band und die Nackenübung bleiben leicht. Schritte mit Band: 10 Schritte zu jeder Seite. Russian Twist: insgesamt 20 Drehungen. Kettlebell um den Körper: 10 Kreise in jede Richtung. Nacken: 20 Sekunden nach vorne, dann 20 Sekunden nach hinten."
+  }
+ }
+}

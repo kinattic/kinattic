@@ -1,0 +1,39 @@
+{
+ "format": "fittrack-pack",
+ "formatVersion": 1,
+ "id": "exercise-sources-standard",
+ "version": 1,
+ "name": "Exercise sources",
+ "description": "Free public exercise databases that the exercise search looks in.",
+ "author": "FitTrack",
+ "content": {
+  "exerciseSources": [
+   {
+    "id": "free-exercise-db",
+    "name": "Free Exercise DB",
+    "kind": "LIST",
+    "address": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/dist/exercises.json"
+   },
+   {
+    "id": "wger",
+    "name": "wger",
+    "kind": "WGER",
+    "address": "https://wger.de"
+   }
+  ]
+ },
+ "translations": {
+  "es-419": {
+   "Exercise sources": "Fuentes de ejercicios",
+   "Free public exercise databases that the exercise search looks in.": "Bases de datos de ejercicios públicas y gratuitas donde busca el buscador de ejercicios.",
+   "Free Exercise DB": "Free Exercise DB",
+   "wger": "wger"
+  },
+  "de": {
+   "Exercise sources": "Übungsquellen",
+   "Free public exercise databases that the exercise search looks in.": "Freie öffentliche Übungsdatenbanken, die die Übungssuche durchsucht.",
+   "Free Exercise DB": "Free Exercise DB",
+   "wger": "wger"
+  }
+ }
+}

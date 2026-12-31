@@ -1,0 +1,6 @@
+{
+  "kind": "fixed",
+  "en": "A GPS route from the Huawei band that came in incomplete (at the wrong place and time) is left out instead of showing a blank map; the band's steps and speeds count instead. Install the new Huawei band plugin file for this.",
+  "es-419": "Una ruta GPS de la pulsera Huawei que llegó incompleta (en el lugar y la hora equivocados) se descarta en lugar de mostrar un mapa vacío; cuentan los pasos y velocidades de la pulsera. Para esto, instala el nuevo archivo del plugin Huawei.",
+  "de": "Eine GPS-Route vom Huawei-Band, die unvollständig ankam (falscher Ort und falsche Zeit), wird weggelassen statt eine leere Karte zu zeigen; stattdessen zählen Schritte und Tempo des Bands. Installiere dafür die neue Plugin-Datei für das Huawei-Band."
+}

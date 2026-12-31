@@ -1,0 +1,222 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+package app.fittrack.watches.zepp
+
+import app.fittrack.watches.PretendDevice
+import nodomain.freeyourgadget.gadgetbridge.util.ECDH_B163
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
+import java.time.LocalDateTime
+import java.time.ZoneOffset
+import java.util.zip.CRC32
+import javax.crypto.Cipher
+import javax.crypto.spec.SecretKeySpec
+
+/**
+ * A pretend Zepp OS watch: the other side of the protocol as Gadgetbridge knows it, so pairing, the key exchange,
+ * the encrypted chunks, fetching and live heart rate can be tried without one. Its key exchange is Gadgetbridge's own
+ * (ECDH_B163.java), so it also checks the plugin's.
+ */
+class FakeZepp(
+    val authKey: ByteArray = AUTH_KEY.unhex(),
+    private val privateKey: ByteArray = ByteArray(24) { (0x40 + it).toByte() },
+    private val random: ByteArray = ByteArray(16) { (0xA0 + it).toByte() },
+    /** Bytes of a notification. */
+    private val packet: Int = 100,
+    /** Endpoints the watch wants encrypted. */
+    private val encrypted: Set<Int> = setOf(HEART, BATTERY),
+    /** Says nothing at all to the key exchange. */
+    private val silent: Boolean = false,
+) : PretendDevice {
+    override val outbox = ArrayDeque<ByteArray>()
+    override val sent = ArrayDeque<Pair<String, ByteArray>>()
+
+    var session: ByteArray? = null
+        private set
+    private var sequenceIn = 0L
+    var loggedIn = false
+        private set
+    var refused = 0
+        private set
+    /** Messages that came unencrypted although the watch wants them encrypted, or with a wrong running number or sum. */
+    val rejected = ArrayList<String>()
+    val heartModes = ArrayList<Int>()
+    var time: ByteArray? = null
+        private set
+    var battery = 64
+    /** What was asked for and when: kind to the time asked from. */
+    val fetches = ArrayList<Pair<Int, Long>>()
+    /** Kind to 1 (copied, may forget) or 9 (keep). */
+    val acks = ArrayList<Pair<Int, Int>>()
+    val chunkAcks = ArrayList<Int>()
+
+    /** What it has, by kind: blocks of data and when each begins. */
+    val stored = HashMap<Int, MutableList<Pair<Long, ByteArray>>>()
+
+    private var handleOut = 0
+    private var incoming: Incoming? = null
+    private var fetching: Pair<Int, Pair<Long, ByteArray>?>? = null
+
+    private class Incoming(val handle: Int, val length: Int, val endpoint: Int, val secure: Boolean) { val data = java.io.ByteArrayOutputStream() }
+
+    override fun receive(p: ByteArray) = receive("write", p)
+
+    override fun receive(at: String, p: ByteArray) {
+        when (at) {
+            "write" -> chunk(p)
+            "read" -> if (p.size == 5 && p[0] == 4.toByte()) chunkAcks += p[4].toInt()
+            "fetch" -> fetch(p)
+            "time" -> time = p
+        }
+    }
+
+    override fun read(at: String): ByteArray? = when (at) {
+        "name" -> "Amazfit Active Max".toByteArray()
+        "software" -> "3.18.5.1".toByteArray()
+        else -> null
+    }
+
+    /** Live heart rate, as the standard heart rate characteristic sends it. */
+    fun beat(bpm: Int) { sent += "heart" to byteArrayOf(0, bpm.toByte()) }
+
+    private fun chunk(p: ByteArray) {
+        require(p[0] == 3.toByte()) { "not a chunk" }
+        val flags = p[1].toInt()
+        val handle = p[3].toInt() and 255
+        if (flags and 1 != 0) {
+            incoming = Incoming(handle, le(p, 5, 4).toInt(), le(p, 9, 2).toInt(), flags and 8 != 0)
+            incoming!!.data.write(p, 11, p.size - 11)
+        } else {
+            check(incoming?.handle == handle) { "a chunk of another message" }
+            incoming!!.data.write(p, 5, p.size - 5)
+        }
+        if (flags and 2 == 0) return
+        val m = incoming!!
+        incoming = null
+        var body = m.data.toByteArray()
+        if (m.secure) {
+            val plain = aes(Cipher.DECRYPT_MODE, key(m.handle), body)
+            val seq = le(plain, m.length, 4)
+            val sum = le(plain, m.length + 4, 4)
+            val crc = CRC32().apply { update(plain, 0, m.length + 4) }.value
+            if (seq != sequenceIn || sum != crc) { rejected += "endpoint %04x: number %d (expected %d), sum ok %b".format(m.endpoint, seq, sequenceIn, sum == crc); return }
+            sequenceIn = (sequenceIn + 1) and 0xFFFFFFFFL
+            body = plain.copyOf(m.length)
+        } else if (m.endpoint in encrypted && loggedIn) {
+            rejected += "endpoint %04x unencrypted".format(m.endpoint)
+            return
+        }
+        handle(m.endpoint, body)
+    }
+
+    private fun handle(endpoint: Int, b: ByteArray) {
+        if (endpoint == AUTH) return auth(b)
+        if (!loggedIn) return
+        when (endpoint) {
+            CONNECTION -> if (b[0] == 1.toByte()) send(CONNECTION, byteArrayOf(2) + le16(244))
+            BATTERY -> if (b[0] == 3.toByte()) send(BATTERY, byteArrayOf(4, 0, battery.toByte()) + ByteArray(18))
+            SERVICES -> if (b[0] == 3.toByte()) {
+                val list = listOf(CONNECTION, HEART, BATTERY, AUTH)
+                send(SERVICES, byteArrayOf(4) + le16(list.size) + list.flatMap { le16(it).toList() + (if (it in encrypted) 1 else 0).toByte() }.toByteArray())
+            }
+            HEART -> if (b[0] == 4.toByte()) { heartModes += b[1].toInt(); send(HEART, byteArrayOf(5, 0)) }
+        }
+    }
+
+    private fun auth(b: ByteArray) {
+        if (silent) return
+        if (b[0] == 4.toByte() && b.size == 52) {
+            val theirs = b.copyOfRange(4, 52)
+            val shared = ECDH_B163.ecdh_generate_shared(privateKey.clone(), theirs) ?: return send(AUTH, byteArrayOf(0x10, 4, 0x25))
+            sequenceIn = le(shared, 0, 4)
+            session = ByteArray(16) { (shared[it + 8].toInt() xor authKey[it].toInt()).toByte() }
+            send(AUTH, byteArrayOf(0x10, 4, 1) + random + ECDH_B163.ecdh_generate_public(privateKey.clone()))
+        } else if (b[0] == 5.toByte() && b.size == 33 && session != null) {
+            val ok = b.copyOfRange(1, 17).contentEquals(aes(Cipher.ENCRYPT_MODE, authKey, random)) &&
+                b.copyOfRange(17, 33).contentEquals(aes(Cipher.ENCRYPT_MODE, session!!, random))
+            if (ok) loggedIn = true else refused++
+            send(AUTH, byteArrayOf(0x10, 5, if (ok) 1 else 0x25))
+        }
+    }
+
+    /** A message in chunks, encrypted when the endpoint is; the last chunk asks for an ack, as Gadgetbridge's does. */
+    private fun send(endpoint: Int, data: ByteArray) {
+        handleOut = (handleOut + 1) and 255
+        val secure = endpoint in encrypted && session != null && loggedIn
+        var body = data
+        if (secure) {
+            var plain = data + le32(7L) // its own running number, which the phone doesn't check
+            plain += le32(CRC32().apply { update(plain) }.value)
+            plain = plain.copyOf((plain.size + 15) / 16 * 16)
+            body = aes(Cipher.ENCRYPT_MODE, key(handleOut), plain)
+        }
+        var at = 0
+        var count = 0
+        while (at < body.size) {
+            val head = if (count == 0) 11 else 5
+            val n = minOf(body.size - at, packet - head)
+            val last = at + n >= body.size
+            val flags = (if (secure) 8 else 0) or (if (count == 0) 1 else 0) or (if (last) 6 else 0)
+            var p = byteArrayOf(3, flags.toByte(), 0, handleOut.toByte(), count.toByte())
+            if (count == 0) p += le32(data.size.toLong()) + le16(endpoint)
+            sent += "read" to p + body.copyOfRange(at, at + n)
+            at += n
+            count++
+        }
+    }
+
+    private fun fetch(p: ByteArray) {
+        when (p[0].toInt()) {
+            1 -> {
+                val kind = p[1].toInt() and 255
+                val since = time(p, 2)
+                fetches += kind to since
+                val block = stored[kind]?.firstOrNull { it.first >= since - 59 }
+                fetching = kind to block
+                val start = block?.first ?: since
+                sent += "fetch" to byteArrayOf(0x10, 1, 1) + le32((block?.second?.size ?: 0).toLong()) + timeBytes(start)
+            }
+            2 -> {
+                val block = fetching?.second ?: return
+                block.second.toList().chunked(packet - 1).forEachIndexed { i, part -> sent += "data" to byteArrayOf(i.toByte()) + part.toByteArray() }
+                sent += "fetch" to byteArrayOf(0x10, 2, 1) + le32(CRC32().apply { update(block.second) }.value)
+            }
+            3 -> {
+                val (kind, block) = fetching ?: return
+                acks += kind to p[1].toInt()
+                if (p[1] == 1.toByte() && block != null) stored[kind]?.remove(block)
+                fetching = null
+                sent += "fetch" to byteArrayOf(0x10, 3, 1)
+            }
+        }
+    }
+
+    private fun key(handle: Int) = ByteArray(16) { (session!![it].toInt() xor handle).toByte() }
+
+    companion object {
+        const val SERVICES = 0x0000
+        const val CONNECTION = 0x0015
+        const val HEART = 0x001D
+        const val BATTERY = 0x0029
+        const val AUTH = 0x0082
+        const val AUTH_KEY = "0123456789abcdef0123456789abcdef"
+
+        fun aes(mode: Int, key: ByteArray, data: ByteArray): ByteArray =
+            Cipher.getInstance("AES/ECB/NoPadding").apply { init(mode, SecretKeySpec(key, "AES")) }.doFinal(data)
+
+        fun le(b: ByteArray, at: Int, n: Int): Long { var v = 0L; for (i in n - 1 downTo 0) v = v * 256 + (b[at + i].toLong() and 255); return v }
+        fun le16(v: Int) = byteArrayOf(v.toByte(), (v shr 8).toByte())
+        fun le32(v: Long) = ByteBuffer.allocate(4).order(ByteOrder.LITTLE_ENDIAN).putInt(v.toInt()).array()
+
+        /** The watch's own date and time and its offset in quarter hours; tests run in UTC. */
+        fun timeBytes(t: Long): ByteArray {
+            val d = LocalDateTime.ofEpochSecond(t, 0, ZoneOffset.UTC)
+            return le16(d.year) + byteArrayOf(d.monthValue.toByte(), d.dayOfMonth.toByte(), d.hour.toByte(), d.minute.toByte(), d.second.toByte(), 0)
+        }
+
+        fun time(b: ByteArray, at: Int): Long =
+            LocalDateTime.of(le(b, at, 2).toInt(), b[at + 2].toInt(), b[at + 3].toInt(), b[at + 4].toInt(), b[at + 5].toInt(), b[at + 6].toInt())
+                .toEpochSecond(ZoneOffset.UTC) - b[at + 7] * 900L
+    }
+}
+
+internal fun String.unhex(): ByteArray = filterNot { it.isWhitespace() }.chunked(2).map { it.toInt(16).toByte() }.toByteArray()

@@ -1,0 +1,194 @@
+name: Build and publish APK
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  # 400 ahead of the run number: above every APK built by hand before this repository (last 0.1.380). Worked out in each job.
+  VERSION_OFFSET: 400
+  CHECKS: >-
+    python3 tools/check_private.py --all &&
+    python3 tools/build_user_guide.py --check &&
+    python3 tools/build_content_catalog.py --check &&
+    python3 tools/build_watch_plugins.py --check
+  TESTS: >-
+    :content:test :plugin-kit:test :shared:core:test :plugins:smarttrainer:core:test :plugins:nutrition:core:test
+    :plugins:homegym:core:test :plugins:scale:core:test :plugins:planner:core:test :shared:fit:test
+    :plugins:watches:test :plugins:run:core:test :plugins:bikeride:core:test :insights:test
+    :app:testReleaseUnitTest :app:lintVitalRelease -PtestBuildType=release
+
+# On main the release comes out as soon as the app is compiled; the tests run after that, on a second machine.
+# Failed tests don't stop the release, they are written on it.
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    concurrency:
+      group: apk-${{ github.ref }}
+      # On main a build always finishes, so frequent pushes can't keep every release from coming out.
+      # The newest push waits for it and replaces any other that waits.
+      cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+    steps:
+      # With the history, to tell what changed since the release before.
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - uses: android-actions/setup-android@v4
+        with:
+          packages: "platforms;android-37.2 build-tools;37.0.0 platform-tools"
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      - name: Pick the version
+        run: echo "VERSION_CODE=$((GITHUB_RUN_NUMBER + VERSION_OFFSET))" >> "$GITHUB_ENV"
+
+      # A versioned release (tag) is the one release that waits for the tests.
+      - name: Test before a versioned release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          PRIVATE_WORDS: ${{ secrets.PRIVATE_WORDS }}
+        run: ${{ env.CHECKS }} && ./gradlew ${{ env.TESTS }} -PversionCode=${{ env.VERSION_CODE }}
+
+      # The key the APKs are signed with comes from the repository's secrets (Settings › Secrets and variables › Actions).
+      - name: Signing key
+        env:
+          KEYSTORE: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE" ] || [ -z "$STORE_PASSWORD" ] || [ -z "$KEY_ALIAS" ] || [ -z "$KEY_PASSWORD" ]; then
+            echo "::error::The signing key is missing from the repository's secrets"; exit 1
+          fi
+          dir="$RUNNER_TEMP/signing"; mkdir -p "$dir"
+          echo "$KEYSTORE" | base64 -d > "$dir/fittrack.keystore"
+          printf 'storeFile=fittrack.keystore\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' "$STORE_PASSWORD" "$KEY_ALIAS" "$KEY_PASSWORD" > "$dir/signing.properties"
+          echo "FITTRACK_SIGNING=$dir/signing.properties" >> "$GITHUB_ENV"
+
+      # The lint check of a release build runs with the tests instead.
+      - name: Build
+        run: ./gradlew :app:assembleRelease -x :app:lintVitalRelease -PtestBuildType=release -PversionCode=${{ env.VERSION_CODE }}
+
+      - name: Name the APK
+        id: apk
+        run: |
+          name="fittrack-0.1.${{ env.VERSION_CODE }}-${GITHUB_SHA::7}.apk"
+          cp app/build/outputs/apk/release/app-release.apk "$name"
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+
+      # Only for builds that publish no release: stored files count against the 0.5 GB of Actions storage of
+      # the free plan. A full storage must not fail the build.
+      - name: Keep the APK of a test build
+        if: github.ref != 'refs/heads/main' && !startsWith(github.ref, 'refs/tags/v')
+        continue-on-error: true
+        uses: actions/upload-artifact@v7
+        with:
+          retention-days: 3
+          name: ${{ steps.apk.outputs.name }}
+          path: ${{ steps.apk.outputs.name }}
+
+      # Every push to main replaces the rolling "latest" pre-release.
+      - name: Publish latest build
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # What's new since the release this one replaces, which names its commit. A release without it is better than none.
+          before=$(gh release view latest --json body --jq .body | sed -nE 's/^Built from ([0-9a-f]{7,40})\..*/\1/p' | head -n 1) || before=""
+          {
+            echo "Built from ${GITHUB_SHA::7}. Install on Android: open this page on the phone and tap the APK. The tests are still running."
+            echo
+            python3 tools/release_notes.py "$before" || true
+          } > "$RUNNER_TEMP/notes.md"
+          gh release delete latest --cleanup-tag --yes || true
+          # GitHub refuses a tag on a commit whose workflow files differ from main's, which happens when
+          # they were changed while this ran. Then the tag goes on main, so that there is always a release.
+          publish() {
+            gh release create latest "${{ steps.apk.outputs.name }}" \
+              --prerelease \
+              --title "Latest build (0.1.${{ env.VERSION_CODE }})" \
+              --notes-file "$RUNNER_TEMP/notes.md" \
+              "$@"
+          }
+          publish --target "$GITHUB_SHA" || publish --target main
+
+      # Pushing a tag like v0.2.0 makes a versioned release.
+      - name: Publish tagged release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" "${{ steps.apk.outputs.name }}" --generate-notes
+
+  test:
+    needs: build
+    if: ${{ !startsWith(github.ref, 'refs/tags/v') }}
+    runs-on: ubuntu-latest
+    # A newer build is tested with everything in it, so the tests of the one before stop: that saves Actions minutes.
+    concurrency:
+      group: test-${{ github.ref }}
+      cancel-in-progress: true
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - uses: android-actions/setup-android@v4
+        with:
+          packages: "platforms;android-37.2 build-tools;37.0.0 platform-tools"
+
+      # Read only: with no cache of its own, this job takes the newest one, which the build job has just saved.
+      # So the app isn't compiled a second time.
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-read-only: true
+
+      # The Android jar Robolectric runs the app's tests on: downloaded once, then kept between builds.
+      - uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: robolectric-${{ hashFiles('gradle/libs.versions.toml') }}
+
+      - name: Pick the version
+        run: echo "VERSION_CODE=$((GITHUB_RUN_NUMBER + VERSION_OFFSET))" >> "$GITHUB_ENV"
+
+      - name: Test
+        env:
+          PRIVATE_WORDS: ${{ secrets.PRIVATE_WORDS }}
+        run: ${{ env.CHECKS }} && ./gradlew ${{ env.TESTS }} -PversionCode=${{ env.VERSION_CODE }}
+
+      - name: Errors in background work
+        if: failure()
+        run: cat app/build/uncaught-errors.txt || echo none
+
+      # The release is already out, so it says how its tests went. Left alone when a newer one has replaced it.
+      - name: Write the result on the release
+        if: (success() || failure()) && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RESULT: ${{ job.status }}
+        run: |
+          notes=$(gh release view latest --json body --jq .body)
+          case "$notes" in *"${GITHUB_SHA::7}"*) ;; *) echo "A newer release is out."; exit 0 ;; esac
+          title="Latest build (0.1.${VERSION_CODE})"
+          if [ "$RESULT" = success ]; then
+            result="All tests passed."
+          else
+            title="$title: tests failed"
+            result="Tests failed: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          fi
+          gh release edit latest --title "$title" --notes "${notes/The tests are still running./$result}"

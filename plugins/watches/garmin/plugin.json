@@ -1,0 +1,110 @@
+{
+  "format": "fittrack-pack",
+  "formatVersion": 1,
+  "id": "garmin-watch",
+  "version": 2,
+  "name": "Garmin watch",
+  "description": "Workouts with their GPS route, steps, heart rate, sleep and more, straight from a Garmin watch or Edge bike computer over Bluetooth, and live heart rate for every workout. No Garmin app or account needed.",
+  "author": "KinAttic",
+  "attribution": "Based on Gadgetbridge (gadgetbridge.org), Copyright (C) 2020-2026 Daniele Gobbetti, José Rebelo, Thomas Kuehne and others. License: AGPL-3.0-or-later, https://www.gnu.org/licenses/agpl-3.0.html; source in plugins/watches of KinAttic. Not made or supported by Garmin.",
+  "content": {
+    "devices": [
+      {
+        "api": 9,
+        "name": "Garmin watch",
+        "models": ["Forerunner", "fēnix, epix, Enduro, tactix, quatix, MARQ", "Venu, vívoactive, Lily", "Instinct", "vívosmart, vívomove, vívosport", "Edge bike computers"],
+        "watch": {
+          "pairing": [
+            "Close the Garmin Connect app, or turn off Bluetooth on the phone that uses it: the watch talks to one app at a time.",
+            "On the watch, open the settings and choose to pair a phone. A new watch shows this when it is turned on.",
+            "Search here, tap your watch, and confirm the code that the phone and the watch show."
+          ],
+          "note": "Nothing on the watch is changed or deleted, so Garmin's own app still finds everything."
+        },
+        "code": {
+          "find": {
+            "services": ["FE1F", "6A4E2800-667B-11E3-949A-0800200C9A66"],
+            "names": ["Forerunner", "fenix", "fēnix", "EPIX", "Venu", "vivoactive", "vívoactive", "vivosmart", "vívosmart", "vivomove", "vívomove", "vivosport", "vívosport", "Instinct", "Enduro", "tactix", "quatix", "MARQ", "Descent", "Lily", "Swim 2", "D2 Mach", "D2 Air", "D2 Delta", "CIRQA", "Edge", "GPSMAP", "eTrex", "inReach", "Garmin"]
+          },
+          "characteristics": {
+            "in0": { "service": "6A4E2800-667B-11E3-949A-0800200C9A66", "characteristic": "6A4E2810-667B-11E3-949A-0800200C9A66" },
+            "out0": { "service": "6A4E2800-667B-11E3-949A-0800200C9A66", "characteristic": "6A4E2820-667B-11E3-949A-0800200C9A66" },
+            "in1": { "service": "6A4E2800-667B-11E3-949A-0800200C9A66", "characteristic": "6A4E2811-667B-11E3-949A-0800200C9A66" },
+            "out1": { "service": "6A4E2800-667B-11E3-949A-0800200C9A66", "characteristic": "6A4E2821-667B-11E3-949A-0800200C9A66" },
+            "in2": { "service": "6A4E2800-667B-11E3-949A-0800200C9A66", "characteristic": "6A4E2812-667B-11E3-949A-0800200C9A66" },
+            "out2": { "service": "6A4E2800-667B-11E3-949A-0800200C9A66", "characteristic": "6A4E2822-667B-11E3-949A-0800200C9A66" },
+            "in3": { "service": "6A4E2800-667B-11E3-949A-0800200C9A66", "characteristic": "6A4E2813-667B-11E3-949A-0800200C9A66" },
+            "out3": { "service": "6A4E2800-667B-11E3-949A-0800200C9A66", "characteristic": "6A4E2823-667B-11E3-949A-0800200C9A66" },
+            "in4": { "service": "6A4E2800-667B-11E3-949A-0800200C9A66", "characteristic": "6A4E2814-667B-11E3-949A-0800200C9A66" },
+            "out4": { "service": "6A4E2800-667B-11E3-949A-0800200C9A66", "characteristic": "6A4E2824-667B-11E3-949A-0800200C9A66" },
+            "plainIn1": { "service": "6A4E2401-667B-11E3-949A-0800200C9A66", "characteristic": "6A4ECD28-667B-11E3-949A-0800200C9A66" },
+            "plainOut1": { "service": "6A4E2401-667B-11E3-949A-0800200C9A66", "characteristic": "6A4E4C80-667B-11E3-949A-0800200C9A66" },
+            "plainIn0": { "service": "9B012401-BC30-CE9A-E111-0F67E491ABDE", "characteristic": "4ACBCD28-7425-868E-F447-915C8F00D0CB" },
+            "plainOut0": { "service": "9B012401-BC30-CE9A-E111-0F67E491ABDE", "characteristic": "DF334C80-E6A7-D082-274D-78FC66F85E16" }
+          },
+          "gives": ["HEART_RATE", "STEPS"],
+          "wrist": true,
+          "mtu": 515
+        },
+        "manualEntry": false,
+        "ui": {
+          "icon": "watch",
+          "colors": { "light": "#0B6E99", "dark": "#4FB8E3" },
+          "settings": [
+            {
+              "key": "newer",
+              "label": "How files are copied",
+              "options": [
+                { "id": "off", "label": "Automatic", "value": 0 },
+                { "id": "on", "label": "As the newest watches do", "value": 1 }
+              ],
+              "default": "off"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "translations": {
+    "es-419": {
+      "Garmin watch": "Reloj Garmin",
+      "Workouts with their GPS route, steps, heart rate, sleep and more, straight from a Garmin watch or Edge bike computer over Bluetooth, and live heart rate for every workout. No Garmin app or account needed.": "Entrenamientos con su ruta GPS, pasos, frecuencia cardiaca, sueño y más, directo por Bluetooth desde un reloj Garmin o un ciclocomputador Edge, y frecuencia cardiaca en vivo para cada entrenamiento. No necesitas la app ni una cuenta de Garmin.",
+      "Forerunner": "Forerunner",
+      "fēnix, epix, Enduro, tactix, quatix, MARQ": "fēnix, epix, Enduro, tactix, quatix, MARQ",
+      "Venu, vívoactive, Lily": "Venu, vívoactive, Lily",
+      "Instinct": "Instinct",
+      "vívosmart, vívomove, vívosport": "vívosmart, vívomove, vívosport",
+      "Edge bike computers": "Ciclocomputadores Edge",
+      "Close the Garmin Connect app, or turn off Bluetooth on the phone that uses it: the watch talks to one app at a time.": "Cierra la app Garmin Connect, o apaga el Bluetooth del teléfono que la usa: el reloj habla con una sola app a la vez.",
+      "On the watch, open the settings and choose to pair a phone. A new watch shows this when it is turned on.": "En el reloj, abre los ajustes y elige vincular un teléfono. Un reloj nuevo lo muestra al encenderlo.",
+      "Search here, tap your watch, and confirm the code that the phone and the watch show.": "Busca aquí, toca tu reloj y confirma el código que muestran el teléfono y el reloj.",
+      "Nothing on the watch is changed or deleted, so Garmin's own app still finds everything.": "En el reloj no se cambia ni se borra nada, así que la app de Garmin sigue encontrando todo.",
+      "How files are copied": "Cómo se copian los archivos",
+      "Automatic": "Automático",
+      "As the newest watches do": "Como los relojes más nuevos",
+      "The watch doesn't answer. Check that it is on, near the phone, and not connected to Garmin's app.": "El reloj no responde. Revisa que esté encendido, cerca del teléfono y sin conexión con la app de Garmin.",
+      "This device doesn't speak the Garmin protocol.": "Este dispositivo no habla el protocolo de Garmin.",
+      "The sync didn't finish. Keep the watch near the phone and try again.": "La sincronización no terminó. Mantén el reloj cerca del teléfono e inténtalo de nuevo."
+    },
+    "de": {
+      "Garmin watch": "Garmin-Uhr",
+      "Workouts with their GPS route, steps, heart rate, sleep and more, straight from a Garmin watch or Edge bike computer over Bluetooth, and live heart rate for every workout. No Garmin app or account needed.": "Trainings mit GPS-Route, Schritte, Herzfrequenz, Schlaf und mehr, direkt per Bluetooth von einer Garmin-Uhr oder einem Edge-Radcomputer, dazu Live-Herzfrequenz für jedes Training. Ohne App und Konto von Garmin.",
+      "Forerunner": "Forerunner",
+      "fēnix, epix, Enduro, tactix, quatix, MARQ": "fēnix, epix, Enduro, tactix, quatix, MARQ",
+      "Venu, vívoactive, Lily": "Venu, vívoactive, Lily",
+      "Instinct": "Instinct",
+      "vívosmart, vívomove, vívosport": "vívosmart, vívomove, vívosport",
+      "Edge bike computers": "Edge-Radcomputer",
+      "Close the Garmin Connect app, or turn off Bluetooth on the phone that uses it: the watch talks to one app at a time.": "Schließe die App Garmin Connect, oder schalte am Telefon, das sie nutzt, Bluetooth aus: Die Uhr spricht immer nur mit einer App.",
+      "On the watch, open the settings and choose to pair a phone. A new watch shows this when it is turned on.": "Öffne auf der Uhr die Einstellungen und wähle, ein Telefon zu koppeln. Eine neue Uhr zeigt das nach dem Einschalten.",
+      "Search here, tap your watch, and confirm the code that the phone and the watch show.": "Suche hier, tippe auf deine Uhr und bestätige den Code, den Telefon und Uhr zeigen.",
+      "Nothing on the watch is changed or deleted, so Garmin's own app still finds everything.": "Auf der Uhr wird nichts geändert oder gelöscht, die App von Garmin findet also weiterhin alles.",
+      "How files are copied": "Wie Dateien kopiert werden",
+      "Automatic": "Automatisch",
+      "As the newest watches do": "Wie bei den neuesten Uhren",
+      "The watch doesn't answer. Check that it is on, near the phone, and not connected to Garmin's app.": "Die Uhr antwortet nicht. Prüfe, ob sie an und in der Nähe des Telefons ist und nicht mit der App von Garmin verbunden.",
+      "This device doesn't speak the Garmin protocol.": "Dieses Gerät spricht das Protokoll von Garmin nicht.",
+      "The sync didn't finish. Keep the watch near the phone and try again.": "Die Synchronisierung wurde nicht fertig. Halte die Uhr nah am Telefon und versuche es noch einmal."
+    }
+  }
+}

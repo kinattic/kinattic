@@ -1,0 +1,6 @@
+{
+  "kind": "fixed",
+  "en": "Filter chips now take at most two rows and scroll left and right when there are more, also in the Filters sheet, instead of using as many rows as they need.",
+  "es-419": "Los filtros ahora ocupan como máximo dos filas y se desplazan a izquierda y derecha cuando hay más, también en la hoja Filtros, en vez de usar todas las filas que necesitan.",
+  "de": "Filter belegen jetzt höchstens zwei Reihen und lassen sich nach links und rechts schieben, wenn es mehr gibt, auch im Blatt Filter, statt so viele Reihen wie nötig zu nutzen."
+}

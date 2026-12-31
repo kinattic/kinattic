@@ -1,0 +1,583 @@
+{
+  "format": "fittrack-pack",
+  "formatVersion": 1,
+  "id": "zwift-click-v2",
+  "version": 7,
+  "name": "Zwift Click v2",
+  "description": "Five buttons for your workouts on the right Zwift Click v2: Y, B, A, Z and +, each with a press, a long press and a double press. Each sport's settings say what they do there. No Zwift app needed.",
+  "author": "KinAttic",
+  "attribution": "Not made or supported by Zwift. The way the controller talks was worked out by the BikeControl and Swift Click projects; none of their code is used.",
+  "content": {
+    "devices": [
+      {
+        "api": 12,
+        "name": "Zwift Click v2",
+        "models": [
+          "Zwift Click v2, right controller"
+        ],
+        "code": {
+          "find": {
+            "manufacturer": {
+              "id": 2378,
+              "startsWith": "0A"
+            }
+          },
+          "characteristics": {
+            "presses": {
+              "service": "FC82",
+              "characteristic": "00000002-19ca-4651-86e5-fa29dcdd09d1"
+            },
+            "send": {
+              "service": "FC82",
+              "characteristic": "00000003-19ca-4651-86e5-fa29dcdd09d1"
+            },
+            "answers": {
+              "service": "FC82",
+              "characteristic": "00000004-19ca-4651-86e5-fa29dcdd09d1"
+            },
+            "pressesOld": {
+              "service": "00000001-19ca-4651-86e5-fa29dcdd09d1",
+              "characteristic": "00000002-19ca-4651-86e5-fa29dcdd09d1"
+            },
+            "sendOld": {
+              "service": "00000001-19ca-4651-86e5-fa29dcdd09d1",
+              "characteristic": "00000003-19ca-4651-86e5-fa29dcdd09d1"
+            },
+            "answersOld": {
+              "service": "00000001-19ca-4651-86e5-fa29dcdd09d1",
+              "characteristic": "00000004-19ca-4651-86e5-fa29dcdd09d1"
+            }
+          },
+          "buttons": [
+            {
+              "key": "Y",
+              "label": "Y",
+              "default": "POWER_UP"
+            },
+            {
+              "key": "B",
+              "label": "B",
+              "default": "POWER_DOWN"
+            },
+            {
+              "key": "A",
+              "label": "A",
+              "default": "PAUSE"
+            },
+            {
+              "key": "Z",
+              "label": "Z"
+            },
+            {
+              "key": "+",
+              "label": "+"
+            }
+          ],
+          "script": [
+            "// The controller answers \"RideOn\" and then sends which buttons are down: one bit each, 0 while pressed.",
+            "// It repeats that while a button is held, so only a change to pressed counts.",
+            "// What a button does is up to each sport, in its settings; the code only says when a button goes down and comes up.",
+            "var BITS = { \"Y\": 0x40, \"B\": 0x20, \"A\": 0x10, \"Z\": 0x100, \"+\": 0x2000 };",
+            "var held = {};",
+            "var riding = false;",
+            "var set = \"\";",
+            "",
+            "function onConnect() {",
+            "  set = device.has(\"send\") ? \"\" : \"Old\";",
+            "  device.subscribe(\"presses\" + set);",
+            "  device.subscribe(\"answers\" + set, true);",
+            "  device.write(\"send\" + set, bytes.text(\"RideOn\").concat([2, 3]), false);",
+            "}",
+            "",
+            "// During a ride it must not fall asleep, which it does after about a minute without a press.",
+            "function onWanted(list) {",
+            "  riding = list.length > 0;",
+            "  if (riding) device.timer(45000);",
+            "}",
+            "",
+            "// 0x18 restarts the controller. The app connects again within seconds, and it is awake for another minute.",
+            "function onTimer() {",
+            "  if (riding) device.write(\"send\" + set, [0x18], false);",
+            "}",
+            "",
+            "// The bit map is a number of 7 bits per byte, lowest first; the top bit of a byte says that another follows.",
+            "function bitMap(p) {",
+            "  var v = 0, f = 1;",
+            "  for (var i = 2; i < p.length && i < 7; i++) {",
+            "    v += (p[i] & 0x7F) * f;",
+            "    f *= 128;",
+            "    if ((p[i] & 0x80) === 0) break;",
+            "  }",
+            "  return v;",
+            "}",
+            "",
+            "function onNotify(from, p) {",
+            "  if (p.length < 3 || p[0] !== 0x23 || p[1] !== 0x08) return;",
+            "  var map = bitMap(p);",
+            "  for (var key in BITS) {",
+            "    var down = Math.floor(map / BITS[key]) % 2 === 0;",
+            "    if (down !== (held[key] === true)) device.button(key, down);",
+            "    held[key] = down;",
+            "  }",
+            "  if (riding) device.timer(45000);",
+            "}"
+          ],
+          "tests": [
+            {
+              "name": "each button says when it goes down and comes up, once",
+              "steps": [
+                {
+                  "on": "connect"
+                },
+                {
+                  "expect": "subscribe",
+                  "at": "presses"
+                },
+                {
+                  "expect": "subscribe",
+                  "at": "answers"
+                },
+                {
+                  "expect": "write",
+                  "at": "send",
+                  "hex": "52 69 64 65 4F 6E 02 03"
+                },
+                {
+                  "on": "wanted",
+                  "text": "POWER_UP, POWER_DOWN, PAUSE"
+                },
+                {
+                  "expect": "timer",
+                  "ms": 45000
+                },
+                {
+                  "on": "notify",
+                  "at": "presses",
+                  "hex": "23 08 FF FF FF FF 0F"
+                },
+                {
+                  "expect": "timer",
+                  "ms": 45000
+                },
+                {
+                  "on": "notify",
+                  "at": "presses",
+                  "hex": "23 08 BF FF FF FF 0F"
+                },
+                {
+                  "expect": "button",
+                  "text": "Y",
+                  "value": 1
+                },
+                {
+                  "expect": "timer",
+                  "ms": 45000
+                },
+                {
+                  "on": "notify",
+                  "at": "presses",
+                  "hex": "23 08 BF FF FF FF 0F"
+                },
+                {
+                  "expect": "timer",
+                  "ms": 45000
+                },
+                {
+                  "on": "notify",
+                  "at": "presses",
+                  "hex": "23 08 FF FF FF FF 0F"
+                },
+                {
+                  "expect": "button",
+                  "text": "Y",
+                  "value": 0
+                },
+                {
+                  "expect": "timer",
+                  "ms": 45000
+                },
+                {
+                  "on": "notify",
+                  "at": "presses",
+                  "hex": "23 08 DF FF FF FF 0F"
+                },
+                {
+                  "expect": "button",
+                  "text": "B",
+                  "value": 1
+                },
+                {
+                  "expect": "timer",
+                  "ms": 45000
+                },
+                {
+                  "on": "notify",
+                  "at": "presses",
+                  "hex": "23 08 EF FF FF FF 0F"
+                },
+                {
+                  "expect": "button",
+                  "text": "B",
+                  "value": 0
+                },
+                {
+                  "expect": "button",
+                  "text": "A",
+                  "value": 1
+                },
+                {
+                  "expect": "timer",
+                  "ms": 45000
+                },
+                {
+                  "on": "notify",
+                  "at": "presses",
+                  "hex": "23 08 FF FF FF FF 0F"
+                },
+                {
+                  "expect": "button",
+                  "text": "A",
+                  "value": 0
+                },
+                {
+                  "expect": "timer",
+                  "ms": 45000
+                }
+              ]
+            },
+            {
+              "name": "Z and + are in the second byte of the bit map",
+              "steps": [
+                {
+                  "on": "connect"
+                },
+                {
+                  "expect": "subscribe",
+                  "at": "presses"
+                },
+                {
+                  "expect": "subscribe",
+                  "at": "answers"
+                },
+                {
+                  "expect": "write",
+                  "at": "send",
+                  "hex": "52 69 64 65 4F 6E 02 03"
+                },
+                {
+                  "on": "notify",
+                  "at": "presses",
+                  "hex": "23 08 FF FF FF FF 0F"
+                },
+                {
+                  "on": "notify",
+                  "at": "presses",
+                  "hex": "23 08 FF FD FF FF 0F"
+                },
+                {
+                  "expect": "button",
+                  "text": "Z",
+                  "value": 1
+                },
+                {
+                  "on": "notify",
+                  "at": "presses",
+                  "hex": "23 08 FF BD FF FF 0F"
+                },
+                {
+                  "expect": "button",
+                  "text": "+",
+                  "value": 1
+                },
+                {
+                  "on": "notify",
+                  "at": "presses",
+                  "hex": "23 08 FF FF FF FF 0F"
+                },
+                {
+                  "expect": "button",
+                  "text": "Z",
+                  "value": 0
+                },
+                {
+                  "expect": "button",
+                  "text": "+",
+                  "value": 0
+                }
+              ]
+            },
+            {
+              "name": "the other buttons do nothing",
+              "steps": [
+                {
+                  "on": "connect"
+                },
+                {
+                  "expect": "subscribe",
+                  "at": "presses"
+                },
+                {
+                  "expect": "subscribe",
+                  "at": "answers"
+                },
+                {
+                  "expect": "write",
+                  "at": "send",
+                  "hex": "52 69 64 65 4F 6E 02 03"
+                },
+                {
+                  "on": "notify",
+                  "at": "presses",
+                  "hex": "23 08 FF FF FF FF 0F"
+                },
+                {
+                  "on": "notify",
+                  "at": "presses",
+                  "hex": "23 08 FF DF FF FF 0F"
+                },
+                {
+                  "on": "notify",
+                  "at": "presses",
+                  "hex": "23 08 FF FF FF FF 0F"
+                },
+                {
+                  "on": "notify",
+                  "at": "presses",
+                  "hex": "19 10 5A"
+                }
+              ]
+            },
+            {
+              "name": "kept awake during a ride only",
+              "steps": [
+                {
+                  "on": "connect"
+                },
+                {
+                  "expect": "subscribe",
+                  "at": "presses"
+                },
+                {
+                  "expect": "subscribe",
+                  "at": "answers"
+                },
+                {
+                  "expect": "write",
+                  "at": "send",
+                  "hex": "52 69 64 65 4F 6E 02 03"
+                },
+                {
+                  "on": "wanted",
+                  "text": "POWER_UP, POWER_DOWN, PAUSE"
+                },
+                {
+                  "expect": "timer",
+                  "ms": 45000
+                },
+                {
+                  "on": "timer"
+                },
+                {
+                  "expect": "write",
+                  "at": "send",
+                  "hex": "18"
+                },
+                {
+                  "on": "wanted"
+                },
+                {
+                  "on": "timer"
+                }
+              ]
+            },
+            {
+              "name": "a controller with the older service",
+              "missing": [
+                "presses",
+                "send",
+                "answers"
+              ],
+              "steps": [
+                {
+                  "on": "connect"
+                },
+                {
+                  "expect": "subscribe",
+                  "at": "pressesOld"
+                },
+                {
+                  "expect": "subscribe",
+                  "at": "answersOld"
+                },
+                {
+                  "expect": "write",
+                  "at": "sendOld",
+                  "hex": "52 69 64 65 4F 6E 02 03"
+                },
+                {
+                  "on": "notify",
+                  "at": "pressesOld",
+                  "hex": "23 08 BF FF FF FF 0F"
+                },
+                {
+                  "expect": "button",
+                  "text": "Y",
+                  "value": 1
+                }
+              ]
+            }
+          ]
+        },
+        "manualEntry": false,
+        "guide": {
+          "en": [
+            "This plugin brings the five buttons of the **right** controller of a Zwift Click v2 to your workouts: **Y**, **B**, **A**,",
+            "**Z** and **+**. It does not need the Zwift app.",
+            "",
+            "## What the buttons do",
+            "",
+            "That is up to each sport. Open the settings of the Ride, Run or Gym tab, or of a sport you added, and tap **Controller",
+            "buttons**. Every action of that sport is listed there; tap one and press the button you want for it, or choose it from",
+            "the list. Each button can do three things: a **press**, a **long press** (held for more than half a second) and a",
+            "**double press**. A button does one thing per sport, so **Y** can raise the power on a ride and tick off a set in the gym.",
+            "",
+            "| Sport | What a button can do there |",
+            "| --- | --- |",
+            "| Trainer rides | Power up, power down, pause and go on |",
+            "| Runs and walks | Pause and go on, lap, skip the step of the plan |",
+            "| Outdoor rides | Pause and go on |",
+            "| Gym | Tick off the next set, undo the last tick, one rep more or less, weight up or down 2.5 kg, skip the rest, rest 15 s longer |",
+            "| Sports you added that can be paused, such as soccer | Pause and go on |",
+            "",
+            "Until you change it, **Y** raises and **B** lowers the power on trainer rides, and **A** pauses every workout that can",
+            "be paused. One press is one step, also when you hold the button, unless the sport has something on its long press. Power up and power down change the target power by 10 W, or in a workout move the FTP 10 W up or down, so every interval gets harder or easier.",
+            "",
+            "## Pairing",
+            "",
+            "1. Close the Zwift app, as the controller talks to one app at a time.",
+            "2. Press a button on the right controller to wake it, and tap **Pair a device**.",
+            "3. Start a workout and press a button. This also works with the screen off.",
+            "4. A second Click? Tap **Pair another** on this page, and **Rename** each one, such as \"Click left\" and \"Click right\". In a sport's **Controller buttons** each can then do something else.",
+            "",
+            "## Staying awake",
+            "",
+            "- **Before a workout**, the controller falls asleep after about a minute. Press any button to wake it.",
+            "- **During a workout**, KinAttic keeps it awake by restarting it after 45 seconds without a press. It is back within",
+            "  seconds; a press in that moment can get lost.",
+            "- **When you leave KinAttic** without a workout in progress, it lets go of the controller, which then falls asleep by",
+            "  itself. A workout in progress goes on in the background and keeps it awake until you finish.",
+            "- **The left controller** is not offered, as it only stays on when the Zwift app has unlocked it.",
+            "",
+            "This plugin measures nothing, so it has no Home card, tab or data. It is not made or supported by Zwift, and has not been",
+            "confirmed on a real controller yet; **Z** and **+** are the least sure."
+          ],
+          "es-419": [
+            "Este plugin lleva a tus entrenamientos los cinco botones del control **derecho** de un Zwift Click v2: **Y**, **B**, **A**,",
+            "**Z** y **+**. No necesita la app de Zwift.",
+            "",
+            "## Qu\u00e9 hacen los botones",
+            "",
+            "Eso lo decide cada deporte. Abre los ajustes de la pesta\u00f1a Bici, Correr o Gym, o de un deporte que agregaste, y toca",
+            "**Botones del control**. Ah\u00ed est\u00e1n todas las acciones de ese deporte; toca una y presiona el bot\u00f3n que quieres para ella,",
+            "o el\u00edgelo de la lista. Cada bot\u00f3n puede hacer tres cosas: una **pulsaci\u00f3n**, una **pulsaci\u00f3n larga** (m\u00e1s de medio segundo)",
+            "y una **doble pulsaci\u00f3n**. Un bot\u00f3n hace una sola cosa por deporte, as\u00ed que **Y** puede subir la potencia en una rodada y",
+            "marcar una serie en el gym.",
+            "",
+            "| Deporte | Qu\u00e9 puede hacer un bot\u00f3n ah\u00ed |",
+            "| --- | --- |",
+            "| Rodadas en el rodillo | Subir potencia, bajar potencia, pausar y seguir |",
+            "| Carreras y caminatas | Pausar y seguir, vuelta, saltar el paso del plan |",
+            "| Rodadas al aire libre | Pausar y seguir |",
+            "| Gym | Marcar la siguiente serie, deshacer la \u00faltima marca, una repetici\u00f3n m\u00e1s o menos, subir o bajar el peso 2.5 kg, saltar el descanso, descansar 15 s m\u00e1s |",
+            "| Deportes que agregaste y se pueden pausar, como el f\u00fatbol | Pausar y seguir |",
+            "",
+            "Mientras no lo cambies, **Y** sube y **B** baja la potencia en las rodadas en el rodillo, y **A** pausa todo entrenamiento",
+            "que se pueda pausar. Una pulsaci\u00f3n es un paso, tambi\u00e9n si mantienes el bot\u00f3n presionado, salvo que el deporte tenga algo en",
+            "su pulsaci\u00f3n larga. Subir potencia y bajar potencia cambian la potencia objetivo en 10 W, o en un entrenamiento mueven el FTP 10 W, as\u00ed que cada intervalo se hace m\u00e1s duro o m\u00e1s suave.",
+            "",
+            "## Vincularlo",
+            "",
+            "1. Cierra la app de Zwift, porque el control habla con una sola app a la vez.",
+            "2. Presiona un bot\u00f3n del control derecho para despertarlo y toca **Vincular un dispositivo**.",
+            "3. Empieza un entrenamiento y presiona un bot\u00f3n. Tambi\u00e9n funciona con la pantalla apagada.",
+            "4. \u00bfUn segundo Click? Toca **Vincular otra** en esta p\u00e1gina y **Renombrar** en cada uno, por ejemplo \"Click izquierdo\" y \"Click derecho\". En **Botones del control** de un deporte cada uno puede hacer otra cosa.",
+            "",
+            "## Mantenerlo despierto",
+            "",
+            "- **Antes de un entrenamiento**, el control se duerme despu\u00e9s de m\u00e1s o menos un minuto. Presiona cualquier bot\u00f3n para despertarlo.",
+            "- **Durante un entrenamiento**, KinAttic lo mantiene despierto: lo reinicia tras 45 segundos sin pulsaciones. Vuelve en",
+            "  segundos; una pulsaci\u00f3n en ese momento puede perderse.",
+            "- **Al salir de KinAttic** sin un entrenamiento en curso, la app suelta el control, que luego se duerme solo. Un",
+            "  entrenamiento en curso sigue en segundo plano y lo mantiene despierto hasta que lo termines.",
+            "- **El control izquierdo** no se ofrece, porque solo queda encendido cuando la app de Zwift lo ha desbloqueado.",
+            "",
+            "Este plugin no mide nada, as\u00ed que no tiene tarjeta de Inicio, pesta\u00f1a ni datos. No lo hace ni lo respalda Zwift, y todav\u00eda",
+            "no se ha confirmado con un control real; **Z** y **+** son los menos seguros."
+          ],
+          "de": [
+            "Dieses Plugin bringt die f\u00fcnf Tasten des **rechten** Controllers eines Zwift Click v2 in deine Trainings: **Y**, **B**, **A**,",
+            "**Z** und **+**. Die Zwift-App braucht es nicht.",
+            "",
+            "## Was die Tasten tun",
+            "",
+            "Das entscheidet jede Sportart. \u00d6ffne die Einstellungen des Tabs Rad, Laufen oder Gym oder einer Sportart, die du",
+            "hinzugef\u00fcgt hast, und tippe auf **Controller-Tasten**. Dort stehen alle Aktionen dieser Sportart; tippe auf eine und dr\u00fccke",
+            "die Taste, die du daf\u00fcr willst, oder w\u00e4hle sie aus der Liste. Jede Taste kann drei Dinge: **Dr\u00fccken**, **langes Dr\u00fccken**",
+            "(l\u00e4nger als eine halbe Sekunde) und **Doppeldruck**. Eine Taste tut eine Sache je Sportart, **Y** kann also auf einer Fahrt",
+            "die Leistung erh\u00f6hen und im Gym einen Satz abhaken.",
+            "",
+            "| Sportart | Was eine Taste dort kann |",
+            "| --- | --- |",
+            "| Fahrten auf dem Rollentrainer | Leistung hoch, Leistung runter, Pause und weiter |",
+            "| L\u00e4ufe und Spazierg\u00e4nge | Pause und weiter, Runde, Schritt des Plans \u00fcberspringen |",
+            "| Fahrten drau\u00dfen | Pause und weiter |",
+            "| Gym | N\u00e4chsten Satz abhaken, letzten Haken zur\u00fccknehmen, eine Wiederholung mehr oder weniger, Gewicht 2,5 kg hoch oder runter, Pause \u00fcberspringen, 15 s l\u00e4nger Pause |",
+            "| Hinzugef\u00fcgte Sportarten mit Pause, wie Fu\u00dfball | Pause und weiter |",
+            "",
+            "Solange du nichts \u00e4nderst, erh\u00f6ht **Y** und senkt **B** die Leistung auf Fahrten auf dem Rollentrainer, und **A** pausiert",
+            "jedes Training, das eine Pause kennt. Ein Druck ist ein Schritt, auch wenn du die Taste gedr\u00fcckt h\u00e4ltst, au\u00dfer die Sportart",
+            "hat etwas auf dem langen Dr\u00fccken. Leistung hoch und Leistung runter \u00e4ndern die Zielleistung um 10 W, im Training das FTP 10 W nach oben oder unten, jedes Intervall wird also h\u00e4rter oder leichter.",
+            "",
+            "## Koppeln",
+            "",
+            "1. Schlie\u00dfe die Zwift-App, denn der Controller spricht nur mit einer App zur selben Zeit.",
+            "2. Dr\u00fccke eine Taste am rechten Controller, um ihn aufzuwecken, und tippe auf **Ger\u00e4t koppeln**.",
+            "3. Starte ein Training und dr\u00fccke eine Taste. Das klappt auch bei ausgeschaltetem Bildschirm.",
+            "4. Ein zweiter Click? Tippe auf dieser Seite auf **Weitere koppeln** und bei jedem auf **Umbenennen**, etwa \u201eClick links\u201c und \u201eClick rechts\u201c. In den **Controller-Tasten** einer Sportart kann dann jeder etwas anderes tun.",
+            "",
+            "## Wach bleiben",
+            "",
+            "- **Vor einem Training** schl\u00e4ft der Controller nach etwa einer Minute ein. Dr\u00fccke eine beliebige Taste, um ihn aufzuwecken.",
+            "- **W\u00e4hrend eines Trainings** h\u00e4lt KinAttic ihn wach: Es startet ihn nach 45 Sekunden ohne Tastendruck neu. Nach ein paar",
+            "  Sekunden ist er wieder da; ein Druck in diesem Moment kann verloren gehen.",
+            "- **Wenn du KinAttic verl\u00e4sst**, ohne dass ein Training l\u00e4uft, trennt es den Controller, der dann von selbst einschl\u00e4ft. Ein",
+            "  laufendes Training geht im Hintergrund weiter und h\u00e4lt ihn wach, bis du es beendest.",
+            "- **Der linke Controller** wird nicht angeboten, weil er nur anbleibt, wenn die Zwift-App ihn freigeschaltet hat.",
+            "",
+            "Dieses Plugin misst nichts, hat also keine Karte auf Start, keinen Tab und keine Daten. Es wird von Zwift weder gemacht noch",
+            "unterst\u00fctzt und ist noch nicht mit einem echten Controller best\u00e4tigt; bei **Z** und **+** ist es am unsichersten."
+          ]
+        },
+        "ui": {
+          "icon": "bolt",
+          "colors": {
+            "light": "#B8480A",
+            "dark": "#FF8A3D"
+          }
+        }
+      }
+    ]
+  },
+  "translations": {
+    "es-419": {
+      "Zwift Click v2": "Zwift Click v2",
+      "Zwift Click v2, right controller": "Zwift Click v2, control derecho",
+      "Five buttons for your workouts on the right Zwift Click v2: Y, B, A, Z and +, each with a press, a long press and a double press. Each sport's settings say what they do there. No Zwift app needed.": "Cinco botones para tus entrenamientos en el Zwift Click v2 derecho: Y, B, A, Z y +, cada uno con pulsaci\u00f3n, pulsaci\u00f3n larga y doble pulsaci\u00f3n. Los ajustes de cada deporte dicen qu\u00e9 hacen ah\u00ed. No necesita la app de Zwift."
+    },
+    "de": {
+      "Zwift Click v2": "Zwift Click v2",
+      "Zwift Click v2, right controller": "Zwift Click v2, rechter Controller",
+      "Five buttons for your workouts on the right Zwift Click v2: Y, B, A, Z and +, each with a press, a long press and a double press. Each sport's settings say what they do there. No Zwift app needed.": "F\u00fcnf Tasten f\u00fcr deine Trainings am rechten Zwift Click v2: Y, B, A, Z und +, jede mit Dr\u00fccken, langem Dr\u00fccken und Doppeldruck. Die Einstellungen jeder Sportart legen fest, was sie dort tun. Die Zwift-App wird nicht gebraucht."
+    }
+  }
+}

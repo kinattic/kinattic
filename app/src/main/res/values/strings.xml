@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">KinAttic</string>
+    <string name="widget_description">Today\'s calories, burn, weight and week</string>
+    <string name="widget_cover_description">KinAttic for the Galaxy Z Flip cover screen</string>
+    <string name="open_content">Add to KinAttic</string>
+</resources>

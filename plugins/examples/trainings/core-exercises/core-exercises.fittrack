@@ -1,0 +1,789 @@
+{
+ "format": "fittrack-pack",
+ "formatVersion": 1,
+ "id": "core-exercises",
+ "version": 3,
+ "name": "Kettlebell and dumbbell core",
+ "description": "24 core exercises with a kettlebell or a dumbbell: marches, carries, rotations and planks, and compound lifts that make your core work while you squat, lunge and press. None of them is already in the app.",
+ "author": "KinAttic",
+ "content": {
+  "exercises": [
+   {
+    "id": "core-kb-impulse-hold",
+    "name": "Kettlebell Impulse Hold",
+    "muscle": "CORE",
+    "secondary": [
+     "SHOULDERS",
+     "OBLIQUES"
+    ],
+    "equipment": "KETTLEBELL",
+    "kind": "DURATION",
+    "met": 3.5,
+    "keywords": [
+     "core",
+     "abs"
+    ],
+    "steps": [
+     "Stand tall and hold a kettlebell by the handle with both hands at your chest.",
+     "Push it straight out until your arms are long, at chest height.",
+     "Hold it there with your ribs down and your hips still.",
+     "Pull it back to your chest when the time is up."
+    ]
+   },
+   {
+    "id": "core-kb-suitcase-march",
+    "name": "Kettlebell Suitcase March",
+    "muscle": "OBLIQUES",
+    "secondary": [
+     "CORE",
+     "FOREARMS",
+     "QUADS"
+    ],
+    "equipment": "KETTLEBELL",
+    "kind": "DURATION",
+    "met": 3.8,
+    "keywords": [
+     "core",
+     "abs"
+    ],
+    "steps": [
+     "Stand tall with a kettlebell hanging in one hand at your side.",
+     "Lift one knee to hip height, put the foot down slowly and lift the other.",
+     "Stay tall and do not lean toward or away from the weight.",
+     "Change sides after half the time."
+    ]
+   },
+   {
+    "id": "core-kb-banded-carry",
+    "name": "Banded Kettlebell Suitcase Carry",
+    "muscle": "OBLIQUES",
+    "secondary": [
+     "CORE",
+     "FOREARMS",
+     "SHOULDERS"
+    ],
+    "equipment": "KETTLEBELL",
+    "kind": "DURATION",
+    "met": 5,
+    "keywords": [
+     "core",
+     "abs"
+    ],
+    "steps": [
+     "Loop a mini band through the handle of a light kettlebell and hold the band in one hand.",
+     "Let the kettlebell hang at your side; it will bounce as you move.",
+     "Walk with short, steady steps.",
+     "Keep it as still as you can with a tight core and a steady arm.",
+     "Change sides after half the time."
+    ]
+   },
+   {
+    "id": "core-kb-goblet-march",
+    "name": "Kettlebell Goblet March",
+    "muscle": "CORE",
+    "secondary": [
+     "QUADS",
+     "SHOULDERS"
+    ],
+    "equipment": "KETTLEBELL",
+    "kind": "DURATION",
+    "met": 3.8,
+    "keywords": [
+     "core",
+     "abs"
+    ],
+    "steps": [
+     "Hold a kettlebell by the horns against your chest.",
+     "Lift one knee to hip height, put the foot down slowly and lift the other.",
+     "Keep your chest up and do not lean back."
+    ]
+   },
+   {
+    "id": "core-kb-cross-body-march",
+    "name": "Kettlebell Cross-Body March",
+    "muscle": "OBLIQUES",
+    "secondary": [
+     "CORE",
+     "SHOULDERS",
+     "FOREARMS"
+    ],
+    "equipment": "KETTLEBELL",
+    "kind": "DURATION",
+    "met": 3.8,
+    "keywords": [
+     "core",
+     "abs"
+    ],
+    "steps": [
+     "Hold one kettlebell in the rack position at one shoulder and another hanging in the other hand.",
+     "Lift one knee to hip height, put the foot down slowly and lift the other.",
+     "Keep your shoulders level, even though each side carries the weight differently.",
+     "Change sides after half the time."
+    ]
+   },
+   {
+    "id": "core-kb-cross-body-carry",
+    "name": "Kettlebell Cross-Body Carry",
+    "muscle": "OBLIQUES",
+    "secondary": [
+     "CORE",
+     "SHOULDERS",
+     "FOREARMS",
+     "TRAPS"
+    ],
+    "equipment": "KETTLEBELL",
+    "kind": "DURATION",
+    "met": 5,
+    "keywords": [
+     "core",
+     "abs"
+    ],
+    "steps": [
+     "Hold one kettlebell in the rack position at one shoulder and another hanging in the other hand.",
+     "Walk with short, steady steps.",
+     "Stay tall and do not lean toward or away from the weight.",
+     "Change sides after half the time."
+    ]
+   },
+   {
+    "id": "core-db-hinged-rotation",
+    "name": "Dumbbell Hinged Rotation",
+    "muscle": "OBLIQUES",
+    "secondary": [
+     "CORE",
+     "SHOULDERS",
+     "LOWER_BACK"
+    ],
+    "equipment": "DUMBBELL",
+    "kind": "WEIGHT_REPS",
+    "met": 3.5,
+    "keywords": [
+     "core",
+     "abs"
+    ],
+    "steps": [
+     "Hold one dumbbell with both hands and bend forward at the hips with a flat back.",
+     "Lower the dumbbell to the outside of one knee.",
+     "Turn your chest and swing it up and across to the other side at chest height, arms long.",
+     "Return slowly along the same path.",
+     "Do all reps on one side, then switch."
+    ]
+   },
+   {
+    "id": "core-db-elevated-side-plank-dip",
+    "name": "Elevated Side Plank Dumbbell Hip Dip",
+    "muscle": "OBLIQUES",
+    "secondary": [
+     "CORE",
+     "ABDUCTORS",
+     "SHOULDERS"
+    ],
+    "equipment": "DUMBBELL",
+    "kind": "WEIGHT_REPS",
+    "met": 3.8,
+    "keywords": [
+     "core",
+     "abs"
+    ],
+    "steps": [
+     "Put your forearm on a bench and go into a side plank with your feet on the floor.",
+     "Hold a dumbbell on your top hip.",
+     "Lower your hips toward the floor, then lift them as high as you can.",
+     "Do all reps on one side, then switch."
+    ]
+   },
+   {
+    "id": "core-db-bear-pull-through",
+    "name": "Bear Position Dumbbell Pull-Through",
+    "muscle": "CORE",
+    "secondary": [
+     "OBLIQUES",
+     "SHOULDERS",
+     "QUADS"
+    ],
+    "equipment": "DUMBBELL",
+    "kind": "WEIGHT_REPS",
+    "met": 3.8,
+    "keywords": [
+     "core",
+     "abs"
+    ],
+    "steps": [
+     "Get on your hands and knees and lift your knees a few centimeters off the floor.",
+     "Put a dumbbell on the floor beside one hand.",
+     "Reach under your body with the other hand and pull it across.",
+     "Keep switching hands with your back flat and your knees hovering."
+    ]
+   },
+   {
+    "id": "core-db-sit-up",
+    "name": "Dumbbell Sit-up",
+    "muscle": "CORE",
+    "secondary": [
+     "OBLIQUES"
+    ],
+    "equipment": "DUMBBELL",
+    "kind": "WEIGHT_REPS",
+    "met": 3.8,
+    "keywords": [
+     "core",
+     "abs"
+    ],
+    "steps": [
+     "Lie on your back with bent knees and hold a dumbbell against your chest.",
+     "Curl up until you are sitting upright.",
+     "Lower yourself slowly back down.",
+     "Tip: Hook your feet under something to make it easier."
+    ]
+   },
+   {
+    "id": "core-db-lunge-chop",
+    "name": "Dumbbell Chop from Lunge",
+    "muscle": "OBLIQUES",
+    "secondary": [
+     "CORE",
+     "SHOULDERS",
+     "QUADS",
+     "GLUTES"
+    ],
+    "equipment": "DUMBBELL",
+    "kind": "WEIGHT_REPS",
+    "met": 3.8,
+    "keywords": [
+     "core",
+     "abs"
+    ],
+    "steps": [
+     "Kneel in a lunge with one knee down and hold one dumbbell with both hands.",
+     "Lift it above the shoulder on the side of your front leg.",
+     "Chop it down and across to the outside of your back hip, turning your chest.",
+     "Keep your hips still.",
+     "Do all reps on one side, then switch."
+    ]
+   },
+   {
+    "id": "core-db-suitcase-march",
+    "name": "Dumbbell Suitcase March",
+    "muscle": "OBLIQUES",
+    "secondary": [
+     "CORE",
+     "FOREARMS",
+     "QUADS"
+    ],
+    "equipment": "DUMBBELL",
+    "kind": "DURATION",
+    "met": 3.8,
+    "keywords": [
+     "core",
+     "abs"
+    ],
+    "steps": [
+     "Stand tall with a dumbbell hanging in one hand at your side.",
+     "Lift one knee to hip height, put the foot down slowly and lift the other.",
+     "Stay tall and do not lean toward or away from the weight.",
+     "Change sides after half the time."
+    ]
+   },
+   {
+    "id": "core-db-waiters-carry",
+    "name": "Dumbbell Waiter's Carry",
+    "muscle": "SHOULDERS",
+    "secondary": [
+     "CORE",
+     "OBLIQUES",
+     "TRICEPS",
+     "TRAPS"
+    ],
+    "equipment": "DUMBBELL",
+    "kind": "DURATION",
+    "met": 5,
+    "keywords": [
+     "core",
+     "abs"
+    ],
+    "steps": [
+     "Press one dumbbell overhead and lock your arm, biceps next to your ear.",
+     "Walk with short, steady steps.",
+     "Keep your ribs down and do not lean away from the weight.",
+     "Change sides after half the time."
+    ]
+   },
+   {
+    "id": "core-db-full-body-rotation",
+    "name": "Dumbbell Full Body Rotation",
+    "muscle": "OBLIQUES",
+    "secondary": [
+     "CORE",
+     "SHOULDERS",
+     "GLUTES"
+    ],
+    "equipment": "DUMBBELL",
+    "kind": "WEIGHT_REPS",
+    "met": 3.8,
+    "keywords": [
+     "core",
+     "abs"
+    ],
+    "steps": [
+     "Stand wide and hold one dumbbell with both hands at your chest.",
+     "Turn to one side, pivoting on your back foot, and push the dumbbell out with long arms.",
+     "Pull it back to your chest and turn to the other side.",
+     "The turn comes from your hips and feet as well, not only your back."
+    ]
+   },
+   {
+    "id": "core-kb-overhead-reverse-lunge",
+    "name": "Kettlebell Overhead Reverse Lunge",
+    "muscle": "QUADS",
+    "secondary": [
+     "CORE",
+     "OBLIQUES",
+     "SHOULDERS",
+     "GLUTES"
+    ],
+    "equipment": "KETTLEBELL",
+    "kind": "WEIGHT_REPS",
+    "met": 5,
+    "keywords": [
+     "core",
+     "abs"
+    ],
+    "steps": [
+     "Press one kettlebell overhead and lock your arm, biceps next to your ear.",
+     "Step back and lower your back knee until it almost touches the floor.",
+     "Push through your front foot to stand up, with the kettlebell still straight above you.",
+     "Do all reps on one side, then switch."
+    ]
+   },
+   {
+    "id": "core-db-rotational-lunge",
+    "name": "Dumbbell Rotational Reverse Lunge",
+    "muscle": "QUADS",
+    "secondary": [
+     "OBLIQUES",
+     "CORE",
+     "GLUTES"
+    ],
+    "equipment": "DUMBBELL",
+    "kind": "WEIGHT_REPS",
+    "met": 5,
+    "keywords": [
+     "core",
+     "abs"
+    ],
+    "steps": [
+     "Hold one dumbbell with both hands at your chest.",
+     "Step back into a lunge and turn your chest and the dumbbell over your front leg.",
+     "Turn back to the middle and push up through your front foot.",
+     "Keep switching legs with every rep."
+    ]
+   },
+   {
+    "id": "core-kb-single-arm-front-squat",
+    "name": "Single-Arm Kettlebell Front Squat",
+    "muscle": "QUADS",
+    "secondary": [
+     "OBLIQUES",
+     "CORE",
+     "GLUTES"
+    ],
+    "equipment": "KETTLEBELL",
+    "kind": "WEIGHT_REPS",
+    "met": 5,
+    "keywords": [
+     "core",
+     "abs"
+    ],
+    "steps": [
+     "Hold one kettlebell in the rack position at one shoulder: resting on your forearm, wrist straight.",
+     "Squat down with your chest up and your shoulders level.",
+     "Stand back up without leaning toward the weight.",
+     "Do all reps on one side, then switch."
+    ]
+   },
+   {
+    "id": "core-db-single-arm-thruster",
+    "name": "Single-Arm Dumbbell Thruster",
+    "muscle": "FULL_BODY",
+    "secondary": [
+     "QUADS",
+     "SHOULDERS",
+     "OBLIQUES",
+     "CORE"
+    ],
+    "equipment": "DUMBBELL",
+    "kind": "WEIGHT_REPS",
+    "met": 6,
+    "keywords": [
+     "core",
+     "abs"
+    ],
+    "steps": [
+     "Hold one dumbbell at your shoulder and stand at shoulder width.",
+     "Squat down with an upright chest.",
+     "Stand up fast and press the dumbbell overhead in one go.",
+     "Lower it to your shoulder as you go into the next squat.",
+     "Do all reps on one side, then switch."
+    ]
+   },
+   {
+    "id": "core-kb-sit-up-press",
+    "name": "Kettlebell Sit-up to Press",
+    "muscle": "CORE",
+    "secondary": [
+     "SHOULDERS",
+     "TRICEPS",
+     "OBLIQUES"
+    ],
+    "equipment": "KETTLEBELL",
+    "kind": "WEIGHT_REPS",
+    "met": 3.8,
+    "keywords": [
+     "core",
+     "abs"
+    ],
+    "steps": [
+     "Lie on your back with bent knees and hold one kettlebell at your chest with both hands.",
+     "Sit up and press the kettlebell overhead as you reach the top.",
+     "Bring it back to your chest and lower yourself slowly."
+    ]
+   },
+   {
+    "id": "core-db-dead-bug-pullover",
+    "name": "Dumbbell Dead Bug Pullover",
+    "muscle": "CORE",
+    "secondary": [
+     "BACK",
+     "CHEST",
+     "HAMSTRINGS"
+    ],
+    "equipment": "DUMBBELL",
+    "kind": "WEIGHT_REPS",
+    "met": 3.5,
+    "keywords": [
+     "core",
+     "abs"
+    ],
+    "steps": [
+     "Lie on your back with your knees bent over your hips and hold one dumbbell over your chest with both hands.",
+     "Lower the dumbbell behind your head while one leg stretches out toward the floor.",
+     "Bring both back and switch legs.",
+     "Tip: Keep your lower back pressed down; make the movement smaller if it lifts."
+    ]
+   },
+   {
+    "id": "core-db-standing-chop",
+    "name": "Dumbbell Standing Woodchop",
+    "muscle": "OBLIQUES",
+    "secondary": [
+     "CORE",
+     "SHOULDERS",
+     "GLUTES",
+     "QUADS"
+    ],
+    "equipment": "DUMBBELL",
+    "kind": "WEIGHT_REPS",
+    "met": 3.8,
+    "keywords": [
+     "core",
+     "abs"
+    ],
+    "steps": [
+     "Stand wide and hold one dumbbell with both hands above one shoulder.",
+     "Chop it down across your body to the outside of the other knee, bending your knees and pivoting your feet.",
+     "Lift it back up along the same path.",
+     "Do all reps on one side, then switch."
+    ]
+   },
+   {
+    "id": "core-kb-suitcase-split-squat",
+    "name": "Kettlebell Suitcase Split Squat",
+    "muscle": "QUADS",
+    "secondary": [
+     "OBLIQUES",
+     "GLUTES",
+     "CORE"
+    ],
+    "equipment": "KETTLEBELL",
+    "kind": "WEIGHT_REPS",
+    "met": 5,
+    "keywords": [
+     "core",
+     "abs"
+    ],
+    "steps": [
+     "Stand in a long stride and hold one kettlebell at your side, in the hand of the back leg.",
+     "Lower your back knee toward the floor.",
+     "Push back up through your front foot.",
+     "Stay tall and do not lean toward or away from the weight.",
+     "Do all reps on one side, then switch."
+    ]
+   },
+   {
+    "id": "core-db-rotational-press",
+    "name": "Dumbbell Rotational Press",
+    "muscle": "SHOULDERS",
+    "secondary": [
+     "OBLIQUES",
+     "CORE",
+     "CHEST",
+     "TRICEPS"
+    ],
+    "equipment": "DUMBBELL",
+    "kind": "WEIGHT_REPS",
+    "met": 3.8,
+    "keywords": [
+     "core",
+     "abs"
+    ],
+    "steps": [
+     "Stand at shoulder width and hold one dumbbell at your shoulder.",
+     "Turn your hips and back foot to the other side and press the dumbbell up and across.",
+     "Turn back as you lower it to your shoulder.",
+     "Do all reps on one side, then switch."
+    ]
+   },
+   {
+    "id": "core-kb-single-leg-deadlift-row",
+    "name": "Kettlebell Single-Leg Deadlift to Row",
+    "muscle": "HAMSTRINGS",
+    "secondary": [
+     "BACK",
+     "GLUTES",
+     "CORE",
+     "OBLIQUES"
+    ],
+    "equipment": "KETTLEBELL",
+    "kind": "WEIGHT_REPS",
+    "met": 5,
+    "keywords": [
+     "core",
+     "abs"
+    ],
+    "steps": [
+     "Stand on one leg and hold a kettlebell in the opposite hand.",
+     "Lean forward at the hip while the free leg goes straight back, until your body is about level.",
+     "Row the kettlebell to your hip, lower it, and stand back up.",
+     "Keep your hips square to the floor.",
+     "Do all reps on one side, then switch."
+    ]
+   }
+  ]
+ },
+ "translations": {
+  "es-419": {
+   "core": "core",
+   "abs": "abdominales",
+   "Kettlebell Impulse Hold": "Sostén de pesa rusa al frente",
+   "Stand tall and hold a kettlebell by the handle with both hands at your chest.": "Párate erguido y sostén una pesa rusa por el asa con las dos manos frente al pecho.",
+   "Push it straight out until your arms are long, at chest height.": "Empújala al frente hasta estirar los brazos, a la altura del pecho.",
+   "Hold it there with your ribs down and your hips still.": "Mantenla ahí con las costillas abajo y la cadera quieta.",
+   "Pull it back to your chest when the time is up.": "Tráela de vuelta al pecho al terminar el tiempo.",
+   "Kettlebell Suitcase March": "Marcha maleta con pesa rusa",
+   "Stand tall with a kettlebell hanging in one hand at your side.": "Párate erguido con una pesa rusa colgando de una mano a tu costado.",
+   "Lift one knee to hip height, put the foot down slowly and lift the other.": "Sube una rodilla a la altura de la cadera, baja el pie despacio y sube la otra.",
+   "Stay tall and do not lean toward or away from the weight.": "Mantente erguido y no te inclines hacia el peso ni hacia el otro lado.",
+   "Change sides after half the time.": "Cambia de lado a la mitad del tiempo.",
+   "Banded Kettlebell Suitcase Carry": "Paseo maleta con pesa rusa colgada de banda",
+   "Loop a mini band through the handle of a light kettlebell and hold the band in one hand.": "Pasa una mini banda por el asa de una pesa rusa ligera y sostén la banda con una mano.",
+   "Let the kettlebell hang at your side; it will bounce as you move.": "Deja colgar la pesa a tu costado; rebotará al moverte.",
+   "Walk with short, steady steps.": "Camina con pasos cortos y firmes.",
+   "Keep it as still as you can with a tight core and a steady arm.": "Mantenla lo más quieta que puedas con el abdomen firme y el brazo estable.",
+   "Kettlebell Goblet March": "Marcha goblet con pesa rusa",
+   "Hold a kettlebell by the horns against your chest.": "Sostén una pesa rusa por los lados del asa contra el pecho.",
+   "Keep your chest up and do not lean back.": "Mantén el pecho arriba y no te inclines hacia atrás.",
+   "Kettlebell Cross-Body March": "Marcha cruzada con pesas rusas",
+   "Hold one kettlebell in the rack position at one shoulder and another hanging in the other hand.": "Sostén una pesa rusa en posición de rack en un hombro y otra colgando de la otra mano.",
+   "Keep your shoulders level, even though each side carries the weight differently.": "Mantén los hombros nivelados, aunque cada lado lleve el peso distinto.",
+   "Kettlebell Cross-Body Carry": "Paseo cruzado con pesas rusas",
+   "Dumbbell Hinged Rotation": "Rotación inclinada con mancuerna",
+   "Hold one dumbbell with both hands and bend forward at the hips with a flat back.": "Sostén una mancuerna con las dos manos e inclínate desde la cadera con la espalda recta.",
+   "Lower the dumbbell to the outside of one knee.": "Baja la mancuerna por fuera de una rodilla.",
+   "Turn your chest and swing it up and across to the other side at chest height, arms long.": "Gira el pecho y llévala hacia arriba y al otro lado a la altura del pecho, con los brazos estirados.",
+   "Return slowly along the same path.": "Regresa despacio por el mismo camino.",
+   "Do all reps on one side, then switch.": "Haz todas las repeticiones de un lado y luego cambia.",
+   "Elevated Side Plank Dumbbell Hip Dip": "Plancha lateral elevada con mancuerna y descenso de cadera",
+   "Put your forearm on a bench and go into a side plank with your feet on the floor.": "Apoya el antebrazo en un banco y colócate en plancha lateral con los pies en el piso.",
+   "Hold a dumbbell on your top hip.": "Sostén una mancuerna sobre la cadera de arriba.",
+   "Lower your hips toward the floor, then lift them as high as you can.": "Baja la cadera hacia el piso y luego súbela lo más alto que puedas.",
+   "Bear Position Dumbbell Pull-Through": "Posición de oso pasando la mancuerna",
+   "Get on your hands and knees and lift your knees a few centimeters off the floor.": "Apóyate en manos y rodillas y levanta las rodillas unos centímetros del piso.",
+   "Put a dumbbell on the floor beside one hand.": "Pon una mancuerna en el piso junto a una mano.",
+   "Reach under your body with the other hand and pull it across.": "Pasa la otra mano por debajo del cuerpo y jálala hacia el otro lado.",
+   "Keep switching hands with your back flat and your knees hovering.": "Ve cambiando de mano con la espalda recta y las rodillas en el aire.",
+   "Dumbbell Sit-up": "Abdominal con mancuerna",
+   "Lie on your back with bent knees and hold a dumbbell against your chest.": "Acuéstate boca arriba con las rodillas dobladas y sostén una mancuerna contra el pecho.",
+   "Curl up until you are sitting upright.": "Sube hasta quedar sentado.",
+   "Lower yourself slowly back down.": "Baja despacio de nuevo.",
+   "Tip: Hook your feet under something to make it easier.": "Consejo: Sujeta los pies bajo algo para hacerlo más fácil.",
+   "Dumbbell Chop from Lunge": "Leñador con mancuerna en zancada",
+   "Kneel in a lunge with one knee down and hold one dumbbell with both hands.": "Colócate en zancada con una rodilla en el piso y sostén una mancuerna con las dos manos.",
+   "Lift it above the shoulder on the side of your front leg.": "Súbela por encima del hombro del lado de la pierna de adelante.",
+   "Chop it down and across to the outside of your back hip, turning your chest.": "Bájala en diagonal hasta por fuera de la cadera de atrás, girando el pecho.",
+   "Keep your hips still.": "Mantén la cadera quieta.",
+   "Dumbbell Suitcase March": "Marcha maleta con mancuerna",
+   "Stand tall with a dumbbell hanging in one hand at your side.": "Párate erguido con una mancuerna colgando de una mano a tu costado.",
+   "Dumbbell Waiter's Carry": "Paseo del mesero con mancuerna",
+   "Press one dumbbell overhead and lock your arm, biceps next to your ear.": "Sube una mancuerna por encima de la cabeza y bloquea el brazo, con el bíceps junto a la oreja.",
+   "Keep your ribs down and do not lean away from the weight.": "Mantén las costillas abajo y no te inclines lejos del peso.",
+   "Dumbbell Full Body Rotation": "Rotación de cuerpo completo con mancuerna",
+   "Stand wide and hold one dumbbell with both hands at your chest.": "Párate con las piernas abiertas y sostén una mancuerna con las dos manos frente al pecho.",
+   "Turn to one side, pivoting on your back foot, and push the dumbbell out with long arms.": "Gira hacia un lado pivotando sobre el pie de atrás y empuja la mancuerna con los brazos estirados.",
+   "Pull it back to your chest and turn to the other side.": "Tráela de vuelta al pecho y gira hacia el otro lado.",
+   "The turn comes from your hips and feet as well, not only your back.": "El giro sale también de la cadera y los pies, no solo de la espalda.",
+   "Kettlebell Overhead Reverse Lunge": "Zancada atrás con pesa rusa arriba",
+   "Press one kettlebell overhead and lock your arm, biceps next to your ear.": "Sube una pesa rusa por encima de la cabeza y bloquea el brazo, con el bíceps junto a la oreja.",
+   "Step back and lower your back knee until it almost touches the floor.": "Da un paso atrás y baja la rodilla de atrás hasta casi tocar el piso.",
+   "Push through your front foot to stand up, with the kettlebell still straight above you.": "Empuja con el pie de adelante para subir, con la pesa todavía recta sobre ti.",
+   "Dumbbell Rotational Reverse Lunge": "Zancada atrás con giro y mancuerna",
+   "Hold one dumbbell with both hands at your chest.": "Sostén una mancuerna con las dos manos frente al pecho.",
+   "Step back into a lunge and turn your chest and the dumbbell over your front leg.": "Da un paso atrás en zancada y gira el pecho y la mancuerna sobre la pierna de adelante.",
+   "Turn back to the middle and push up through your front foot.": "Vuelve al centro y empuja con el pie de adelante para subir.",
+   "Keep switching legs with every rep.": "Cambia de pierna en cada repetición.",
+   "Single-Arm Kettlebell Front Squat": "Sentadilla frontal con una pesa rusa",
+   "Hold one kettlebell in the rack position at one shoulder: resting on your forearm, wrist straight.": "Sostén una pesa rusa en posición de rack en un hombro: apoyada en el antebrazo, con la muñeca recta.",
+   "Squat down with your chest up and your shoulders level.": "Baja en sentadilla con el pecho arriba y los hombros nivelados.",
+   "Stand back up without leaning toward the weight.": "Levántate sin inclinarte hacia el peso.",
+   "Single-Arm Dumbbell Thruster": "Thruster con una mancuerna",
+   "Hold one dumbbell at your shoulder and stand at shoulder width.": "Sostén una mancuerna en el hombro y párate al ancho de los hombros.",
+   "Squat down with an upright chest.": "Baja en sentadilla con el pecho erguido.",
+   "Stand up fast and press the dumbbell overhead in one go.": "Levántate rápido y sube la mancuerna por encima de la cabeza en un solo movimiento.",
+   "Lower it to your shoulder as you go into the next squat.": "Bájala al hombro mientras bajas a la siguiente sentadilla.",
+   "Kettlebell Sit-up to Press": "Abdominal con press de pesa rusa",
+   "Lie on your back with bent knees and hold one kettlebell at your chest with both hands.": "Acuéstate boca arriba con las rodillas dobladas y sostén una pesa rusa con las dos manos en el pecho.",
+   "Sit up and press the kettlebell overhead as you reach the top.": "Sube y empuja la pesa por encima de la cabeza al llegar arriba.",
+   "Bring it back to your chest and lower yourself slowly.": "Tráela al pecho y baja despacio.",
+   "Dumbbell Dead Bug Pullover": "Dead bug con pullover de mancuerna",
+   "Lie on your back with your knees bent over your hips and hold one dumbbell over your chest with both hands.": "Acuéstate boca arriba con las rodillas dobladas sobre la cadera y sostén una mancuerna con las dos manos sobre el pecho.",
+   "Lower the dumbbell behind your head while one leg stretches out toward the floor.": "Baja la mancuerna detrás de la cabeza mientras estiras una pierna hacia el piso.",
+   "Bring both back and switch legs.": "Regresa los dos y cambia de pierna.",
+   "Tip: Keep your lower back pressed down; make the movement smaller if it lifts.": "Consejo: Mantén la zona lumbar pegada al piso; haz el movimiento más corto si se levanta.",
+   "Dumbbell Standing Woodchop": "Leñador de pie con mancuerna",
+   "Stand wide and hold one dumbbell with both hands above one shoulder.": "Párate con las piernas abiertas y sostén una mancuerna con las dos manos por encima de un hombro.",
+   "Chop it down across your body to the outside of the other knee, bending your knees and pivoting your feet.": "Bájala en diagonal hasta por fuera de la otra rodilla, doblando las rodillas y girando los pies.",
+   "Lift it back up along the same path.": "Súbela de nuevo por el mismo camino.",
+   "Kettlebell Suitcase Split Squat": "Sentadilla dividida maleta con pesa rusa",
+   "Stand in a long stride and hold one kettlebell at your side, in the hand of the back leg.": "Párate con un paso largo y sostén una pesa rusa al costado, en la mano del lado de la pierna de atrás.",
+   "Lower your back knee toward the floor.": "Baja la rodilla de atrás hacia el piso.",
+   "Push back up through your front foot.": "Sube empujando con el pie de adelante.",
+   "Dumbbell Rotational Press": "Press con giro y mancuerna",
+   "Stand at shoulder width and hold one dumbbell at your shoulder.": "Párate al ancho de los hombros y sostén una mancuerna en el hombro.",
+   "Turn your hips and back foot to the other side and press the dumbbell up and across.": "Gira la cadera y el pie de atrás hacia el otro lado y empuja la mancuerna arriba y en diagonal.",
+   "Turn back as you lower it to your shoulder.": "Vuelve a girar al bajarla al hombro.",
+   "Kettlebell Single-Leg Deadlift to Row": "Peso muerto a una pierna con remo y pesa rusa",
+   "Stand on one leg and hold a kettlebell in the opposite hand.": "Párate en una pierna y sostén una pesa rusa en la mano contraria.",
+   "Lean forward at the hip while the free leg goes straight back, until your body is about level.": "Inclínate desde la cadera mientras la pierna libre va recta hacia atrás, hasta quedar casi horizontal.",
+   "Row the kettlebell to your hip, lower it, and stand back up.": "Rema la pesa hacia la cadera, bájala y vuelve a levantarte.",
+   "Keep your hips square to the floor.": "Mantén la cadera paralela al piso.",
+   "Kettlebell and dumbbell core": "Core con pesa rusa y mancuerna",
+   "24 core exercises with a kettlebell or a dumbbell: marches, carries, rotations and planks, and compound lifts that make your core work while you squat, lunge and press. None of them is already in the app.": "24 ejercicios de core con pesa rusa o mancuerna: marchas, paseos, rotaciones y planchas, y ejercicios compuestos que hacen trabajar el core mientras haces sentadillas, zancadas y press. Ninguno está ya en la app."
+  },
+  "de": {
+   "core": "Core",
+   "abs": "Bauch",
+   "Kettlebell Impulse Hold": "Kettlebell-Halten vor dem Körper",
+   "Stand tall and hold a kettlebell by the handle with both hands at your chest.": "Steh aufrecht und halte eine Kettlebell mit beiden Händen am Griff vor der Brust.",
+   "Push it straight out until your arms are long, at chest height.": "Drück sie gerade nach vorn, bis die Arme gestreckt sind, auf Brusthöhe.",
+   "Hold it there with your ribs down and your hips still.": "Halte sie dort, die Rippen bleiben unten und die Hüfte ruhig.",
+   "Pull it back to your chest when the time is up.": "Zieh sie am Ende der Zeit zurück zur Brust.",
+   "Kettlebell Suitcase March": "Kettlebell-Kofferhalten mit Marschieren",
+   "Stand tall with a kettlebell hanging in one hand at your side.": "Steh aufrecht, eine Kettlebell hängt in einer Hand neben dir.",
+   "Lift one knee to hip height, put the foot down slowly and lift the other.": "Heb ein Knie auf Hüfthöhe, setz den Fuß langsam ab und heb das andere.",
+   "Stay tall and do not lean toward or away from the weight.": "Bleib aufrecht und lehn dich weder zum Gewicht hin noch davon weg.",
+   "Change sides after half the time.": "Wechsle nach der Hälfte der Zeit die Seite.",
+   "Banded Kettlebell Suitcase Carry": "Koffertragen mit Kettlebell am Band",
+   "Loop a mini band through the handle of a light kettlebell and hold the band in one hand.": "Fädel ein Miniband durch den Griff einer leichten Kettlebell und halte das Band in einer Hand.",
+   "Let the kettlebell hang at your side; it will bounce as you move.": "Lass die Kettlebell neben dir hängen; sie wippt, wenn du dich bewegst.",
+   "Walk with short, steady steps.": "Geh mit kurzen, ruhigen Schritten.",
+   "Keep it as still as you can with a tight core and a steady arm.": "Halte sie mit festem Bauch und ruhigem Arm so still wie möglich.",
+   "Kettlebell Goblet March": "Goblet-Marschieren mit Kettlebell",
+   "Hold a kettlebell by the horns against your chest.": "Halte eine Kettlebell an den Griffseiten vor der Brust.",
+   "Keep your chest up and do not lean back.": "Halte die Brust oben und lehn dich nicht zurück.",
+   "Kettlebell Cross-Body March": "Überkreuz-Marschieren mit Kettlebells",
+   "Hold one kettlebell in the rack position at one shoulder and another hanging in the other hand.": "Halte eine Kettlebell in der Rack-Position an einer Schulter und eine zweite hängend in der anderen Hand.",
+   "Keep your shoulders level, even though each side carries the weight differently.": "Halte die Schultern waagerecht, auch wenn jede Seite das Gewicht anders trägt.",
+   "Kettlebell Cross-Body Carry": "Überkreuz-Tragen mit Kettlebells",
+   "Dumbbell Hinged Rotation": "Rotation in Vorbeuge mit Kurzhantel",
+   "Hold one dumbbell with both hands and bend forward at the hips with a flat back.": "Halte eine Kurzhantel mit beiden Händen und beug dich mit geradem Rücken aus der Hüfte vor.",
+   "Lower the dumbbell to the outside of one knee.": "Senk die Kurzhantel an die Außenseite eines Knies.",
+   "Turn your chest and swing it up and across to the other side at chest height, arms long.": "Dreh die Brust auf und führ sie mit langen Armen schräg nach oben zur anderen Seite auf Brusthöhe.",
+   "Return slowly along the same path.": "Kehr langsam auf demselben Weg zurück.",
+   "Do all reps on one side, then switch.": "Mach alle Wiederholungen auf einer Seite, dann wechsle.",
+   "Elevated Side Plank Dumbbell Hip Dip": "Erhöhter Seitstütz mit Kurzhantel und Hüftsenken",
+   "Put your forearm on a bench and go into a side plank with your feet on the floor.": "Leg den Unterarm auf eine Bank und geh mit den Füßen am Boden in den Seitstütz.",
+   "Hold a dumbbell on your top hip.": "Halte eine Kurzhantel auf der oberen Hüfte.",
+   "Lower your hips toward the floor, then lift them as high as you can.": "Senk die Hüfte Richtung Boden und heb sie dann so hoch wie möglich.",
+   "Bear Position Dumbbell Pull-Through": "Bärenstand mit Kurzhantel-Durchziehen",
+   "Get on your hands and knees and lift your knees a few centimeters off the floor.": "Geh in den Vierfüßlerstand und heb die Knie ein paar Zentimeter vom Boden.",
+   "Put a dumbbell on the floor beside one hand.": "Leg eine Kurzhantel neben eine Hand.",
+   "Reach under your body with the other hand and pull it across.": "Greif mit der anderen Hand unter dem Körper durch und zieh sie hinüber.",
+   "Keep switching hands with your back flat and your knees hovering.": "Wechsle immer wieder die Hand, der Rücken bleibt gerade und die Knie schweben.",
+   "Dumbbell Sit-up": "Sit-up mit Kurzhantel",
+   "Lie on your back with bent knees and hold a dumbbell against your chest.": "Leg dich mit gebeugten Knien auf den Rücken und halte eine Kurzhantel an der Brust.",
+   "Curl up until you are sitting upright.": "Roll dich hoch, bis du aufrecht sitzt.",
+   "Lower yourself slowly back down.": "Lass dich langsam wieder ab.",
+   "Tip: Hook your feet under something to make it easier.": "Tipp: Klemm die Füße unter etwas, dann wird es leichter.",
+   "Dumbbell Chop from Lunge": "Holzhacker mit Kurzhantel im Ausfallschritt",
+   "Kneel in a lunge with one knee down and hold one dumbbell with both hands.": "Geh in den Ausfallschritt mit einem Knie am Boden und halte eine Kurzhantel mit beiden Händen.",
+   "Lift it above the shoulder on the side of your front leg.": "Heb sie über die Schulter auf der Seite des vorderen Beins.",
+   "Chop it down and across to the outside of your back hip, turning your chest.": "Führ sie schräg nach unten an die Außenseite der hinteren Hüfte und dreh dabei die Brust.",
+   "Keep your hips still.": "Halte die Hüfte ruhig.",
+   "Dumbbell Suitcase March": "Kurzhantel-Kofferhalten mit Marschieren",
+   "Stand tall with a dumbbell hanging in one hand at your side.": "Steh aufrecht, eine Kurzhantel hängt in einer Hand neben dir.",
+   "Dumbbell Waiter's Carry": "Kellnertragen mit Kurzhantel",
+   "Press one dumbbell overhead and lock your arm, biceps next to your ear.": "Drück eine Kurzhantel über den Kopf und streck den Arm durch, der Bizeps ist neben dem Ohr.",
+   "Keep your ribs down and do not lean away from the weight.": "Halte die Rippen unten und lehn dich nicht vom Gewicht weg.",
+   "Dumbbell Full Body Rotation": "Ganzkörper-Rotation mit Kurzhantel",
+   "Stand wide and hold one dumbbell with both hands at your chest.": "Steh breit und halte eine Kurzhantel mit beiden Händen vor der Brust.",
+   "Turn to one side, pivoting on your back foot, and push the dumbbell out with long arms.": "Dreh dich zu einer Seite, dreh den hinteren Fuß mit und schieb die Kurzhantel mit langen Armen nach vorn.",
+   "Pull it back to your chest and turn to the other side.": "Zieh sie zurück zur Brust und dreh dich zur anderen Seite.",
+   "The turn comes from your hips and feet as well, not only your back.": "Die Drehung kommt auch aus Hüfte und Füßen, nicht nur aus dem Rücken.",
+   "Kettlebell Overhead Reverse Lunge": "Ausfallschritt rückwärts mit Kettlebell über Kopf",
+   "Press one kettlebell overhead and lock your arm, biceps next to your ear.": "Drück eine Kettlebell über den Kopf und streck den Arm durch, der Bizeps ist neben dem Ohr.",
+   "Step back and lower your back knee until it almost touches the floor.": "Tritt zurück und senk das hintere Knie, bis es fast den Boden berührt.",
+   "Push through your front foot to stand up, with the kettlebell still straight above you.": "Drück dich über den vorderen Fuß hoch, die Kettlebell bleibt senkrecht über dir.",
+   "Dumbbell Rotational Reverse Lunge": "Ausfallschritt rückwärts mit Drehung und Kurzhantel",
+   "Hold one dumbbell with both hands at your chest.": "Halte eine Kurzhantel mit beiden Händen vor der Brust.",
+   "Step back into a lunge and turn your chest and the dumbbell over your front leg.": "Mach einen Ausfallschritt nach hinten und dreh Brust und Kurzhantel über das vordere Bein.",
+   "Turn back to the middle and push up through your front foot.": "Dreh zurück zur Mitte und drück dich über den vorderen Fuß hoch.",
+   "Keep switching legs with every rep.": "Wechsle bei jeder Wiederholung das Bein.",
+   "Single-Arm Kettlebell Front Squat": "Einarmige Kettlebell-Frontkniebeuge",
+   "Hold one kettlebell in the rack position at one shoulder: resting on your forearm, wrist straight.": "Halte eine Kettlebell in der Rack-Position an einer Schulter: auf dem Unterarm, das Handgelenk gerade.",
+   "Squat down with your chest up and your shoulders level.": "Geh in die Kniebeuge, die Brust bleibt oben und die Schultern waagerecht.",
+   "Stand back up without leaning toward the weight.": "Steh wieder auf, ohne dich zum Gewicht zu neigen.",
+   "Single-Arm Dumbbell Thruster": "Einarmiger Kurzhantel-Thruster",
+   "Hold one dumbbell at your shoulder and stand at shoulder width.": "Halte eine Kurzhantel an der Schulter und steh schulterbreit.",
+   "Squat down with an upright chest.": "Geh mit aufrechter Brust in die Kniebeuge.",
+   "Stand up fast and press the dumbbell overhead in one go.": "Steh schnell auf und drück die Kurzhantel in einem Zug über den Kopf.",
+   "Lower it to your shoulder as you go into the next squat.": "Senk sie zur Schulter, während du in die nächste Kniebeuge gehst.",
+   "Kettlebell Sit-up to Press": "Sit-up mit Kettlebell-Drücken",
+   "Lie on your back with bent knees and hold one kettlebell at your chest with both hands.": "Leg dich mit gebeugten Knien auf den Rücken und halte eine Kettlebell mit beiden Händen an der Brust.",
+   "Sit up and press the kettlebell overhead as you reach the top.": "Komm hoch und drück die Kettlebell oben über den Kopf.",
+   "Bring it back to your chest and lower yourself slowly.": "Bring sie zurück zur Brust und lass dich langsam ab.",
+   "Dumbbell Dead Bug Pullover": "Dead Bug mit Kurzhantel-Überzug",
+   "Lie on your back with your knees bent over your hips and hold one dumbbell over your chest with both hands.": "Leg dich auf den Rücken, die Knie gebeugt über der Hüfte, und halte eine Kurzhantel mit beiden Händen über der Brust.",
+   "Lower the dumbbell behind your head while one leg stretches out toward the floor.": "Senk die Kurzhantel hinter den Kopf, während du ein Bein Richtung Boden streckst.",
+   "Bring both back and switch legs.": "Bring beides zurück und wechsle das Bein.",
+   "Tip: Keep your lower back pressed down; make the movement smaller if it lifts.": "Tipp: Halte den unteren Rücken am Boden; mach die Bewegung kleiner, wenn er abhebt.",
+   "Dumbbell Standing Woodchop": "Holzhacker im Stand mit Kurzhantel",
+   "Stand wide and hold one dumbbell with both hands above one shoulder.": "Steh breit und halte eine Kurzhantel mit beiden Händen über einer Schulter.",
+   "Chop it down across your body to the outside of the other knee, bending your knees and pivoting your feet.": "Führ sie schräg über den Körper nach unten an die Außenseite des anderen Knies, beug die Knie und dreh die Füße mit.",
+   "Lift it back up along the same path.": "Führ sie auf demselben Weg wieder nach oben.",
+   "Kettlebell Suitcase Split Squat": "Koffer-Split-Squat mit Kettlebell",
+   "Stand in a long stride and hold one kettlebell at your side, in the hand of the back leg.": "Steh in einem langen Ausfallschritt und halte eine Kettlebell seitlich in der Hand auf der Seite des hinteren Beins.",
+   "Lower your back knee toward the floor.": "Senk das hintere Knie Richtung Boden.",
+   "Push back up through your front foot.": "Drück dich über den vorderen Fuß wieder hoch.",
+   "Dumbbell Rotational Press": "Kurzhantel-Drücken mit Drehung",
+   "Stand at shoulder width and hold one dumbbell at your shoulder.": "Steh schulterbreit und halte eine Kurzhantel an der Schulter.",
+   "Turn your hips and back foot to the other side and press the dumbbell up and across.": "Dreh Hüfte und hinteren Fuß zur anderen Seite und drück die Kurzhantel schräg nach oben.",
+   "Turn back as you lower it to your shoulder.": "Dreh zurück, während du sie zur Schulter senkst.",
+   "Kettlebell Single-Leg Deadlift to Row": "Einbeiniges Kreuzheben mit Rudern und Kettlebell",
+   "Stand on one leg and hold a kettlebell in the opposite hand.": "Steh auf einem Bein und halte eine Kettlebell in der gegenüberliegenden Hand.",
+   "Lean forward at the hip while the free leg goes straight back, until your body is about level.": "Beug dich aus der Hüfte vor, das freie Bein geht gestreckt nach hinten, bis der Körper fast waagerecht ist.",
+   "Row the kettlebell to your hip, lower it, and stand back up.": "Ruder die Kettlebell zur Hüfte, senk sie ab und richte dich wieder auf.",
+   "Keep your hips square to the floor.": "Halte die Hüfte parallel zum Boden.",
+   "Kettlebell and dumbbell core": "Core mit Kettlebell und Kurzhantel",
+   "24 core exercises with a kettlebell or a dumbbell: marches, carries, rotations and planks, and compound lifts that make your core work while you squat, lunge and press. None of them is already in the app.": "24 Core-Übungen mit Kettlebell oder Kurzhantel: Marschieren, Tragen, Rotationen und Stützübungen, dazu Grundübungen, bei denen der Core beim Kniebeugen, Ausfallschritt und Drücken mitarbeitet. Keine davon gibt es schon in der App."
+  }
+ }
+}

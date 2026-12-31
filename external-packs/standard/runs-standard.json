@@ -1,0 +1,245 @@
+{
+ "format": "fittrack-pack",
+ "formatVersion": 1,
+ "id": "runs-standard",
+ "version": 1,
+ "name": "Standard runs",
+ "description": "Easy, long, tempo and interval runs.",
+ "author": "FitTrack",
+ "content": {
+  "runWorkouts": [
+   {
+    "id": "easy-30",
+    "name": "Easy run",
+    "description": "30 minutes at a relaxed, conversational pace. The base of every plan.",
+    "category": "Easy",
+    "steps": [
+     { "kind": "RUN", "effort": "EASY", "durationS": 1800 }
+    ]
+   },
+   {
+    "id": "recovery-20",
+    "name": "Recovery jog",
+    "description": "20 very easy minutes to loosen up after a hard day.",
+    "category": "Easy",
+    "steps": [
+     { "kind": "RUN", "effort": "RECOVERY", "durationS": 1200 }
+    ]
+   },
+   {
+    "id": "long-60",
+    "name": "Long run",
+    "description": "60 minutes steady. Builds endurance for 10K and beyond.",
+    "category": "Long",
+    "steps": [
+     { "kind": "RUN", "effort": "EASY", "durationS": 3600 }
+    ]
+   },
+   {
+    "id": "progression-40",
+    "name": "Progression run",
+    "description": "Start easy and finish strong: 15 easy, 15 steady, 10 tempo.",
+    "category": "Tempo",
+    "steps": [
+     { "kind": "RUN", "effort": "EASY", "durationS": 900 },
+     { "kind": "RUN", "effort": "STEADY", "durationS": 900 },
+     { "kind": "RUN", "effort": "TEMPO", "durationS": 600 }
+    ]
+   },
+   {
+    "id": "tempo-20",
+    "name": "Tempo run",
+    "description": "20 minutes comfortably hard between an easy warm up and cool down.",
+    "category": "Tempo",
+    "steps": [
+     { "kind": "WARMUP", "effort": "EASY", "durationS": 600 },
+     { "kind": "RUN", "effort": "TEMPO", "durationS": 1200 },
+     { "kind": "COOLDOWN", "effort": "EASY", "durationS": 600 }
+    ]
+   },
+   {
+    "id": "threshold-3x8",
+    "name": "Threshold 3 x 8 min",
+    "description": "Three 8 minute blocks at threshold with 2 minute jogs.",
+    "category": "Tempo",
+    "steps": [
+     { "kind": "WARMUP", "effort": "EASY", "durationS": 600 },
+     { "kind": "RUN", "effort": "THRESHOLD", "durationS": 480 },
+     { "kind": "RECOVER", "effort": "RECOVERY", "durationS": 120 },
+     { "kind": "RUN", "effort": "THRESHOLD", "durationS": 480 },
+     { "kind": "RECOVER", "effort": "RECOVERY", "durationS": 120 },
+     { "kind": "RUN", "effort": "THRESHOLD", "durationS": 480 },
+     { "kind": "COOLDOWN", "effort": "EASY", "durationS": 600 }
+    ]
+   },
+   {
+    "id": "intervals-6x400",
+    "name": "6 x 400 m",
+    "description": "Short, fast repeats for speed. Jog 90 seconds between.",
+    "category": "Intervals",
+    "steps": [
+     { "kind": "WARMUP", "effort": "EASY", "durationS": 600 },
+     { "kind": "RUN", "effort": "REPS", "distanceM": 400 },
+     { "kind": "RECOVER", "effort": "RECOVERY", "durationS": 90 },
+     { "kind": "RUN", "effort": "REPS", "distanceM": 400 },
+     { "kind": "RECOVER", "effort": "RECOVERY", "durationS": 90 },
+     { "kind": "RUN", "effort": "REPS", "distanceM": 400 },
+     { "kind": "RECOVER", "effort": "RECOVERY", "durationS": 90 },
+     { "kind": "RUN", "effort": "REPS", "distanceM": 400 },
+     { "kind": "RECOVER", "effort": "RECOVERY", "durationS": 90 },
+     { "kind": "RUN", "effort": "REPS", "distanceM": 400 },
+     { "kind": "RECOVER", "effort": "RECOVERY", "durationS": 90 },
+     { "kind": "RUN", "effort": "REPS", "distanceM": 400 },
+     { "kind": "COOLDOWN", "effort": "EASY", "durationS": 300 }
+    ]
+   },
+   {
+    "id": "intervals-5x1k",
+    "name": "5 x 1 km",
+    "description": "Classic 5K/10K session: 1 km repeats at interval pace, 2 minute jogs.",
+    "category": "Intervals",
+    "steps": [
+     { "kind": "WARMUP", "effort": "EASY", "durationS": 600 },
+     { "kind": "RUN", "effort": "INTERVAL", "distanceM": 1000 },
+     { "kind": "RECOVER", "effort": "RECOVERY", "durationS": 120 },
+     { "kind": "RUN", "effort": "INTERVAL", "distanceM": 1000 },
+     { "kind": "RECOVER", "effort": "RECOVERY", "durationS": 120 },
+     { "kind": "RUN", "effort": "INTERVAL", "distanceM": 1000 },
+     { "kind": "RECOVER", "effort": "RECOVERY", "durationS": 120 },
+     { "kind": "RUN", "effort": "INTERVAL", "distanceM": 1000 },
+     { "kind": "RECOVER", "effort": "RECOVERY", "durationS": 120 },
+     { "kind": "RUN", "effort": "INTERVAL", "distanceM": 1000 },
+     { "kind": "COOLDOWN", "effort": "EASY", "durationS": 300 }
+    ]
+   },
+   {
+    "id": "fartlek-10x1",
+    "name": "Fartlek 10 x 1 min",
+    "description": "One minute hard, one minute easy, ten times.",
+    "category": "Intervals",
+    "steps": [
+     { "kind": "WARMUP", "effort": "EASY", "durationS": 600 },
+     { "kind": "RUN", "effort": "INTERVAL", "durationS": 60 },
+     { "kind": "RECOVER", "effort": "EASY", "durationS": 60 },
+     { "kind": "RUN", "effort": "INTERVAL", "durationS": 60 },
+     { "kind": "RECOVER", "effort": "EASY", "durationS": 60 },
+     { "kind": "RUN", "effort": "INTERVAL", "durationS": 60 },
+     { "kind": "RECOVER", "effort": "EASY", "durationS": 60 },
+     { "kind": "RUN", "effort": "INTERVAL", "durationS": 60 },
+     { "kind": "RECOVER", "effort": "EASY", "durationS": 60 },
+     { "kind": "RUN", "effort": "INTERVAL", "durationS": 60 },
+     { "kind": "RECOVER", "effort": "EASY", "durationS": 60 },
+     { "kind": "RUN", "effort": "INTERVAL", "durationS": 60 },
+     { "kind": "RECOVER", "effort": "EASY", "durationS": 60 },
+     { "kind": "RUN", "effort": "INTERVAL", "durationS": 60 },
+     { "kind": "RECOVER", "effort": "EASY", "durationS": 60 },
+     { "kind": "RUN", "effort": "INTERVAL", "durationS": 60 },
+     { "kind": "RECOVER", "effort": "EASY", "durationS": 60 },
+     { "kind": "RUN", "effort": "INTERVAL", "durationS": 60 },
+     { "kind": "RECOVER", "effort": "EASY", "durationS": 60 },
+     { "kind": "RUN", "effort": "INTERVAL", "durationS": 60 },
+     { "kind": "COOLDOWN", "effort": "EASY", "durationS": 300 }
+    ]
+   },
+   {
+    "id": "hills-8x45s",
+    "name": "Hill repeats 8 x 45 s",
+    "description": "Find a hill: 45 seconds hard uphill, walk or jog back down.",
+    "category": "Intervals",
+    "steps": [
+     { "kind": "WARMUP", "effort": "EASY", "durationS": 600 },
+     { "kind": "RUN", "effort": "REPS", "durationS": 45 },
+     { "kind": "RECOVER", "effort": "RECOVERY", "durationS": 90 },
+     { "kind": "RUN", "effort": "REPS", "durationS": 45 },
+     { "kind": "RECOVER", "effort": "RECOVERY", "durationS": 90 },
+     { "kind": "RUN", "effort": "REPS", "durationS": 45 },
+     { "kind": "RECOVER", "effort": "RECOVERY", "durationS": 90 },
+     { "kind": "RUN", "effort": "REPS", "durationS": 45 },
+     { "kind": "RECOVER", "effort": "RECOVERY", "durationS": 90 },
+     { "kind": "RUN", "effort": "REPS", "durationS": 45 },
+     { "kind": "RECOVER", "effort": "RECOVERY", "durationS": 90 },
+     { "kind": "RUN", "effort": "REPS", "durationS": 45 },
+     { "kind": "RECOVER", "effort": "RECOVERY", "durationS": 90 },
+     { "kind": "RUN", "effort": "REPS", "durationS": 45 },
+     { "kind": "RECOVER", "effort": "RECOVERY", "durationS": 90 },
+     { "kind": "RUN", "effort": "REPS", "durationS": 45 },
+     { "kind": "COOLDOWN", "effort": "EASY", "durationS": 300 }
+    ]
+   },
+   {
+    "id": "strides-30",
+    "name": "Easy + strides",
+    "description": "25 easy minutes then 6 x 20 second relaxed sprints.",
+    "category": "Easy",
+    "steps": [
+     { "kind": "RUN", "effort": "EASY", "durationS": 1500 },
+     { "kind": "RUN", "effort": "REPS", "durationS": 20 },
+     { "kind": "RECOVER", "effort": "WALK", "durationS": 60 },
+     { "kind": "RUN", "effort": "REPS", "durationS": 20 },
+     { "kind": "RECOVER", "effort": "WALK", "durationS": 60 },
+     { "kind": "RUN", "effort": "REPS", "durationS": 20 },
+     { "kind": "RECOVER", "effort": "WALK", "durationS": 60 },
+     { "kind": "RUN", "effort": "REPS", "durationS": 20 },
+     { "kind": "RECOVER", "effort": "WALK", "durationS": 60 },
+     { "kind": "RUN", "effort": "REPS", "durationS": 20 },
+     { "kind": "RECOVER", "effort": "WALK", "durationS": 60 },
+     { "kind": "RUN", "effort": "REPS", "durationS": 20 }
+    ]
+   }
+  ]
+ },
+ "translations": {
+  "es-419": {
+   "Easy run": "Carrera suave",
+   "30 minutes at a relaxed, conversational pace. The base of every plan.": "30 minutos a ritmo relajado y conversacional. La base de todo plan.",
+   "Recovery jog": "Trote de recuperación",
+   "20 very easy minutes to loosen up after a hard day.": "20 minutos muy suaves para soltarte tras un día duro.",
+   "Long run": "Carrera larga",
+   "60 minutes steady. Builds endurance for 10K and beyond.": "60 minutos constantes. Desarrolla resistencia para 10K y más.",
+   "Progression run": "Carrera progresiva",
+   "Start easy and finish strong: 15 easy, 15 steady, 10 tempo.": "Empieza suave y termina fuerte: 15 suaves, 15 constantes, 10 a tempo.",
+   "Tempo run": "Carrera a tempo",
+   "20 minutes comfortably hard between an easy warm up and cool down.": "20 minutos cómodamente duros entre un calentamiento y un enfriamiento suaves.",
+   "Threshold 3 x 8 min": "Umbral 3 x 8 min",
+   "Three 8 minute blocks at threshold with 2 minute jogs.": "Tres bloques de 8 minutos en umbral con 2 minutos de trote.",
+   "6 x 400 m": "6 x 400 m",
+   "Short, fast repeats for speed. Jog 90 seconds between.": "Repeticiones cortas y rápidas para velocidad. Trota 90 segundos entre cada una.",
+   "5 x 1 km": "5 x 1 km",
+   "Classic 5K/10K session: 1 km repeats at interval pace, 2 minute jogs.": "Sesión clásica de 5K/10K: repeticiones de 1 km a ritmo de intervalo, 2 minutos de trote.",
+   "Fartlek 10 x 1 min": "Fartlek 10 x 1 min",
+   "One minute hard, one minute easy, ten times.": "Un minuto fuerte, un minuto suave, diez veces.",
+   "Hill repeats 8 x 45 s": "Cuestas 8 x 45 s",
+   "Find a hill: 45 seconds hard uphill, walk or jog back down.": "Busca una cuesta: 45 segundos fuerte cuesta arriba, baja caminando o trotando.",
+   "Easy + strides": "Suave + aceleraciones",
+   "25 easy minutes then 6 x 20 second relaxed sprints.": "25 minutos suaves y luego 6 x 20 segundos de sprints relajados.",
+   "Standard runs": "Carreras estándar",
+   "Easy, long, tempo and interval runs.": "Carreras suaves, largas, a ritmo tempo y por intervalos."
+  },
+  "de": {
+   "Easy run": "Lockerer Lauf",
+   "30 minutes at a relaxed, conversational pace. The base of every plan.": "30 Minuten in entspanntem Plaudertempo. Die Basis jedes Plans.",
+   "Recovery jog": "Regenerationslauf",
+   "20 very easy minutes to loosen up after a hard day.": "20 sehr lockere Minuten zum Auflockern nach einem harten Tag.",
+   "Long run": "Langer Lauf",
+   "60 minutes steady. Builds endurance for 10K and beyond.": "60 Minuten gleichmäßig. Baut Ausdauer für 10K und mehr auf.",
+   "Progression run": "Steigerungslauf",
+   "Start easy and finish strong: 15 easy, 15 steady, 10 tempo.": "Locker starten, stark beenden: 15 locker, 15 gleichmäßig, 10 Tempo.",
+   "Tempo run": "Tempolauf",
+   "20 minutes comfortably hard between an easy warm up and cool down.": "20 Minuten angenehm hart zwischen lockerem Ein- und Auslaufen.",
+   "Threshold 3 x 8 min": "Schwelle 3 x 8 min",
+   "Three 8 minute blocks at threshold with 2 minute jogs.": "Drei 8-Minuten-Blöcke an der Schwelle mit 2 Minuten Trab.",
+   "6 x 400 m": "6 x 400 m",
+   "Short, fast repeats for speed. Jog 90 seconds between.": "Kurze, schnelle Wiederholungen für Tempo. Dazwischen 90 Sekunden traben.",
+   "5 x 1 km": "5 x 1 km",
+   "Classic 5K/10K session: 1 km repeats at interval pace, 2 minute jogs.": "Klassische 5K/10K-Einheit: 1-km-Wiederholungen im Intervalltempo, 2 Minuten Trab.",
+   "Fartlek 10 x 1 min": "Fahrtspiel 10 x 1 min",
+   "One minute hard, one minute easy, ten times.": "Eine Minute hart, eine Minute locker, zehnmal.",
+   "Hill repeats 8 x 45 s": "Bergsprints 8 x 45 s",
+   "Find a hill: 45 seconds hard uphill, walk or jog back down.": "Such dir einen Hügel: 45 Sekunden hart bergauf, gehend oder trabend zurück.",
+   "Easy + strides": "Locker + Steigerungen",
+   "25 easy minutes then 6 x 20 second relaxed sprints.": "25 lockere Minuten, dann 6 x 20 Sekunden lockere Sprints.",
+   "Standard runs": "Standardläufe",
+   "Easy, long, tempo and interval runs.": "Lockere, lange, Tempo- und Intervallläufe."
+  }
+ }
+}

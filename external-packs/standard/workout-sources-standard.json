@@ -1,0 +1,60 @@
+{
+ "format": "fittrack-pack",
+ "formatVersion": 1,
+ "id": "workout-sources-standard",
+ "version": 2,
+ "name": "Workout sources",
+ "description": "Free public collections on GitHub that the workout search looks in.",
+ "author": "FitTrack",
+ "content": {
+  "workoutSources": [
+   {
+    "id": "domestique",
+    "name": "Domestique library",
+    "owner": "platypus45",
+    "repository": "domestique",
+    "sport": "BIKE"
+   },
+   {
+    "id": "bdcheung",
+    "name": "Community .zwo collection",
+    "owner": "bdcheung",
+    "repository": "zwift_workouts",
+    "sport": "BIKE",
+    "startsOff": true
+   },
+   {
+    "id": "macgrrl",
+    "name": "Community .zwo collection (public domain)",
+    "owner": "macgrrl",
+    "repository": "zwift-workouts"
+   },
+   {
+    "id": "zwift-running",
+    "name": "Zwift running collection",
+    "owner": "rkorecki68",
+    "repository": "Zwift-Running-Workouts",
+    "sport": "RUN",
+    "startsOff": true
+   }
+  ]
+ },
+ "translations": {
+  "es-419": {
+   "Workout sources": "Fuentes de entrenamientos",
+   "Domestique library": "Biblioteca Domestique",
+   "Community .zwo collection": "Colección .zwo de la comunidad",
+   "Community .zwo collection (public domain)": "Colección .zwo de la comunidad (dominio público)",
+   "Zwift running collection": "Colección de carrera de Zwift",
+   "Free public collections on GitHub that the workout search looks in.": "Colecciones públicas y gratuitas en GitHub donde busca el buscador de entrenamientos."
+  },
+  "de": {
+   "Workout sources": "Trainingsquellen",
+   "Domestique library": "Domestique-Bibliothek",
+   "Community .zwo collection": ".zwo-Sammlung der Community",
+   "Community .zwo collection (public domain)": ".zwo-Sammlung der Community (gemeinfrei)",
+   "Zwift running collection": "Zwift-Laufsammlung",
+   "Free public collections on GitHub that the workout search looks in.": "Freie öffentliche Sammlungen auf GitHub, die die Trainingssuche durchsucht."
+  }
+ }
+}

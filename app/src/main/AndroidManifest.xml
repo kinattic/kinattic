@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+
+    <!-- Voice input on the AI boxes, only while its microphone button is on. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-feature android:name="android.hardware.microphone" android:required="false" />
+
+    <application
+        android:name=".FitTrackApp"
+        android:allowBackup="true"
+        android:label="@string/app_name"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:theme="@android:style/Theme.Material.Light.NoActionBar">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:resizeableActivity="true"
+            android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation|density|keyboard|keyboardHidden|navigation|uiMode">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <!-- Opening a shared .fittrack file. Apps like WhatsApp hand it over as a content:// link
+                 without the file name, so the type is all there is to match on; the app then checks
+                 what is inside and says so if it is not a KinAttic file. -->
+            <intent-filter android:label="@string/open_content">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="content" />
+                <data android:mimeType="application/octet-stream" />
+                <data android:mimeType="application/json" />
+                <data android:mimeType="application/x-fittrack" />
+                <data android:mimeType="application/vnd.fittrack" />
+                <data android:mimeType="application/fittrack" />
+            </intent-filter>
+            <!-- Same, for file managers that keep the name but know no type for it. -->
+            <intent-filter android:label="@string/open_content">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="content" />
+                <data android:host="*" />
+                <data android:mimeType="*/*" />
+                <data android:pathPattern=".*\\.fittrack" />
+                <data android:pathPattern=".*\\..*\\.fittrack" />
+                <data android:pathPattern=".*\\..*\\..*\\.fittrack" />
+            </intent-filter>
+            <!-- Samsung's My Files gives a file it does not know an empty type and a link by number,
+                 content://media/external/file/123, so neither the type nor the name can match. Only
+                 "any type" accepts an empty one; it stays limited to such links, or KinAttic would be
+                 offered for the photos and documents of every other app. -->
+            <intent-filter android:label="@string/open_content">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="content" />
+                <data android:host="media" />
+                <data android:mimeType="*/*" />
+                <data android:pathPattern="/.*/file/.*" />
+            </intent-filter>
+            <!-- The same from My Files' own provider. -->
+            <intent-filter android:label="@string/open_content">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="content" />
+                <data android:host="com.sec.android.app.myfiles.FileProvider" />
+                <data android:host="com.sec.android.app.myfiles" />
+                <data android:mimeType="*/*" />
+            </intent-filter>
+            <!-- "Share" in another app, with KinAttic picked as the target. -->
+            <intent-filter android:label="@string/open_content">
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="application/octet-stream" />
+                <data android:mimeType="application/json" />
+            </intent-filter>
+        </activity>
+
+        <service
+            android:name=".plugins.LiveSportService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse|location">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Sport tracker: shows elapsed time, calories and heart rate of a session in progress." />
+        </service>
+
+        <receiver
+            android:name=".widget.FitTrackWidget"
+            android:exported="false"
+            android:label="KinAttic">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_fittrack_info" />
+        </receiver>
+
+        <!-- Galaxy Z Flip cover screen (FlexWindow): Settings > Cover screen > Widgets. -->
+        <receiver
+            android:name=".widget.CoverScreenWidget"
+            android:exported="false"
+            android:label="KinAttic">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_cover_info" />
+            <meta-data
+                android:name="com.samsung.android.appwidget.provider"
+                android:resource="@xml/samsung_meta_info_cover_widget" />
+        </receiver>
+
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.files"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
+    </application>
+</manifest>

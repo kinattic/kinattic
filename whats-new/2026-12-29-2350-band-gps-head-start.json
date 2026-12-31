@@ -1,0 +1,6 @@
+{
+  "kind": "new",
+  "en": "When the Huawei band starts its GPS while FitTrack is open, the phone sends it its position for the first 2 minutes, so the band finds its own sooner (install the new Huawei band plugin file).",
+  "es-419": "Cuando la pulsera Huawei enciende su GPS con FitTrack abierto, el teléfono le envía su posición durante los primeros 2 minutos para que la pulsera encuentre la suya antes (instala el nuevo archivo del plugin de la pulsera Huawei).",
+  "de": "Wenn das Huawei-Band bei geöffnetem FitTrack sein GPS startet, schickt ihm das Handy in den ersten 2 Minuten seine Position, damit das Band seine eigene schneller findet (installiere die neue Plugin-Datei für das Huawei-Band)."
+}

@@ -1,0 +1,119 @@
+{
+ "format": "fittrack-pack",
+ "formatVersion": 1,
+ "id": "rides-starter",
+ "version": 1,
+ "name": "Starter rides",
+ "description": "Four smart trainer workouts: endurance, sweet spot, VO2max and a ramp test.",
+ "author": "FitTrack",
+ "content": {
+  "rideWorkouts": [
+   {
+    "id": "endurance_45",
+    "training_name": "Endurance 45 min",
+    "description": "Steady zone 2 with a short warm-up.",
+    "duration": 3000,
+    "phases": [
+     { "start": 0, "ftp_ratio": 0.5 },
+     { "start": 300, "ftp_ratio": 0.6 },
+     { "start": 600, "ftp_ratio": 0.68 },
+     { "start": 2400, "ftp_ratio": 0.6 },
+     { "start": 2700, "ftp_ratio": 0.5 }
+    ]
+   },
+   {
+    "id": "sweet_spot_3x10",
+    "training_name": "Sweet spot 3x10",
+    "description": "Three 10-minute blocks at 90% FTP.",
+    "duration": 3600,
+    "phases": [
+     { "start": 0, "ftp_ratio": 0.55 },
+     { "start": 600, "ftp_ratio": 0.9 },
+     { "start": 1200, "ftp_ratio": 0.55 },
+     { "start": 1500, "ftp_ratio": 0.9 },
+     { "start": 2100, "ftp_ratio": 0.55 },
+     { "start": 2400, "ftp_ratio": 0.9 },
+     { "start": 3000, "ftp_ratio": 0.55 },
+     { "start": 3300, "ftp_ratio": 0.5 }
+    ]
+   },
+   {
+    "id": "vo2_5x3",
+    "training_name": "VO2max 5x3",
+    "description": "Five 3-minute efforts at 115% FTP.",
+    "duration": 3000,
+    "phases": [
+     { "start": 0, "ftp_ratio": 0.55 },
+     { "start": 600, "ftp_ratio": 0.9 },
+     { "start": 660, "ftp_ratio": 0.55 },
+     { "start": 780, "ftp_ratio": 1.15 },
+     { "start": 960, "ftp_ratio": 0.5 },
+     { "start": 1140, "ftp_ratio": 1.15 },
+     { "start": 1320, "ftp_ratio": 0.5 },
+     { "start": 1500, "ftp_ratio": 1.15 },
+     { "start": 1680, "ftp_ratio": 0.5 },
+     { "start": 1860, "ftp_ratio": 1.15 },
+     { "start": 2040, "ftp_ratio": 0.5 },
+     { "start": 2220, "ftp_ratio": 1.15 },
+     { "start": 2400, "ftp_ratio": 0.5 },
+     { "start": 2580, "ftp_ratio": 0.5 }
+    ]
+   },
+   {
+    "id": "ramp_test",
+    "training_name": "Ramp test",
+    "description": "Ramp +6% FTP per minute until you cannot hold it. FTP is about 75% of your best minute.",
+    "duration": 1500,
+    "phases": [
+     { "start": 0, "ftp_ratio": 0.5 },
+     { "start": 300, "ftp_ratio": 0.6 },
+     { "start": 360, "ftp_ratio": 0.6599999999999999 },
+     { "start": 420, "ftp_ratio": 0.72 },
+     { "start": 480, "ftp_ratio": 0.78 },
+     { "start": 540, "ftp_ratio": 0.84 },
+     { "start": 600, "ftp_ratio": 0.8999999999999999 },
+     { "start": 660, "ftp_ratio": 0.96 },
+     { "start": 720, "ftp_ratio": 1.02 },
+     { "start": 780, "ftp_ratio": 1.08 },
+     { "start": 840, "ftp_ratio": 1.1400000000000001 },
+     { "start": 900, "ftp_ratio": 1.2 },
+     { "start": 960, "ftp_ratio": 1.2599999999999998 },
+     { "start": 1020, "ftp_ratio": 1.3199999999999998 },
+     { "start": 1080, "ftp_ratio": 1.38 },
+     { "start": 1140, "ftp_ratio": 1.44 },
+     { "start": 1200, "ftp_ratio": 1.5 },
+     { "start": 1260, "ftp_ratio": 1.56 },
+     { "start": 1320, "ftp_ratio": 1.62 },
+     { "start": 1380, "ftp_ratio": 1.6800000000000002 },
+     { "start": 1440, "ftp_ratio": 1.7399999999999998 }
+    ]
+   }
+  ]
+ },
+ "translations": {
+  "es-419": {
+   "Endurance 45 min": "Resistencia 45 min",
+   "Steady zone 2 with a short warm-up.": "Zona 2 constante con un calentamiento corto.",
+   "Sweet spot 3x10": "Sweet spot 3x10",
+   "Three 10-minute blocks at 90% FTP.": "Tres bloques de 10 minutos al 90% de FTP.",
+   "VO2max 5x3": "VO2máx 5x3",
+   "Five 3-minute efforts at 115% FTP.": "Cinco esfuerzos de 3 minutos al 115% de FTP.",
+   "Ramp test": "Prueba de rampa",
+   "Ramp +6% FTP per minute until you cannot hold it. FTP is about 75% of your best minute.": "Rampa de +6% de FTP por minuto hasta que no puedas sostenerla. El FTP es cerca del 75% de tu mejor minuto.",
+   "Starter rides": "Rodadas iniciales",
+   "Four smart trainer workouts: endurance, sweet spot, VO2max and a ramp test.": "Cuatro entrenamientos para rodillo inteligente: resistencia, sweet spot, VO2max y una prueba de rampa."
+  },
+  "de": {
+   "Endurance 45 min": "Ausdauer 45 min",
+   "Steady zone 2 with a short warm-up.": "Gleichmäßige Zone 2 mit kurzem Aufwärmen.",
+   "Sweet spot 3x10": "Sweet Spot 3x10",
+   "Three 10-minute blocks at 90% FTP.": "Drei 10-Minuten-Blöcke bei 90 % FTP.",
+   "VO2max 5x3": "VO2max 5x3",
+   "Five 3-minute efforts at 115% FTP.": "Fünf 3-Minuten-Belastungen bei 115 % FTP.",
+   "Ramp test": "Rampentest",
+   "Ramp +6% FTP per minute until you cannot hold it. FTP is about 75% of your best minute.": "Rampe +6 % FTP pro Minute, bis du sie nicht mehr halten kannst. Die FTP liegt bei etwa 75 % deiner besten Minute.",
+   "Starter rides": "Einstiegsfahrten",
+   "Four smart trainer workouts: endurance, sweet spot, VO2max and a ramp test.": "Vier Workouts für den Smart Trainer: Ausdauer, Sweet Spot, VO2max und ein Rampentest."
+  }
+ }
+}
