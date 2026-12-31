@@ -38,6 +38,7 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -75,6 +76,7 @@ import app.fittrack.ui.FitCard
 import app.fittrack.ui.FitColors
 import app.fittrack.ui.FitIcons
 import app.fittrack.ui.ScreenHeader
+import kotlinx.coroutines.launch
 
 /** The documents packed into the app (assets/docs, copied from the repo's docs/ at build time). */
 object Docs {
@@ -196,8 +198,13 @@ private fun DocText(doc: LoadedDoc, state: LazyListState, reading: Reading, onSe
             // Pictures of a translated document come from docs/<tag>/images when the app has them there.
             itemsIndexed(doc.page.blocks) { _, b -> DocBlock(b, doc.language, reading) }
         }
-        // The guide is long: search stays in reach after the header has scrolled away.
+        // The guide is long: search and the way back to the top stay in reach after the header has scrolled away.
         if (headerGone) {
+            val scope = rememberCoroutineScope()
+            SmallFloatingActionButton(
+                onClick = { scope.launch { state.animateScrollToItem(0) } }, containerColor = FitColors.CardRaised, contentColor = FitColors.Accent,
+                modifier = Modifier.align(Alignment.BottomStart).padding(16.dp),
+            ) { Icon(FitIcons.ToTop, contentDescription = tr("Back to top")) }
             SmallFloatingActionButton(
                 onClick = onSearch, containerColor = FitColors.CardRaised, contentColor = FitColors.Accent,
                 modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp),

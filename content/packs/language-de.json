@@ -2500,6 +2500,7 @@
    "Satellite": "Satellit",
    "Shows your GPS routes on a map, with a button on the map to switch to satellite pictures. The maps come over the internet from OpenFreeMap (streets) and EOX (satellite): they see which area you look at, but get no route, name or other data. Off, the route is drawn on the phone alone.": "Zeigt deine GPS-Strecken auf einer Karte, mit einer Taste auf der Karte, um zu Satellitenbildern zu wechseln. Die Karten kommen über das Internet von OpenFreeMap (Straßen) und EOX (Satellit): Sie sehen, welche Gegend du ansiehst, bekommen aber weder Strecke noch Namen oder andere Daten. Ausgeschaltet wird die Strecke nur auf dem Telefon gezeichnet.",
    "Search the help": "Hilfe durchsuchen",
+   "Back to top": "Nach oben",
    "What are you looking for?": "Wonach suchst du?",
    "Nothing found. Try fewer or shorter words.": "Nichts gefunden. Versuche weniger oder kürzere Wörter.",
    "Walk started": "Spaziergang gestartet",

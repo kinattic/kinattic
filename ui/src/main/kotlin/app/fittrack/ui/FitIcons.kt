@@ -337,6 +337,13 @@ object FitIcons {
         moveTo(6f, 15f); lineTo(12f, 9f); lineTo(18f, 15f)
     }
 
+    /** An arrow under a bar: back to the top of a long page. */
+    val ToTop = icon("to-top") {
+        moveTo(5f, 4f); lineTo(19f, 4f)
+        moveTo(12f, 20f); lineTo(12f, 9f)
+        moveTo(7f, 14f); lineTo(12f, 9f); lineTo(17f, 14f)
+    }
+
     /** Three sliders: opens the filters of a long list. */
     val Filter = icon("filter") {
         moveTo(4f, 6f); lineTo(20f, 6f)

@@ -75,4 +75,19 @@ class UserGuideTest {
         back()
         compose.onNodeWithContentDescription(tr("Settings")).assertExists()
     }
+
+    @Test
+    fun arrowTakesTheGuideBackToTheTop() {
+        compose.onNodeWithContentDescription(tr("Help")).performClick()
+        compose.waitForIdle()
+        compose.onNodeWithContentDescription(tr("Back to top")).assertDoesNotExist()
+
+        compose.onAllNodes(hasScrollToNodeAction())[0].performScrollToNode(hasText("16. How plugins work"))
+        compose.waitForIdle()
+        compose.onNodeWithText("KinAttic user guide").assertDoesNotExist()
+        compose.onNodeWithContentDescription(tr("Back to top")).performClick()
+        compose.waitForIdle()
+        compose.onNodeWithText("KinAttic user guide").assertIsDisplayed()
+        compose.onNodeWithContentDescription(tr("Back to top")).assertDoesNotExist()
+    }
 }
