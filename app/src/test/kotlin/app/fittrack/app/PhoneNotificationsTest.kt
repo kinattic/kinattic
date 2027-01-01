@@ -63,6 +63,15 @@ class PhoneNotificationsTest {
         assertTrue(PhoneNotifications.answeredCall(marked, -1))
     }
 
+    @Test fun `a ringing alarm counts, the next alarm's reminder does not`() {
+        val screen = android.app.PendingIntent.getActivity(context, 0, android.content.Intent(), android.app.PendingIntent.FLAG_IMMUTABLE)
+        assertTrue(PhoneNotifications.isAlarm(builder().setCategory(Notification.CATEGORY_ALARM).setFullScreenIntent(screen, true).build(), ongoing = true))
+        assertTrue(PhoneNotifications.isAlarm(builder().setCategory(Notification.CATEGORY_ALARM).build(), ongoing = true))
+        assertTrue(PhoneNotifications.isAlarm(builder().setFullScreenIntent(screen, true).build(), ongoing = true))
+        assertFalse(PhoneNotifications.isAlarm(builder().setCategory(Notification.CATEGORY_ALARM).build(), ongoing = false))
+        assertFalse(PhoneNotifications.isAlarm(builder().build(), ongoing = true))
+    }
+
     @Test fun `without the person's permission nothing is heard`() {
         assertFalse(PhoneNotifications.allowed(context))
         assertFalse(PhoneNotifications.listening.value)

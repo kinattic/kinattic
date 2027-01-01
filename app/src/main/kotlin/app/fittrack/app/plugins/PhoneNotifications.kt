@@ -75,14 +75,16 @@ class PhoneNotifications : NotificationListenerService() {
             if (answered) { ringing.remove(sbn.key); gone(sbn.key); return }
             ringing += sbn.key
         }
+        // A ringing alarm or timer is ongoing too, and opens a full screen.
+        val alarm = !call && isAlarm(n, sbn.isOngoing)
         if (!call && n.flags and Notification.FLAG_GROUP_SUMMARY != 0) return
-        if (!call && (sbn.isOngoing || n.flags and Notification.FLAG_FOREGROUND_SERVICE != 0)) return
+        if (!call && !alarm && (sbn.isOngoing || n.flags and Notification.FLAG_FOREGROUND_SERVICE != 0)) return
         // What the person made silent on the phone stays silent on the wrist; a ringing call always counts.
         val ranking = Ranking()
         if (!call && currentRanking?.getRanking(sbn.key, ranking) == true && ranking.importance in 1 until NotificationManager.IMPORTANCE_DEFAULT) return
         val (title, text) = texts(n.extras ?: Bundle.EMPTY)
         if (title.isBlank() && text.isBlank() && !call) return
-        val shown = PhoneNotification(idOf(sbn.key), sbn.packageName, label(sbn.packageName), title, text, if (call) "call" else kindOf(n), sbn.postTime / 1000)
+        val shown = PhoneNotification(idOf(sbn.key), sbn.packageName, label(sbn.packageName), title.ifBlank { if (alarm) label(sbn.packageName) else title }, text, if (call) "call" else if (alarm) "event" else kindOf(n), sbn.postTime / 1000)
         // Apps post the same one again for nothing (a new time, a progress bar): only a change counts.
         synchronized(said) {
             val what = listOf(title, text, shown.kind).hashCode()
@@ -172,6 +174,10 @@ class PhoneNotifications : NotificationListenerService() {
             n.category == Notification.CATEGORY_CALL ||
                 n.extras?.getString(Notification.EXTRA_TEMPLATE) == CALL_STYLE ||
                 (ongoing && n.fullScreenIntent != null && (fromCallApp || CALL_SCREEN.containsMatchIn(pkg)))
+
+        /** An alarm or timer that rings now: it says it is an alarm and is ongoing or opens a full screen, or it is ongoing and opens one. */
+        internal fun isAlarm(n: Notification, ongoing: Boolean): Boolean =
+            (n.category == Notification.CATEGORY_ALARM && (ongoing || n.fullScreenIntent != null)) || (ongoing && n.fullScreenIntent != null)
 
         private val CALL_SCREEN = Regex("incallui|telecom|dialer", RegexOption.IGNORE_CASE)
 
