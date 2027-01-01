@@ -38,8 +38,9 @@ While this is on, the band stays connected, also with KinAttic closed, so that n
   when you exercise hard), **Every second**, if the band can, which drains the battery much faster, or **Don't
   measure**, which leaves you without a resting heart rate. The band knows only these steps, and they apply while the
   phone is away too. During a KinAttic workout it always measures continuously.
-- **Measure blood oxygen all day** works if the band offers it, which the connection log says. Otherwise measure on the
-  band itself, then tap **Sync now** to get the value. Measuring heart rate every second doesn't measure blood oxygen.
+- **Blood oxygen**: bands that can measure it by themselves do so all day. Others, such as the Band 4 Pro, only measure
+  when you start a reading on the band (its SpO2 app); tap **Sync now** afterwards to get the value. Measuring heart
+  rate every second doesn't measure blood oxygen.
 - **Sleep** comes as light and deep sleep. The band's finer sleep analysis needs Huawei Health and is not available
   here.
 - **Notifications** from your phone only reach the band when you turn them on (see above); before, Gadgetbridge or Huawei Health did that.

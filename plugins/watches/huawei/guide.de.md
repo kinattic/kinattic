@@ -39,9 +39,9 @@ Solange das an ist, bleibt das Band verbunden, auch wenn KinAttic geschlossen is
   Anstrengung wechselt es auf jede Sekunde), **Jede Sekunde**, wenn das Band es anbietet, was den Akku viel schneller
   leert, oder **Nicht messen**, dann gibt es keinen Ruhepuls. Das Band kennt nur diese Stufen, und sie gelten auch, wenn
   das Telefon nicht in der Nähe ist. Während eines Trainings mit KinAttic misst es immer durchgehend.
-- **Blutsauerstoff den ganzen Tag messen** wirkt, wenn das Band es anbietet; das Verbindungsprotokoll sagt es. Sonst
-  miss ihn am Band selbst und tippe dann auf **Jetzt synchronisieren**, um den Wert zu holen. Die Herzfrequenz jede
-  Sekunde zu messen misst keinen Blutsauerstoff.
+- **Blutsauerstoff**: Bänder, die ihn von selbst messen können, tun das den ganzen Tag. Andere, wie das Band 4 Pro,
+  messen nur, wenn du am Band eine Messung startest (seine SpO2-App); tippe danach auf **Jetzt synchronisieren**, um
+  den Wert zu holen. Die Herzfrequenz jede Sekunde zu messen misst keinen Blutsauerstoff.
 - **Der Schlaf** kommt als leichter und tiefer Schlaf. Die feinere Schlafanalyse des Bands braucht Huawei Health und ist
   hier nicht verfügbar.
 - **Benachrichtigungen** vom Telefon kommen nur auf das Band, wenn du sie einschaltest (siehe oben); vorher haben das Gadgetbridge oder Huawei Health erledigt.

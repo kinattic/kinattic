@@ -275,7 +275,6 @@ function* readCapabilities() {
 
 const AUTO_HEART_RATE = 0x17, LIVE_HEART_RATE = 0x1C, AUTO_OXYGEN = 0x24;
 const OFF = 0, ALWAYS = 2; // Of "dayHeartRate"; 1 is every 10 minutes at rest, every second in intense exercise.
-let oxygen = false;
 
 function* set(command, on) { yield askOrNull(FITNESS, command, flag(1, on)); }
 
@@ -285,16 +284,13 @@ function* setDayHeartRate() {
   if (can(FITNESS, AUTO_HEART_RATE)) yield set(AUTO_HEART_RATE, settings.dayHeartRate !== OFF);
 }
 
-// Some bands measure blood oxygen by themselves without listing it: they say so when it is switched. The answer is
-// kept; one that stays silent is asked three times in all, as waiting holds up the connection.
+// Bands that list 07/24 measure blood oxygen by themselves all day; it is switched on, as people want the values. Others
+// (the Band 4 Pro answers 100003 when asked) only measure when started on the band, and those values come with a sync.
+// So there is no switch for it (user, Jan 1: "Or remove the switch").
 function* setOxygen() {
-  var before = device.recall("oxygen") || "";
-  if (can(FITNESS, AUTO_OXYGEN) || before === "yes") { oxygen = true; yield set(AUTO_OXYGEN, settings.autoOxygen === 1); return; }
-  if (before === "no" || before.length >= 3) return;
-  var a = yield askOrNull(FITNESS, AUTO_OXYGEN, flag(1, settings.autoOxygen === 1), 3000);
-  oxygen = a !== null && a.number(RESULT) === OK;
-  device.remember("oxygen", a ? (oxygen ? "yes" : "no") : before + "-");
-  device.log("blood oxygen by itself: " + (a || "no answer"));
+  if (!can(FITNESS, AUTO_OXYGEN)) { device.log("blood oxygen: only measured on the band"); return; }
+  yield set(AUTO_OXYGEN, true);
+  device.log("blood oxygen: measured all day");
 }
 
 function* tellPerson() {
@@ -464,7 +460,6 @@ function onSettings() {
   if (!ready) return;
   // While someone watches the live value the band measures anyway; it gets the new setting when that ends.
   if (!beating) start(attempt(setDayHeartRate()));
-  if (oxygen) start(attempt(set(AUTO_OXYGEN, settings.autoOxygen === 1)));
 }
 
 // ---- what the band says by itself ----

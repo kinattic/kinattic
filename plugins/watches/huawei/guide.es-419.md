@@ -39,9 +39,9 @@ Mientras esto está activo, la pulsera sigue conectada, también con KinAttic ce
   segundo cuando haces ejercicio intenso), **Cada segundo** si la pulsera lo ofrece, que gasta la batería mucho más
   rápido, o **No medir**, que te deja sin frecuencia en reposo. La pulsera solo conoce estos pasos, y valen también
   cuando el teléfono está lejos. Durante un entrenamiento de KinAttic siempre mide de forma continua.
-- **Medir el oxígeno en sangre todo el día** funciona si la pulsera lo ofrece, y el registro de la conexión lo dice. Si
-  no, mídelo en la propia pulsera y toca **Sincronizar ahora** para traer el valor. Medir la frecuencia cardiaca cada
-  segundo no mide el oxígeno en sangre.
+- **Oxígeno en sangre**: las pulseras que pueden medirlo solas lo miden todo el día. Otras, como la Band 4 Pro, solo
+  miden cuando inicias una medición en la pulsera (su app de SpO2); después toca **Sincronizar ahora** para traer el
+  valor. Medir la frecuencia cardiaca cada segundo no mide el oxígeno en sangre.
 - **El sueño** llega como sueño ligero y profundo. El análisis más fino de la pulsera necesita Huawei Health y no está
   disponible aquí.
 - **Las notificaciones** del teléfono solo llegan a la pulsera si las activas (ver arriba); antes de eso se encargaban Gadgetbridge o Huawei Health.

@@ -1,0 +1,6 @@
+{
+  "kind": "fixed",
+  "en": "The Huawei band page no longer shows \"Measure blood oxygen all day\", which bands like the Band 4 Pro can't do. Bands that can measure it by themselves now always do. Reinstall huawei-band.fittrack.",
+  "es-419": "La página de la pulsera Huawei ya no muestra \"Medir el oxígeno en sangre todo el día\", que pulseras como la Band 4 Pro no pueden hacer. Las que sí pueden medirlo solas ahora siempre lo hacen. Reinstala huawei-band.fittrack.",
+  "de": "Die Seite des Huawei-Bands zeigt nicht mehr \"Blutsauerstoff den ganzen Tag messen\", was Bänder wie das Band 4 Pro nicht können. Bänder, die ihn selbst messen können, tun es jetzt immer. Installiere huawei-band.fittrack neu."
+}

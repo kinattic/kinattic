@@ -208,19 +208,15 @@ class HuaweiTest {
         assertTrue(phone.log.toString(), phone.log.any { "blood oxygen: 1, not understood: 800407" in it })
     }
 
-    @Test fun `blood oxygen by itself can be found without being listed`() {
-        val memory = HashMap<String, String>()
-        val band = FakeBand().apply { unlisted += 0x24 }
-        meet(band, memory, mapOf("autoOxygen" to "on"))
-        assertEquals("yes", memory["oxygen"])
+    /** Jan 1: the Band 4 Pro refuses 07/24, so there is no switch; bands that list it measure all day. */
+    @Test fun `blood oxygen is measured all day only by bands that list it`() {
+        val band = FakeBand()
+        meet(band)
         assertEquals("{01:01}", band.told["07/24"])
-        memory.remove("oxygen")
-        meet(FakeBand().apply { unlisted += 0x24; refuses += 7 to 0x24 }, memory)
-        assertEquals("no", memory["oxygen"])
-        memory.remove("oxygen")
-        val times = List(5) { FakeBand().apply { unlisted += 0x24; silent += 7 to 0x24 } }.sumOf { b -> meet(b, memory); b.asked.count { it == "07/24" } }
-        assertEquals("---", memory["oxygen"])
-        assertEquals(3, times)
+        val other = FakeBand().apply { unlisted += 0x24 }
+        val phone = meet(other)
+        assertFalse(other.asked.contains("07/24"))
+        assertTrue(phone.log.toString(), phone.log.any { "blood oxygen: only measured on the band" in it })
     }
 
     @Test fun `a question for satellite data is answered`() {
