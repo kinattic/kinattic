@@ -57,6 +57,10 @@ class PhoneNotificationsTest {
         assertFalse(PhoneNotifications.answeredCall(clock, android.media.AudioManager.MODE_NORMAL))
         assertTrue(PhoneNotifications.answeredCall(clock, android.media.AudioManager.MODE_IN_CALL))
         assertTrue(PhoneNotifications.answeredCall(clock, android.media.AudioManager.MODE_IN_COMMUNICATION))
+        // And it says "ongoing" while it rings.
+        val marked = builder().setCategory(Notification.CATEGORY_CALL).build().apply { extras.putInt("android.callType", 2) }
+        assertFalse(PhoneNotifications.answeredCall(marked, android.media.AudioManager.MODE_NORMAL))
+        assertTrue(PhoneNotifications.answeredCall(marked, -1))
     }
 
     @Test fun `without the person's permission nothing is heard`() {

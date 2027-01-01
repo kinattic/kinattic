@@ -55,7 +55,8 @@ class PhoneNotifications : NotificationListenerService() {
     private fun soundMode(): Int = try { getSystemService(AudioManager::class.java)?.mode ?: -1 } catch (_: Exception) { -1 }
 
     override fun onNotificationPosted(sbn: StatusBarNotification) {
-        try { posted(sbn) } catch (_: Exception) { /* One odd notification must not stop the others. */ }
+        // One odd notification must not stop the others.
+        try { posted(sbn) } catch (e: Exception) { _events.tryEmit(Event.CallSeen(sbn.packageName, "a notification could not be read: ${e.javaClass.simpleName}")) }
     }
 
     override fun onNotificationRemoved(sbn: StatusBarNotification) { ringing.remove(sbn.key); callState.remove(sbn.key); gone(sbn.key) }
@@ -64,15 +65,17 @@ class PhoneNotifications : NotificationListenerService() {
         if (sbn.packageName == packageName) return
         val n = sbn.notification ?: return
         val call = isCall(n, sbn.isOngoing, sbn.packageName in callApps(), sbn.packageName)
+        var fresh = false
         if (call) {
             val mode = soundMode()
             val answered = answeredCall(n, mode)
-            if (callState.put(sbn.key, answered) != answered) seen(sbn, "${if (answered) "answered" else "ringing"} (type ${n.extras?.getInt(EXTRA_CALL_TYPE, 0)}, sound $mode, full screen ${n.fullScreenIntent != null})")
+            fresh = callState.put(sbn.key, answered) != answered
+            if (fresh) seen(sbn, "${if (answered) "answered" else "ringing"} (type ${n.extras?.getInt(EXTRA_CALL_TYPE, 0)}, sound $mode, full screen ${n.fullScreenIntent != null})")
             // An answered call goes on as a call: the watch stops ringing.
             if (answered) { ringing.remove(sbn.key); gone(sbn.key); return }
             ringing += sbn.key
         }
-        if (n.flags and Notification.FLAG_GROUP_SUMMARY != 0) return
+        if (!call && n.flags and Notification.FLAG_GROUP_SUMMARY != 0) return
         if (!call && (sbn.isOngoing || n.flags and Notification.FLAG_FOREGROUND_SERVICE != 0)) return
         // What the person made silent on the phone stays silent on the wrist; a ringing call always counts.
         val ranking = Ranking()
@@ -83,7 +86,7 @@ class PhoneNotifications : NotificationListenerService() {
         // Apps post the same one again for nothing (a new time, a progress bar): only a change counts.
         synchronized(said) {
             val what = listOf(title, text, shown.kind).hashCode()
-            if (said[sbn.key] == what) return
+            if (said[sbn.key] == what) { if (fresh) seen(sbn, "already passed on"); return }
             said[sbn.key] = what
             if (said.size > KEEP) said.remove(said.keys.first())
         }
@@ -173,17 +176,12 @@ class PhoneNotifications : NotificationListenerService() {
         private val CALL_SCREEN = Regex("incallui|telecom|dialer", RegexOption.IGNORE_CASE)
 
         /**
-         * Answered: Android 12's call type says so, or, where the app doesn't give one (Samsung's call screen shows a
-         * running clock also while it rings), the phone's sound is in a call rather than ringing.
+         * Answered: the phone's sound is in a call rather than ringing. Only if the sound can't be read, Android 12's call
+         * type: Samsung's call screen marks a call as ongoing (2) while it still rings.
          */
-        internal fun answeredCall(n: Notification, soundMode: Int): Boolean = when (n.extras?.getInt(EXTRA_CALL_TYPE, 0)) {
-            CALL_ONGOING -> true
-            CALL_INCOMING, CALL_SCREENING -> false
-            else -> inCall(soundMode)
-        }
+        internal fun answeredCall(n: Notification, soundMode: Int): Boolean =
+            if (soundMode >= 0) inCall(soundMode) else n.extras?.getInt(EXTRA_CALL_TYPE, 0) == CALL_ONGOING
 
-        private const val CALL_INCOMING = 1
-        private const val CALL_SCREENING = 3
 
         /** In a call, a video call, or one being moved to another device: not ringing. */
         internal fun inCall(mode: Int) = mode == AudioManager.MODE_IN_CALL || mode == AudioManager.MODE_IN_COMMUNICATION || mode == 5 || mode == 6
