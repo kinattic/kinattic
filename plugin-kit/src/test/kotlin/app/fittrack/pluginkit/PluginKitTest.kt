@@ -139,7 +139,7 @@ class PluginKitTest {
     @Test fun `classic Bluetooth only for watches of api 14`() {
         val xiaomi = examples.getValue("xiaomi-watch")
         assertEquals(java.util.UUID.fromString("00001101-0000-1000-8000-00805f9b34fb"), device(xiaomi).let { it as DevicePlugin }.classic)
-        fails("readable", xiaomi, "\"api\": 14," to "\"api\": 13,")
+        fails("readable", xiaomi, "\"api\": 15," to "\"api\": 13,")
         fails("readable", xiaomi, "\"classic\": \"1101\"," to "\"classic\": \"1101\", \"mtu\": 247,")
     }
 

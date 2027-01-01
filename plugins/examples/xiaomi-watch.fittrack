@@ -2,15 +2,15 @@
  "format": "fittrack-pack",
  "formatVersion": 1,
  "id": "xiaomi-watch",
- "version": 1,
+ "version": 2,
  "name": "Xiaomi watch",
- "description": "Live heart rate for every workout, and the steps, heart rate, sleep, stress, blood oxygen and workouts with their GPS routes, straight from a Xiaomi watch over classic Bluetooth. Needs the watch's auth key from your Mi Fitness app once.",
+ "description": "Live heart rate for every workout, and the steps, heart rate, sleep, stress, blood oxygen and workouts with their GPS routes, straight from a Xiaomi watch over classic Bluetooth. Needs the watch's auth key from your Mi Fitness app once. It can also show your phone's notifications (messages, e-mails, calls).",
  "author": "KinAttic",
  "attribution": "Based on Gadgetbridge (gadgetbridge.org), Copyright (C) 2023-2026 José Rebelo, Andreas Shimokawa and others. License: AGPL-3.0-or-later, https://www.gnu.org/licenses/agpl-3.0.html; source in plugins/watches of KinAttic. Not made or supported by Xiaomi.",
  "content": {
   "devices": [
    {
-    "api": 14,
+    "api": 15,
     "name": "Xiaomi watch",
     "models": [
      "Xiaomi Watch S5",
@@ -36,6 +36,7 @@
       "HEART_RATE"
      ],
      "wrist": true,
+     "notifications": true,
      "freshSeconds": 15,
      "script": [
       "// How Xiaomi watches talk over classic Bluetooth (Watch S5, S4, S3 and others with the same \"protobuf\" protocol),",
@@ -364,9 +365,48 @@
       "function onConnect() {",
       "  if (cleanKey(device.recall(\"authKey\")) === null) { device.fail(NO_KEY); return; }",
       "  ready = false; syncing = false; secure = false; v2 = false; frameSerial = 0; counter = 0; rx = []; battery = null; beating = false;",
-      "  sequence = 0; unacked = []; resends = 0; resendAlarm = null; fetching = null;",
+      "  sequence = 0; unacked = []; resends = 0; resendAlarm = null; fetching = null; ringing = null; shownApps = {};",
       "  device.subscribe(\"socket\");",
       "  start(connect());",
+      "}",
+      "",
+      "// ---- the phone's notifications (XiaomiNotificationService in Gadgetbridge): command 7 ----",
+      "",
+      "const NOTIFY = 7, NOTE_SEND = 0, NOTE_DISMISS = 1;",
+      "let ringing = null; // The notification of the call that rings on the wrist.",
+      "let shownApps = {}; // The package of each notification it shows, which it needs to take one away.",
+      "",
+      "// When it was posted, in the phone's time: 20270101T093000.",
+      "function noteStamp(s) {",
+      "  let d = new Date((s + device.clock(s).offset) * 1000), two = v => (v < 10 ? \"0\" : \"\") + v;",
+      "  return d.getUTCFullYear() + two(d.getUTCMonth() + 1) + two(d.getUTCDate()) + \"T\" + two(d.getUTCHours()) + two(d.getUTCMinutes()) + two(d.getUTCSeconds());",
+      "}",
+      "",
+      "function dismiss(id, app) { sendCommand(command(NOTIFY, NOTE_DISMISS, [[9, message([[4, message([[1, message([[1, id], [2, app]])]])]])]])); }",
+      "",
+      "function onNotification(n) {",
+      "  if (!ready) return;",
+      "  let call = n.kind === \"call\";",
+      "  // A call is always number 0 of the app \"phone\", as the watch expects it.",
+      "  let shown = call",
+      "    ? message([[1, \"phone\"], [2, \"phone\"], [3, n.title || \"?\"], [4, \"\"], [5, n.text || \"?\"], [6, noteStamp(n.time)], [7, 0], [8, 1], [11, 0]])",
+      "    : message([[1, n.app], [2, n.appName || \"UNKNOWN\"], [3, n.title || n.appName], [4, \"\"], [5, n.text], [6, noteStamp(n.time)], [7, n.id]]);",
+      "  if (call) ringing = n.id;",
+      "  else {",
+      "    shownApps[n.id] = n.app;",
+      "    let ids = Object.keys(shownApps);",
+      "    if (ids.length > 128) delete shownApps[ids[0]];",
+      "  }",
+      "  sendCommand(command(NOTIFY, NOTE_SEND, [[9, message([[3, message([[1, shown]])]])]]));",
+      "}",
+      "",
+      "function onNotificationGone(id) {",
+      "  if (!ready) return;",
+      "  if (id === ringing) { ringing = null; dismiss(0, \"phone\"); return; }",
+      "  let app = shownApps[id];",
+      "  if (app === undefined) return;",
+      "  delete shownApps[id];",
+      "  dismiss(id, app);",
       "}",
       "",
       "// A name of the time zone such as GMT-05:00: the script only knows the offset.",
@@ -2565,6 +2605,312 @@
        ]
       },
       {
+       "name": "Shows a message and a call",
+       "remembered": {
+        "authKey": "0123456789abcdef0123456789abcdef"
+       },
+       "steps": [
+        {
+         "on": "connect"
+        },
+        {
+         "expect": "subscribe",
+         "at": "socket"
+        },
+        {
+         "expect": "write",
+         "at": "socket",
+         "hex": "BADCFE00C00300000000EF"
+        },
+        {
+         "expect": "timer",
+         "ms": 5000
+        },
+        {
+         "on": "notify",
+         "at": "socket",
+         "hex": "BADCFE008005"
+        },
+        {
+         "on": "notify",
+         "at": "socket",
+         "hex": "000200000200EF"
+        },
+        {
+         "expect": "write",
+         "at": "socket",
+         "hex": "A5A5020016001D4D0101030001000002020000FC03020020000402001027"
+        },
+        {
+         "on": "notify",
+         "at": "socket",
+         "hex": "A5A5020016006E5802010300010000"
+        },
+        {
+         "on": "notify",
+         "at": "socket",
+         "hex": "02020000FC03020020000402001027"
+        },
+        {
+         "expect": "write",
+         "at": "socket",
+         "hex": "A5A503001D004B2B01010801101A1A15F201120A100102030405060708090A0B0C0D0E0F10"
+        },
+        {
+         "on": "notify",
+         "at": "socket",
+         "hex": "A5A50100"
+        },
+        {
+         "on": "notify",
+         "at": "socket",
+         "hex": "00000000"
+        },
+        {
+         "on": "notify",
+         "at": "socket",
+         "hex": "A5A503003F00973101010801101A1A37FA01340A10303132333435363738393A3B3C3D"
+        },
+        {
+         "on": "notify",
+         "at": "socket",
+         "hex": "3E3F1220C9F08E1A0EA30E7D9406594D869702E97C6E877A29AAF2E506C4A58C61A3B219"
+        },
+        {
+         "expect": "write",
+         "at": "socket",
+         "hex": "A5A5010000000000"
+        },
+        {
+         "expect": "write",
+         "at": "socket",
+         "hex": "A5A503014800CD4C01010801101B1A4082023D0A2032A65AE9654EB3E84111EA52B796D2E0557D167B922A7D099214A29AB07A9CC21219893D2D0EF92EADAC2B8B11965AAF7AB41EFB999211712063B3"
+        },
+        {
+         "on": "notify",
+         "at": "socket",
+         "hex": "A5A50101"
+        },
+        {
+         "on": "notify",
+         "at": "socket",
+         "hex": "00000000"
+        },
+        {
+         "on": "notify",
+         "at": "socket",
+         "hex": "A5A50301060022"
+        },
+        {
+         "on": "notify",
+         "at": "socket",
+         "hex": "7A01010801101B"
+        },
+        {
+         "expect": "write",
+         "at": "socket",
+         "hex": "A5A5010100000000"
+        },
+        {
+         "expect": "write",
+         "at": "socket",
+         "hex": "A5A50302300019590102597352A8CC73DBC19358CA84C48F2B62E37AFC3882EBAF21DC8B9F40E1BE7FB029A796955DCD964086B670ECD029"
+        },
+        {
+         "expect": "write",
+         "at": "socket",
+         "hex": "A5A503031C007FEA0102597952ABBC4FF3F591F0C37BCB9FA638FAED618C8BDBAE1168AA"
+        },
+        {
+         "expect": "write",
+         "at": "socket",
+         "hex": "A5A50304060066480102597352A9"
+        },
+        {
+         "on": "notify",
+         "at": "socket",
+         "hex": "A5A50102"
+        },
+        {
+         "on": "notify",
+         "at": "socket",
+         "hex": "00000000"
+        },
+        {
+         "on": "notify",
+         "at": "socket",
+         "hex": "A5A50103"
+        },
+        {
+         "on": "notify",
+         "at": "socket",
+         "hex": "00000000"
+        },
+        {
+         "on": "notify",
+         "at": "socket",
+         "hex": "A5A50104"
+        },
+        {
+         "on": "notify",
+         "at": "socket",
+         "hex": "00000000"
+        },
+        {
+         "on": "notify",
+         "at": "socket",
+         "hex": "A5A503023D008E310102824F8BB12376845407AABB42D4D840B76D2E2CE5D0607C82"
+        },
+        {
+         "on": "notify",
+         "at": "socket",
+         "hex": "A04FFBED924582857EEEDBB1DD073F5E0AE3F9CE2403BD0B0BCADA29B46A57094ADC05"
+        },
+        {
+         "expect": "write",
+         "at": "socket",
+         "hex": "A5A5010200000000"
+        },
+        {
+         "expect": "write",
+         "at": "socket",
+         "hex": "A5A50305060026490102597352AA"
+        },
+        {
+         "expect": "timer",
+         "ms": 3000
+        },
+        {
+         "on": "notify",
+         "at": "socket",
+         "hex": "A5A50105"
+        },
+        {
+         "on": "notify",
+         "at": "socket",
+         "hex": "00000000"
+        },
+        {
+         "on": "notify",
+         "at": "socket",
+         "hex": "A5A503031000BDC30102824F"
+        },
+        {
+         "on": "notify",
+         "at": "socket",
+         "hex": "8BB2234B8C6107A28237F7ED"
+        },
+        {
+         "expect": "write",
+         "at": "socket",
+         "hex": "A5A5010300000000"
+        },
+        {
+         "expect": "ready",
+         "text": "Xiaomi Watch S5 46mm"
+        },
+        {
+         "on": "timer"
+        },
+        {
+         "on": "notification",
+         "data": {
+          "id": 4,
+          "app": "com.whatsapp",
+          "appName": "WhatsApp",
+          "title": "Ana",
+          "text": "Hola",
+          "kind": "message",
+          "time": 1767225600
+         }
+        },
+        {
+         "expect": "write",
+         "at": "socket",
+         "hex": "A5A50306440037490102597652ABA467E3DD9367C862A8F0475495009544F19ADF49CEA3C8328FC20CE159CD85D151F7DC52B6A644949F45D631A79BFE5EDE3BD2BFE83D5D2B23BF742D8D06"
+        },
+        {
+         "expect": "timer",
+         "ms": 10000
+        },
+        {
+         "on": "notify",
+         "at": "socket",
+         "hex": "A5A50106"
+        },
+        {
+         "on": "notify",
+         "at": "socket",
+         "hex": "00000000"
+        },
+        {
+         "on": "notificationGone",
+         "value": 4.0
+        },
+        {
+         "expect": "write",
+         "at": "socket",
+         "hex": "A5A503071C005C870102597652AAA44FDBF5934FCA6AD99349158F468358E38FDC58ACDB"
+        },
+        {
+         "on": "notify",
+         "at": "socket",
+         "hex": "A5A50107"
+        },
+        {
+         "on": "notify",
+         "at": "socket",
+         "hex": "00000000"
+        },
+        {
+         "on": "notification",
+         "data": {
+          "id": 5,
+          "app": "com.android.dialer",
+          "appName": "Phone",
+          "title": "Ana",
+          "text": "Incoming call",
+          "kind": "call",
+          "time": 1767225600
+         }
+        },
+        {
+         "expect": "write",
+         "at": "socket",
+         "hex": "A5A503084700439E0102597652ABA464E3DA9364C86BBBF74514877AF140EA94C15CC6A8DE348F947F8A24F4F1B17FF4D41ED1AC23BD9C45850C9A99FC5AD83AD3BE8D595D2B23BF7425B542AD97FD"
+        },
+        {
+         "on": "notify",
+         "at": "socket",
+         "hex": "A5A50108"
+        },
+        {
+         "on": "notify",
+         "at": "socket",
+         "hex": "00000000"
+        },
+        {
+         "on": "notificationGone",
+         "value": 5.0
+        },
+        {
+         "expect": "write",
+         "at": "socket",
+         "hex": "A5A50309150059FB0102597652AAA456DBEC9356CA6ED99A5A128D0691"
+        },
+        {
+         "on": "notify",
+         "at": "socket",
+         "hex": "A5A50109"
+        },
+        {
+         "on": "notify",
+         "at": "socket",
+         "hex": "00000000"
+        }
+       ]
+      },
+      {
        "name": "An older watch",
        "remembered": {
         "authKey": "0123456789abcdef0123456789abcdef"
@@ -2836,6 +3182,16 @@
       "doesn't get it any more. If you still use Mi Fitness now and then, turn on **Leave the data on the watch** in the",
       "plugin's settings.",
       "",
+      "## Phone notifications",
+      "",
+      "KinAttic can show your phone's notifications on the watch: messages (WhatsApp and others), e-mails and calls.",
+      "",
+      "1. On the watch's page in KinAttic, turn on **Show phone notifications** in the card **Phone notifications**.",
+      "2. Tap **Allow notification access** and turn KinAttic on in Android's list. If Android says the setting is restricted (it does for apps installed from a file), open Android settings › Apps › KinAttic, tap ⋮ at the top right, choose **Allow restricted settings**, and try again.",
+      "3. Apps show up in the card after their first notification. Tap the ones you want; with **All**, every app's notifications go to the watch.",
+      "",
+      "While this is on, the watch stays connected, also with KinAttic closed, so that notifications arrive right away. What you silenced on the phone stays silent. A call rings on the watch until you answer it or it ends. Answering, declining or replying from the watch doesn't work yet. Notifications were not yet tried on a real watch.",
+      "",
       "## Good to know",
       "",
       "- **Classic Bluetooth.** Unlike most bands and watches, the Watch S5 connects over classic Bluetooth. Plugins can use it",
@@ -2850,7 +3206,7 @@
       "- **Sleep** comes with light, deep and REM sleep as the watch worked them out.",
       "- **Firmware updates** still come through Mi Fitness. Allow it again for an update, without removing the watch there,",
       "  then take the permission away again.",
-      "- **Notifications**, weather and watch faces are not sent to the watch.",
+      "- Weather and watch faces are not sent to the watch.",
       "- **Copy connection log** at the bottom of the page helps to find out why something doesn't work.",
       "",
       "The connection code comes from the open-source Gadgetbridge project (AGPL-3.0)."
@@ -2898,6 +3254,16 @@
       "kopiert wurde, sodass Mi Fitness es nicht mehr bekommt. Wenn du Mi Fitness noch ab und zu nutzt, schalte in den",
       "Einstellungen des Plugins **Daten auf der Uhr lassen** ein.",
       "",
+      "## Benachrichtigungen des Handys",
+      "",
+      "KinAttic kann die Benachrichtigungen des Handys auf der Uhr zeigen: Nachrichten (WhatsApp und andere), E-Mails und Anrufe.",
+      "",
+      "1. Schalte auf der Seite der Uhr in KinAttic in der Karte **Benachrichtigungen des Handys** den Schalter **Benachrichtigungen des Handys zeigen** ein.",
+      "2. Tippe auf **Benachrichtigungszugriff erlauben** und schalte KinAttic in der Liste von Android ein. Sagt Android, dass die Einstellung eingeschränkt ist (so bei Apps, die aus einer Datei installiert wurden), öffne Android-Einstellungen › Apps › KinAttic, tippe oben rechts auf ⋮, wähle **Eingeschränkte Einstellungen zulassen** und versuche es noch einmal.",
+      "3. Apps erscheinen in der Karte nach ihrer ersten Benachrichtigung. Tippe die an, die du willst; mit **Alle** kommen die Benachrichtigungen aller Apps an.",
+      "",
+      "Solange das an ist, bleibt die Uhr verbunden, auch wenn KinAttic geschlossen ist, damit Benachrichtigungen sofort ankommen. Was du auf dem Handy stumm geschaltet hast, bleibt stumm. Ein Anruf klingelt auf der Uhr, bis du ihn annimmst oder er endet. Annehmen, ablehnen oder antworten an der Uhr geht noch nicht. Die Benachrichtigungen wurden noch nicht an einer echten Uhr ausprobiert.",
+      "",
       "## Gut zu wissen",
       "",
       "- **Klassisches Bluetooth.** Anders als die meisten Bänder und Uhren verbindet sich die Watch S5 per klassischem",
@@ -2912,7 +3278,7 @@
       "- **Schlaf** kommt mit leichtem, tiefem und REM-Schlaf, so wie die Uhr ihn berechnet hat.",
       "- **Firmware-Updates** kommen weiter über Mi Fitness. Erlaube die App für ein Update wieder, ohne die Uhr dort zu",
       "  entfernen, und nimm ihr die Berechtigung danach wieder weg.",
-      "- **Benachrichtigungen**, Wetter und Zifferblätter werden nicht an die Uhr geschickt.",
+      "- Wetter und Zifferblätter werden nicht an die Uhr geschickt.",
       "- **Verbindungsprotokoll kopieren** unten auf der Seite hilft herauszufinden, warum etwas nicht klappt.",
       "",
       "Der Verbindungscode stammt aus dem Open-Source-Projekt Gadgetbridge (AGPL-3.0)."
@@ -2960,6 +3326,16 @@
       "borra lo que se copió, así que Mi Fitness ya no lo recibe. Si todavía usas Mi Fitness de vez en cuando, activa **Dejar",
       "los datos en el reloj** en los ajustes del complemento.",
       "",
+      "## Notificaciones del teléfono",
+      "",
+      "KinAttic puede mostrar las notificaciones del teléfono en el reloj: mensajes (WhatsApp y otros), correos y llamadas.",
+      "",
+      "1. En la página del reloj en KinAttic, activa **Mostrar notificaciones del teléfono** en la tarjeta **Notificaciones del teléfono**.",
+      "2. Toca **Permitir acceso a las notificaciones** y activa KinAttic en la lista de Android. Si Android dice que el ajuste está restringido (lo hace con las apps instaladas desde un archivo), abre Ajustes de Android › Apps › KinAttic, toca ⋮ arriba a la derecha, elige **Permitir ajustes restringidos** y vuelve a intentarlo.",
+      "3. Las apps aparecen en la tarjeta después de su primera notificación. Toca las que quieras; con **Todo**, le llegan las notificaciones de todas las apps.",
+      "",
+      "Mientras esto está activo, el reloj sigue conectado, también con KinAttic cerrada, para que las notificaciones lleguen enseguida. Lo que silenciaste en el teléfono sigue en silencio. Una llamada suena en el reloj hasta que la contestas o termina. Contestar, rechazar o responder desde el reloj aún no funciona. Las notificaciones aún no se probaron en un reloj real.",
+      "",
       "## Bueno saber",
       "",
       "- **Bluetooth clásico.** A diferencia de la mayoría de pulseras y relojes, el Watch S5 se conecta por Bluetooth clásico.",
@@ -2975,7 +3351,7 @@
       "- **El sueño** llega con sueño ligero, profundo y REM tal como el reloj lo calculó.",
       "- **Las actualizaciones de firmware** siguen llegando por Mi Fitness. Vuelve a permitir la app para una actualización,",
       "  sin quitar el reloj de ahí, y luego quítale el permiso otra vez.",
-      "- **Las notificaciones**, el clima y las esferas no se envían al reloj.",
+      "- El clima y las esferas no se envían al reloj.",
       "- **Copiar registro de la conexión**, al final de la página, ayuda a averiguar por qué algo no funciona.",
       "",
       "El código de conexión viene del proyecto de código abierto Gadgetbridge (AGPL-3.0)."
@@ -2986,7 +3362,7 @@
  },
  "translations": {
   "es-419": {
-   "Live heart rate for every workout, and the steps, heart rate, sleep, stress, blood oxygen and workouts with their GPS routes, straight from a Xiaomi watch over classic Bluetooth. Needs the watch's auth key from your Mi Fitness app once.": "Frecuencia cardiaca en vivo para cada entrenamiento, y pasos, frecuencia cardiaca, sueño, estrés, oxígeno en sangre y entrenamientos con sus rutas GPS, directo desde un reloj Xiaomi por Bluetooth clásico. Necesita una vez la clave de autenticación del reloj desde tu app Mi Fitness.",
+   "Live heart rate for every workout, and the steps, heart rate, sleep, stress, blood oxygen and workouts with their GPS routes, straight from a Xiaomi watch over classic Bluetooth. Needs the watch's auth key from your Mi Fitness app once. It can also show your phone's notifications (messages, e-mails, calls).": "Frecuencia cardiaca en vivo para cada entrenamiento, y pasos, frecuencia cardiaca, sueño, estrés, oxígeno en sangre y entrenamientos con sus rutas GPS, directo desde un reloj Xiaomi por Bluetooth clásico. Necesita una vez la clave de autenticación del reloj desde tu app Mi Fitness. También puede mostrar las notificaciones del teléfono (mensajes, correos, llamadas).",
    "Xiaomi watch": "Reloj Xiaomi",
    "Xiaomi Watch S5": "Xiaomi Watch S5",
    "Xiaomi Watch S4 and S3 (not confirmed)": "Xiaomi Watch S4 y S3 (sin confirmar)",
@@ -3047,7 +3423,7 @@
    "Yoga": "Yoga"
   },
   "de": {
-   "Live heart rate for every workout, and the steps, heart rate, sleep, stress, blood oxygen and workouts with their GPS routes, straight from a Xiaomi watch over classic Bluetooth. Needs the watch's auth key from your Mi Fitness app once.": "Live-Herzfrequenz für jedes Training, dazu Schritte, Herzfrequenz, Schlaf, Stress, Blutsauerstoff und Trainings mit ihren GPS-Routen, direkt per klassischem Bluetooth von einer Xiaomi-Uhr. Braucht einmal den Authentifizierungsschlüssel der Uhr aus deiner Mi-Fitness-App.",
+   "Live heart rate for every workout, and the steps, heart rate, sleep, stress, blood oxygen and workouts with their GPS routes, straight from a Xiaomi watch over classic Bluetooth. Needs the watch's auth key from your Mi Fitness app once. It can also show your phone's notifications (messages, e-mails, calls).": "Live-Herzfrequenz für jedes Training, dazu Schritte, Herzfrequenz, Schlaf, Stress, Blutsauerstoff und Trainings mit ihren GPS-Routen, direkt per klassischem Bluetooth von einer Xiaomi-Uhr. Braucht einmal den Authentifizierungsschlüssel der Uhr aus deiner Mi-Fitness-App. Auf Wunsch zeigt sie auch die Benachrichtigungen des Handys (Nachrichten, E-Mails, Anrufe).",
    "Xiaomi watch": "Xiaomi-Uhr",
    "Xiaomi Watch S5": "Xiaomi Watch S5",
    "Xiaomi Watch S4 and S3 (not confirmed)": "Xiaomi Watch S4 und S3 (nicht bestätigt)",

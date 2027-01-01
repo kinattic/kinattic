@@ -2,6 +2,7 @@
 package app.fittrack.watches.garmin
 
 import app.fittrack.plugin.Metric
+import app.fittrack.pluginkit.PhoneNotification
 import app.fittrack.shared.fit.FileType
 import app.fittrack.shared.fit.GARMIN_EPOCH_S
 import app.fittrack.shared.fit.Samples
@@ -44,6 +45,56 @@ class GarminTest {
         val later = FakeWatch()
         assertEquals(0, meet(later, memory).bonds)
         assertFalse(SETUP_WIZARD_COMPLETE in later.events)
+    }
+
+    private fun attr(code: Int, value: String) = byteArrayOf(code.toByte()) + value.toByteArray().let { v -> byteArrayOf(v.size.toByte(), (v.size shr 8).toByte()) + v }
+
+    @Test fun `shows the phone's notifications once the watch wants them`() {
+        val watch = FakeWatch()
+        val phone = meet(watch)
+        // Not before it asked for them.
+        phone.notification(PhoneNotification(7, "com.whatsapp", "WhatsApp", "Ana", "Hola", "message", 1_767_225_600))
+        assertEquals(emptyList<List<Long>>(), watch.noteUpdates)
+        watch.subscribe()
+        phone.run(1_000)
+        assertEquals(listOf(0, 0, 1), watch.subscription) // OK, subscribed, on
+
+        phone.notification(PhoneNotification(7, "com.whatsapp", "WhatsApp", "Ana", "Hola", "message", 1_767_225_600))
+        assertEquals(listOf(listOf(0L, 12L, 1L, 7L)), watch.noteUpdates)
+        val expected = byteArrayOf(0, 7, 0, 0, 0) + attr(0, "com.whatsapp") + attr(1, "Ana") + attr(3, "Hola") + attr(5, "20260101T000000") + attr(4, "4")
+        assertEquals(expected.toList(), watch.noteData.single().toList())
+
+        // Changed, then gone.
+        phone.notification(PhoneNotification(7, "com.whatsapp", "WhatsApp", "Ana", "Hola otra vez", "message", 1_767_225_600))
+        phone.notificationGone(7)
+        assertEquals(listOf(listOf(1L, 12L, 1L, 7L), listOf(2L, 12L, 0L, 7L)), watch.noteUpdates.drop(1))
+    }
+
+    @Test fun `long messages come in pieces, cut to what the watch shows`() {
+        val watch = FakeWatch().also { it.messageLength = 500 }
+        val phone = meet(watch)
+        watch.subscribe()
+        phone.run(1_000)
+        phone.notification(PhoneNotification(3, "com.google.android.gm", "Gmail", "", "z".repeat(800), "email", 1_767_225_600))
+        assertEquals(6L, watch.noteUpdates.single()[1])
+        val data = watch.noteData.single()
+        assertTrue(data.size > 500)
+        val latin = String(data, Charsets.ISO_8859_1)
+        assertTrue(latin.contains("Gmail\u0003\u00F4\u0001" + "z".repeat(500) + "\u0005"))
+        assertTrue(latin.endsWith("\u0004\u0003\u0000800")) // the whole length
+        watch.askAppName("com.google.android.gm")
+        phone.run(1_000)
+        assertEquals((byteArrayOf(1) + "com.google.android.gm".toByteArray() + byteArrayOf(0) + attr(0, "Gmail")).toList(), watch.noteData[1].toList())
+    }
+
+    @Test fun `a call rings on the watch until it is answered`() {
+        val watch = FakeWatch()
+        val phone = meet(watch)
+        watch.subscribe()
+        phone.run(1_000)
+        phone.notification(PhoneNotification(9, "com.android.dialer", "Phone", "Ana", "Incoming call", "call", 1_767_225_600))
+        phone.notificationGone(9)
+        assertEquals(listOf(listOf(0L, 1L, 1L, 9L), listOf(2L, 1L, 0L, 9L)), watch.noteUpdates)
     }
 
     @Test fun `it tells the time with the next changes of the clock`() {

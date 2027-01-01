@@ -324,9 +324,48 @@ let ready = false, syncing = false;
 function onConnect() {
   if (cleanKey(device.recall("authKey")) === null) { device.fail(NO_KEY); return; }
   ready = false; syncing = false; secure = false; v2 = false; frameSerial = 0; counter = 0; rx = []; battery = null; beating = false;
-  sequence = 0; unacked = []; resends = 0; resendAlarm = null; fetching = null;
+  sequence = 0; unacked = []; resends = 0; resendAlarm = null; fetching = null; ringing = null; shownApps = {};
   device.subscribe("socket");
   start(connect());
+}
+
+// ---- the phone's notifications (XiaomiNotificationService in Gadgetbridge): command 7 ----
+
+const NOTIFY = 7, NOTE_SEND = 0, NOTE_DISMISS = 1;
+let ringing = null; // The notification of the call that rings on the wrist.
+let shownApps = {}; // The package of each notification it shows, which it needs to take one away.
+
+// When it was posted, in the phone's time: 20270101T093000.
+function noteStamp(s) {
+  let d = new Date((s + device.clock(s).offset) * 1000), two = v => (v < 10 ? "0" : "") + v;
+  return d.getUTCFullYear() + two(d.getUTCMonth() + 1) + two(d.getUTCDate()) + "T" + two(d.getUTCHours()) + two(d.getUTCMinutes()) + two(d.getUTCSeconds());
+}
+
+function dismiss(id, app) { sendCommand(command(NOTIFY, NOTE_DISMISS, [[9, message([[4, message([[1, message([[1, id], [2, app]])]])]])]])); }
+
+function onNotification(n) {
+  if (!ready) return;
+  let call = n.kind === "call";
+  // A call is always number 0 of the app "phone", as the watch expects it.
+  let shown = call
+    ? message([[1, "phone"], [2, "phone"], [3, n.title || "?"], [4, ""], [5, n.text || "?"], [6, noteStamp(n.time)], [7, 0], [8, 1], [11, 0]])
+    : message([[1, n.app], [2, n.appName || "UNKNOWN"], [3, n.title || n.appName], [4, ""], [5, n.text], [6, noteStamp(n.time)], [7, n.id]]);
+  if (call) ringing = n.id;
+  else {
+    shownApps[n.id] = n.app;
+    let ids = Object.keys(shownApps);
+    if (ids.length > 128) delete shownApps[ids[0]];
+  }
+  sendCommand(command(NOTIFY, NOTE_SEND, [[9, message([[3, message([[1, shown]])]])]]));
+}
+
+function onNotificationGone(id) {
+  if (!ready) return;
+  if (id === ringing) { ringing = null; dismiss(0, "phone"); return; }
+  let app = shownApps[id];
+  if (app === undefined) return;
+  delete shownApps[id];
+  dismiss(id, app);
 }
 
 // A name of the time zone such as GMT-05:00: the script only knows the offset.

@@ -2,15 +2,15 @@
   "format": "fittrack-pack",
   "formatVersion": 1,
   "id": "garmin-watch",
-  "version": 2,
+  "version": 3,
   "name": "Garmin watch",
-  "description": "Workouts with their GPS route, steps, heart rate, sleep and more, straight from a Garmin watch or Edge bike computer over Bluetooth, and live heart rate for every workout. No Garmin app or account needed.",
+  "description": "Workouts with their GPS route, steps, heart rate, sleep and more, straight from a Garmin watch or Edge bike computer over Bluetooth, and live heart rate for every workout. No Garmin app or account needed. It can also show your phone's notifications (messages, e-mails, calls).",
   "author": "KinAttic",
   "attribution": "Based on Gadgetbridge (gadgetbridge.org), Copyright (C) 2020-2026 Daniele Gobbetti, José Rebelo, Thomas Kuehne and others. License: AGPL-3.0-or-later, https://www.gnu.org/licenses/agpl-3.0.html; source in plugins/watches of KinAttic. Not made or supported by Garmin.",
   "content": {
     "devices": [
       {
-        "api": 9,
+        "api": 15,
         "name": "Garmin watch",
         "models": ["Forerunner", "fēnix, epix, Enduro, tactix, quatix, MARQ", "Venu, vívoactive, Lily", "Instinct", "vívosmart, vívomove, vívosport", "Edge bike computers"],
         "watch": {
@@ -44,6 +44,7 @@
           },
           "gives": ["HEART_RATE", "STEPS"],
           "wrist": true,
+          "notifications": true,
           "mtu": 515
         },
         "manualEntry": false,
@@ -68,7 +69,7 @@
   "translations": {
     "es-419": {
       "Garmin watch": "Reloj Garmin",
-      "Workouts with their GPS route, steps, heart rate, sleep and more, straight from a Garmin watch or Edge bike computer over Bluetooth, and live heart rate for every workout. No Garmin app or account needed.": "Entrenamientos con su ruta GPS, pasos, frecuencia cardiaca, sueño y más, directo por Bluetooth desde un reloj Garmin o un ciclocomputador Edge, y frecuencia cardiaca en vivo para cada entrenamiento. No necesitas la app ni una cuenta de Garmin.",
+      "Workouts with their GPS route, steps, heart rate, sleep and more, straight from a Garmin watch or Edge bike computer over Bluetooth, and live heart rate for every workout. No Garmin app or account needed. It can also show your phone's notifications (messages, e-mails, calls).": "Entrenamientos con su ruta GPS, pasos, frecuencia cardiaca, sueño y más, directo por Bluetooth desde un reloj Garmin o un ciclocomputador Edge, y frecuencia cardiaca en vivo para cada entrenamiento. No necesitas la app ni una cuenta de Garmin. También puede mostrar las notificaciones del teléfono (mensajes, correos, llamadas).",
       "Forerunner": "Forerunner",
       "fēnix, epix, Enduro, tactix, quatix, MARQ": "fēnix, epix, Enduro, tactix, quatix, MARQ",
       "Venu, vívoactive, Lily": "Venu, vívoactive, Lily",
@@ -88,7 +89,7 @@
     },
     "de": {
       "Garmin watch": "Garmin-Uhr",
-      "Workouts with their GPS route, steps, heart rate, sleep and more, straight from a Garmin watch or Edge bike computer over Bluetooth, and live heart rate for every workout. No Garmin app or account needed.": "Trainings mit GPS-Route, Schritte, Herzfrequenz, Schlaf und mehr, direkt per Bluetooth von einer Garmin-Uhr oder einem Edge-Radcomputer, dazu Live-Herzfrequenz für jedes Training. Ohne App und Konto von Garmin.",
+      "Workouts with their GPS route, steps, heart rate, sleep and more, straight from a Garmin watch or Edge bike computer over Bluetooth, and live heart rate for every workout. No Garmin app or account needed. It can also show your phone's notifications (messages, e-mails, calls).": "Trainings mit GPS-Route, Schritte, Herzfrequenz, Schlaf und mehr, direkt per Bluetooth von einer Garmin-Uhr oder einem Edge-Radcomputer, dazu Live-Herzfrequenz für jedes Training. Ohne App und Konto von Garmin. Auf Wunsch zeigt sie auch die Benachrichtigungen des Handys (Nachrichten, E-Mails, Anrufe).",
       "Forerunner": "Forerunner",
       "fēnix, epix, Enduro, tactix, quatix, MARQ": "fēnix, epix, Enduro, tactix, quatix, MARQ",
       "Venu, vívoactive, Lily": "Venu, vívoactive, Lily",

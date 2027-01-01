@@ -3,6 +3,7 @@ package app.fittrack.watches.xiaomi
 
 import app.fittrack.plugin.ActivityType
 import app.fittrack.plugin.Metric
+import app.fittrack.pluginkit.PhoneNotification
 import app.fittrack.shared.health.SleepStage
 import app.fittrack.shared.health.WatchStore
 import app.fittrack.watches.Files
@@ -47,6 +48,37 @@ class XiaomiTest {
         assertEquals("588c979a61c663d2f066d0c2c0f989806d5f6b61dac38417e8d12cfdf926e0", sealed.hex())
         assertArrayEquals(plain, FakeXiaomi.ccmDecrypt(key, nonce, sealed, 8, aad))
         assertEquals(0xBB3D, FakeXiaomi.crc16("123456789".toByteArray()))
+    }
+
+    @Test fun `shows the phone's notifications and takes them away`() {
+        val watch = FakeXiaomi()
+        val phone = pair(watch)
+        phone.notification(PhoneNotification(7, "com.whatsapp", "WhatsApp", "Ana", "Hola", "message", T0))
+        phone.run(2_000)
+        val n = watch.notes.single()
+        assertEquals(listOf("com.whatsapp", "WhatsApp", "Ana", "", "Hola"), (1..5).map { n.text(it) })
+        assertEquals(7, n.int(7))
+        assertEquals(15, n.text(6)!!.length)
+        phone.notificationGone(7)
+        phone.notificationGone(8) // never shown
+        phone.run(2_000)
+        assertEquals(listOf("com.whatsapp" to 7), watch.dismissed)
+        assertEquals(phone.log.toString(), emptyList<String>(), watch.rejected)
+    }
+
+    @Test fun `a call rings on the watch until it is answered`() {
+        val watch = FakeXiaomi()
+        val phone = pair(watch)
+        phone.notification(PhoneNotification(9, "com.android.dialer", "Phone", "Ana", "Incoming call", "call", T0))
+        phone.run(2_000)
+        val n = watch.notes.single()
+        assertEquals("phone", n.text(1))
+        assertEquals("Ana", n.text(3))
+        assertEquals(1, n.int(8))
+        assertEquals(0, n.int(7))
+        phone.notificationGone(9)
+        phone.run(2_000)
+        assertEquals(listOf("phone" to 0), watch.dismissed)
     }
 
     @Test fun `pairs with the auth key and logs in again next time`() {

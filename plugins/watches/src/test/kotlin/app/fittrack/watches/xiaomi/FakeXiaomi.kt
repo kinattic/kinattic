@@ -53,6 +53,9 @@ class FakeXiaomi(
         private set
     var battery = 71
     val heartModes = ArrayList<Int>()
+    /** Notifications it shows (the fields of each) and the package and number of each it took away. */
+    val notes = ArrayList<Map<Int, List<Any>>>()
+    val dismissed = ArrayList<Pair<String, Int>>()
     val requested = ArrayList<String>()
     val acked = ArrayList<String>()
     /** Data frames of the phone that arrived, twice if sent again. */
@@ -206,6 +209,8 @@ class FakeXiaomi(
             8 to 2 -> send(PROTO, command(8, 2, 10 to msg(2 to past.keys.joinToString("").unhex())))
             8 to 3 -> file(read(c.bytes(10)!!).bytes(2)!!.hex())
             8 to 5 -> read(c.bytes(10)!!).bytes(3)!!.hex().let { acked += it; today.remove(it); past.remove(it) }
+            7 to 0 -> notes += read(read(read(c.bytes(9)!!).bytes(3)!!).bytes(1)!!)
+            7 to 1 -> read(read(read(c.bytes(9)!!).bytes(4)!!).bytes(1)!!).let { dismissed += it.text(2)!! to it.int(1) }
             8 to 45 -> heartModes += 1
             8 to 46 -> heartModes += 0
             else -> rejected += "command $type/$sub"

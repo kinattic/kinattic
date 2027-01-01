@@ -39,6 +39,16 @@ connects, after each workout and with **Sync now**. As in Gadgetbridge, the watc
 doesn't get it any more. If you still use Mi Fitness now and then, turn on **Leave the data on the watch** in the
 plugin's settings.
 
+## Phone notifications
+
+KinAttic can show your phone's notifications on the watch: messages (WhatsApp and others), e-mails and calls.
+
+1. On the watch's page in KinAttic, turn on **Show phone notifications** in the card **Phone notifications**.
+2. Tap **Allow notification access** and turn KinAttic on in Android's list. If Android says the setting is restricted (it does for apps installed from a file), open Android settings › Apps › KinAttic, tap ⋮ at the top right, choose **Allow restricted settings**, and try again.
+3. Apps show up in the card after their first notification. Tap the ones you want; with **All**, every app's notifications go to the watch.
+
+While this is on, the watch stays connected, also with KinAttic closed, so that notifications arrive right away. What you silenced on the phone stays silent. A call rings on the watch until you answer it or it ends. Answering, declining or replying from the watch doesn't work yet. Notifications were not yet tried on a real watch.
+
 ## Good to know
 
 - **Classic Bluetooth.** Unlike most bands and watches, the Watch S5 connects over classic Bluetooth. Plugins can use it
@@ -53,7 +63,7 @@ plugin's settings.
 - **Sleep** comes with light, deep and REM sleep as the watch worked them out.
 - **Firmware updates** still come through Mi Fitness. Allow it again for an update, without removing the watch there,
   then take the permission away again.
-- **Notifications**, weather and watch faces are not sent to the watch.
+- Weather and watch faces are not sent to the watch.
 - **Copy connection log** at the bottom of the page helps to find out why something doesn't work.
 
 The connection code comes from the open-source Gadgetbridge project (AGPL-3.0).

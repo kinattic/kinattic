@@ -40,6 +40,7 @@ class RecordTest {
         talk(p, "Copies sleep and heart rate variability", FakeWatch(files = mutableListOf(FileType.SLEEP to Samples.night(), FileType.HRV to Samples.hrv())), listOf("plainIn1", "plainOut1", "plainIn0", "plainOut0")) { sync() },
         talk(p, "An older watch", FakeWatch(multiLink = false, files = mutableListOf(FileType.HRV to Samples.hrv())), (0..4).flatMap { listOf("in$it", "out$it") }) { sync() },
         talk(p, "Live heart rate", FakeWatch().also { watch = it }) { wanted(Metric.HEART_RATE); watch!!.live(6, 3, 141, 48, 255, 255); run(100); wanted() },
+        talk(p, "Shows a message and a call", FakeWatch().also { watch = it }) { watch!!.subscribe(); run(1_000); notifications(); watch!!.askAppName("com.whatsapp"); run(1_000) },
     )
 
     private var watch: FakeWatch? = null
@@ -88,6 +89,7 @@ class RecordTest {
             talk(p, "Copies a day, two nights and a match, then live heart rate", XiaomiSamples.full().also { xiaomi = it }, remembered = paired, packet = 512) {
                 run(30_000); sync(forMs = 120_000); wanted(Metric.HEART_RATE); xiaomi!!.beat(141); xiaomi!!.beat(0); run(100); wanted()
             },
+            talk(p, "Shows a message and a call", FakeXiaomi(), remembered = paired, packet = 512) { run(30_000); notifications(); run(2_000) },
             talk(p, "An older watch", FakeXiaomi(v2 = false), remembered = paired, packet = 512) { run(30_000) },
             talk(p, "A key the watch does not know", FakeXiaomi(authKey = ByteArray(16)), remembered = paired, packet = 512) { run(30_000) },
         )

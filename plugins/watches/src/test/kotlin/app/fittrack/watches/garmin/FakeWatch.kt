@@ -32,6 +32,20 @@ internal class FakeWatch(
     private var nextHandle = 1
     private val listedPages = 2
 
+    /** What the phone said of its notifications: kind (0 new, 1 changed, 2 gone), category, count and number. */
+    val noteUpdates = ArrayList<List<Long>>()
+    /** What it sent when asked for the texts of a notification or the name of an app, put together. */
+    val noteData = ArrayList<ByteArray>()
+    /** The phone's answer to the wish for notifications: status, enabled, as asked. */
+    var subscription: List<Int>? = null
+    /** The longest message it shows. */
+    var messageLength = 100
+    private var arriving = ByteArrayOutputStream()
+    private var arrivingCrc = 0
+
+    fun subscribe() = say(NOTIFICATIONS) { u8(1).u8(0) }
+    fun askAppName(app: String) = say(NOTE_CONTROL) { u8(1); app.toByteArray().forEach { u8(it.toInt() and 255) }; u8(0).u8(0) }
+
     override fun receive(p: ByteArray) {
         if (!multiLink) { reader.add(p).forEach(::frame); return }
         val first = p[0].toInt() and 0xff
@@ -109,6 +123,23 @@ internal class FakeWatch(
                 DEVICE_INFORMATION -> say(CONFIGURATION) { u8(3).u8(255).u8(255).u8(255) }
                 FILE_DATA -> { r.u8(); if (r.u8() == 0 && !paused) piece(r.u32().toInt()) else sending = null }
                 CURRENT_TIME -> { r.u8(); while (r.left >= 4) times += r.u32() }
+                NOTIFICATIONS -> subscription = listOf(r.u8(), r.u8(), r.u8())
+            }
+            NOTE_UPDATE -> {
+                val note = listOf(r.u8().toLong(), r.u8().toLong().also { check(it == 18L) }, r.u8().toLong(), r.u8().toLong(), r.u32())
+                noteUpdates += note.take(1) + note.drop(2)
+                say(RESPONSE) { u16(type).u8(0) }
+                // As a real watch does: app, title, message, its size and the date.
+                if (note[0] != 2L) say(NOTE_CONTROL) { u8(0).u32(note[4]).u8(0).u8(1).u16(32).u8(3).u16(messageLength).u8(4).u8(5) }
+            }
+            NOTE_DATA -> {
+                val size = r.u16(); val crc = r.u16(); val offset = r.u16(); val chunk = r.bytes(r.left)
+                check(offset == arriving.size()) { "piece at $offset, expected ${arriving.size()}" }
+                arrivingCrc = Crc.of(chunk, start = arrivingCrc)
+                check(crc == arrivingCrc) { "wrong running checksum" }
+                arriving.write(chunk)
+                say(RESPONSE) { u16(type).u8(0).u8(0) }
+                if (arriving.size() == size) { noteData += arriving.toByteArray(); arriving = ByteArrayOutputStream(); arrivingCrc = 0 }
             }
             DOWNLOAD_REQUEST -> {
                 val index = r.u16()

@@ -213,6 +213,7 @@ function reliableLink(handle, onData) {
 
 const RESPONSE = 5000, DOWNLOAD = 5002, FILE_DATA = 5004, FILTER = 5007, FILE_AVAILABLE = 5009, FIT_DEFINITION = 5011, FIT_DATA = 5012;
 const WEATHER = 5014, BATTERY = 5023, DEVICE_INFORMATION = 5024, DEVICE_SETTINGS = 5026, SYSTEM_EVENT = 5030, FILE_TYPES = 5031;
+const NOTE_UPDATE = 5033, NOTE_CONTROL = 5034, NOTE_DATA = 5035;
 const NOTIFICATIONS = 5036, SYNCHRONIZATION = 5037, PROTOBUF_REQUEST = 5043, PROTOBUF_RESPONSE = 5044, CONFIGURATION = 5050, CURRENT_TIME = 5052, AUTH = 5101;
 const SYNC_COMPLETE = 0, PAIR_COMPLETE = 4, SYNC_READY = 8, SETUP_COMPLETE = 14, TIME_UPDATED = 16; // Events the phone reports.
 const OK = 0, UNSUPPORTED = 2, ABORT = 2;
@@ -268,8 +269,9 @@ function message(type, r) {
       break;
     case AUTH: { let kind = r.u8(), flags = r.bytes(4); answer(type, OK, [0, kind].concat(flags)); break; }
     case CURRENT_TIME: tellTime(r.bytes(4)); break;
-    // Notifications of the phone are not passed on.
-    case NOTIFICATIONS: answer(type, OK, [1, r.u8(), 0]); break;
+    // The watch wants the phone's notifications (1) or not (0); KinAttic says yes, and sends those the person chose.
+    case NOTIFICATIONS: { subscribed = r.u8() === 1; answer(type, OK, [0, subscribed ? 1 : 0, r.left() > 0 ? r.u8() : 0]); break; }
+    case NOTE_CONTROL: noteControl(r); break;
     case SYNCHRONIZATION: {
       r.u8();
       let bits = r.bytes(Math.min(r.u8(), 8));
@@ -293,8 +295,93 @@ function response(type, r) {
     transfer.size = r.u32();
     if (transfer.at >= transfer.size) tell("file", true);
   } else if (type === FILTER) { if (status === OK) watch.news(); }
+  else if (type === NOTE_DATA) noteSent(status, r.left() > 0 ? r.u8() : 0);
   else if (type === PROTOBUF_REQUEST || type === PROTOBUF_RESPONSE) protobufKept(status, r);
   else if (status !== OK) device.log("the watch refused " + type + " (" + status + ")");
+}
+
+// ---- the phone's notifications (NotificationsHandler in Gadgetbridge), as Apple's ANCS does it ----
+// The phone says a notification is new, changed or gone; the watch then asks for the texts it shows, and gets them
+// in pieces of 300 bytes with a running checksum.
+
+const NOTE_ADD = 0, NOTE_MODIFY = 1, NOTE_REMOVE = 2;
+const NOTE_FLAGS = 2 | 16; // In the foreground, with a button to dismiss it.
+const CATEGORIES = { call: 1, missedCall: 2, event: 5, email: 6, message: 12, other: 0 };
+let subscribed = false;
+let notes = []; // The newest 64, oldest first.
+let upload = null; // { data, at, crc } of what the watch asked for.
+
+function noteCount(category) { return notes.filter(n => CATEGORIES[n.kind] === category).length; }
+
+function noteUpdate(kind, n) {
+  let category = CATEGORIES[n.kind] || 0;
+  say(NOTE_UPDATE, [kind, NOTE_FLAGS, category, noteCount(category)].concat(u32(n.id), [0]));
+}
+
+function onNotification(n) {
+  if (!settled || !subscribed) return;
+  let known = notes.some(o => o.id === n.id);
+  notes = notes.filter(o => o.id !== n.id).concat([n]);
+  if (notes.length > 64) notes.shift();
+  noteUpdate(known ? NOTE_MODIFY : NOTE_ADD, n);
+}
+
+function onNotificationGone(id) {
+  let n = notes.filter(o => o.id === id)[0];
+  if (!n) return;
+  notes = notes.filter(o => o.id !== id);
+  if (settled && subscribed) noteUpdate(NOTE_REMOVE, n);
+}
+
+// When a notification was posted, in the phone's time: 20270101T093000.
+function noteDate(s) {
+  let d = new Date((s + device.clock(s).offset) * 1000), two = v => (v < 10 ? "0" : "") + v;
+  return d.getUTCFullYear() + two(d.getUTCMonth() + 1) + two(d.getUTCDate()) + "T" + two(d.getUTCHours()) + two(d.getUTCMinutes()) + two(d.getUTCSeconds());
+}
+
+function cut(t, most) { return most > 0 && t.length > most ? t.slice(0, most) : t; }
+
+function noteControl(r) {
+  let command = r.u8();
+  answer(NOTE_CONTROL, OK, [0, 0]);
+  if (command === 0) {
+    // Which texts of notification id, each with the longest it shows.
+    let id = r.u32(), n = notes.filter(o => o.id === id)[0], out = [0].concat(u32(id)), size = null;
+    if (!n) return;
+    while (r.left() > 0) {
+      let code = r.u8(), most = 0;
+      if (code >= 1 && code <= 3) most = r.u16();
+      else if (code === 127) { most = r.u16(); r.u8(); }
+      let value = code === 0 ? n.app : code === 1 ? n.title || n.appName : code === 3 ? n.text : code === 4 ? String(n.text.length) : code === 5 ? noteDate(n.time) : "";
+      let b = bytes.text(cut(value, most));
+      if (code === 4) size = [code].concat(u16(b.length), b); else out = out.concat([code], u16(b.length), b);
+    }
+    startUpload(size ? out.concat(size) : out);
+  } else if (command === 1) {
+    // The name of an app, by its package.
+    let name = [];
+    for (let c = r.u8(); c !== 0; c = r.u8()) name.push(c);
+    let app = plainText(name), same = notes.filter(o => o.app === app), label = same.length ? same[same.length - 1].appName : app;
+    let out = [1].concat(bytes.text(app), [0]);
+    while (r.left() > 0) { let code = r.u8(); if (code !== 0) return; let b = bytes.text(label || app); out = out.concat([0], u16(b.length), b); }
+    startUpload(out);
+  }
+  // 2 and 128 are the person's answer on the wrist, which KinAttic can't pass on yet.
+}
+
+function startUpload(data) { upload = { data: data, at: 0, crc: 0 }; nextPiece(); }
+
+function nextPiece() {
+  let u = upload, piece = u.data.slice(u.at, u.at + 300);
+  u.crc = bytes.crc16("arc", piece, u.crc);
+  say(NOTE_DATA, u16(u.data.length).concat(u16(u.crc), u16(u.at), piece));
+  u.at += piece.length;
+}
+
+function noteSent(status, transfer) {
+  if (!upload) return;
+  if (status !== OK || transfer !== 0) { device.log("the watch refused a notification (" + status + ", " + transfer + ")"); upload = null; return; }
+  if (upload.at >= upload.data.length) upload = null; else nextPiece();
 }
 
 function introduce(r) {
@@ -556,6 +643,7 @@ function onConnect() {
   let older = ["1", "0"].filter(n => device.has("plainIn" + n) && device.has("plainOut" + n));
   if (!newer.length && !older.length) { device.fail("This device doesn't speak the Garmin protocol."); return; }
   services = newer.length > 0;
+  subscribed = false; notes = []; upload = null;
   port = services ? "out" + newer[0] : "plainOut" + older[0];
   device.subscribe(services ? "in" + newer[0] : "plainIn" + older[0]);
   if (services) {

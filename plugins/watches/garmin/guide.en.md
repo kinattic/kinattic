@@ -29,6 +29,16 @@ The first sync brings in the last 30 days and can take some minutes. Keep the wa
 - Copying changes nothing on the watch, so you can go back to Garmin Connect at any time.
 - When the same workout also comes from KinAttic itself, it counts once.
 
+## Phone notifications
+
+KinAttic can show your phone's notifications on the watch: messages (WhatsApp and others), e-mails and calls.
+
+1. On the watch's page in KinAttic, turn on **Show phone notifications** in the card **Phone notifications**.
+2. Tap **Allow notification access** and turn KinAttic on in Android's list. If Android says the setting is restricted (it does for apps installed from a file), open Android settings › Apps › KinAttic, tap ⋮ at the top right, choose **Allow restricted settings**, and try again.
+3. Apps show up in the card after their first notification. Tap the ones you want; with **All**, every app's notifications go to the watch.
+
+While this is on, the watch stays connected, also with KinAttic closed, so that notifications arrive right away. What you silenced on the phone stays silent. A call rings on the watch until you answer it or it ends. Answering, declining or replying from the watch doesn't work yet. Notifications were not yet tried on a real watch.
+
 ## When something doesn't work
 
 - **The watch isn't found:** it stays hidden while Garmin Connect holds it. Remove the phone on the watch and pair anew.
@@ -36,4 +46,4 @@ The first sync brings in the last 30 days and can take some minutes. Keep the wa
 - **Still nothing:** use **Copy connection log** on the plugin's page and send it to whoever helps you. It holds what the
   watch and the phone said to each other, no health data.
 
-Notifications, weather, music and watch faces are not part of it.
+Weather, music and watch faces are not part of it.

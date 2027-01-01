@@ -40,6 +40,16 @@ KinAttic beim Verbinden, nach jedem Training und mit **Jetzt synchronisieren**. 
 kopiert wurde, sodass Mi Fitness es nicht mehr bekommt. Wenn du Mi Fitness noch ab und zu nutzt, schalte in den
 Einstellungen des Plugins **Daten auf der Uhr lassen** ein.
 
+## Benachrichtigungen des Handys
+
+KinAttic kann die Benachrichtigungen des Handys auf der Uhr zeigen: Nachrichten (WhatsApp und andere), E-Mails und Anrufe.
+
+1. Schalte auf der Seite der Uhr in KinAttic in der Karte **Benachrichtigungen des Handys** den Schalter **Benachrichtigungen des Handys zeigen** ein.
+2. Tippe auf **Benachrichtigungszugriff erlauben** und schalte KinAttic in der Liste von Android ein. Sagt Android, dass die Einstellung eingeschränkt ist (so bei Apps, die aus einer Datei installiert wurden), öffne Android-Einstellungen › Apps › KinAttic, tippe oben rechts auf ⋮, wähle **Eingeschränkte Einstellungen zulassen** und versuche es noch einmal.
+3. Apps erscheinen in der Karte nach ihrer ersten Benachrichtigung. Tippe die an, die du willst; mit **Alle** kommen die Benachrichtigungen aller Apps an.
+
+Solange das an ist, bleibt die Uhr verbunden, auch wenn KinAttic geschlossen ist, damit Benachrichtigungen sofort ankommen. Was du auf dem Handy stumm geschaltet hast, bleibt stumm. Ein Anruf klingelt auf der Uhr, bis du ihn annimmst oder er endet. Annehmen, ablehnen oder antworten an der Uhr geht noch nicht. Die Benachrichtigungen wurden noch nicht an einer echten Uhr ausprobiert.
+
 ## Gut zu wissen
 
 - **Klassisches Bluetooth.** Anders als die meisten Bänder und Uhren verbindet sich die Watch S5 per klassischem
@@ -54,7 +64,7 @@ Einstellungen des Plugins **Daten auf der Uhr lassen** ein.
 - **Schlaf** kommt mit leichtem, tiefem und REM-Schlaf, so wie die Uhr ihn berechnet hat.
 - **Firmware-Updates** kommen weiter über Mi Fitness. Erlaube die App für ein Update wieder, ohne die Uhr dort zu
   entfernen, und nimm ihr die Berechtigung danach wieder weg.
-- **Benachrichtigungen**, Wetter und Zifferblätter werden nicht an die Uhr geschickt.
+- Wetter und Zifferblätter werden nicht an die Uhr geschickt.
 - **Verbindungsprotokoll kopieren** unten auf der Seite hilft herauszufinden, warum etwas nicht klappt.
 
 Der Verbindungscode stammt aus dem Open-Source-Projekt Gadgetbridge (AGPL-3.0).

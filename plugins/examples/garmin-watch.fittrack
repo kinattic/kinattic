@@ -2,15 +2,15 @@
  "format": "fittrack-pack",
  "formatVersion": 1,
  "id": "garmin-watch",
- "version": 2,
+ "version": 3,
  "name": "Garmin watch",
- "description": "Workouts with their GPS route, steps, heart rate, sleep and more, straight from a Garmin watch or Edge bike computer over Bluetooth, and live heart rate for every workout. No Garmin app or account needed.",
+ "description": "Workouts with their GPS route, steps, heart rate, sleep and more, straight from a Garmin watch or Edge bike computer over Bluetooth, and live heart rate for every workout. No Garmin app or account needed. It can also show your phone's notifications (messages, e-mails, calls).",
  "author": "KinAttic",
  "attribution": "Based on Gadgetbridge (gadgetbridge.org), Copyright (C) 2020-2026 Daniele Gobbetti, José Rebelo, Thomas Kuehne and others. License: AGPL-3.0-or-later, https://www.gnu.org/licenses/agpl-3.0.html; source in plugins/watches of KinAttic. Not made or supported by Garmin.",
  "content": {
   "devices": [
    {
-    "api": 9,
+    "api": 15,
     "name": "Garmin watch",
     "models": [
      "Forerunner",
@@ -130,6 +130,7 @@
       "STEPS"
      ],
      "wrist": true,
+     "notifications": true,
      "mtu": 515,
      "script": [
       "// How Garmin watches and bike computers talk, ported to JavaScript from Gadgetbridge (AGPL-3.0-or-later).",
@@ -347,6 +348,7 @@
       "",
       "const RESPONSE = 5000, DOWNLOAD = 5002, FILE_DATA = 5004, FILTER = 5007, FILE_AVAILABLE = 5009, FIT_DEFINITION = 5011, FIT_DATA = 5012;",
       "const WEATHER = 5014, BATTERY = 5023, DEVICE_INFORMATION = 5024, DEVICE_SETTINGS = 5026, SYSTEM_EVENT = 5030, FILE_TYPES = 5031;",
+      "const NOTE_UPDATE = 5033, NOTE_CONTROL = 5034, NOTE_DATA = 5035;",
       "const NOTIFICATIONS = 5036, SYNCHRONIZATION = 5037, PROTOBUF_REQUEST = 5043, PROTOBUF_RESPONSE = 5044, CONFIGURATION = 5050, CURRENT_TIME = 5052, AUTH = 5101;",
       "const SYNC_COMPLETE = 0, PAIR_COMPLETE = 4, SYNC_READY = 8, SETUP_COMPLETE = 14, TIME_UPDATED = 16; // Events the phone reports.",
       "const OK = 0, UNSUPPORTED = 2, ABORT = 2;",
@@ -402,8 +404,9 @@
       "      break;",
       "    case AUTH: { let kind = r.u8(), flags = r.bytes(4); answer(type, OK, [0, kind].concat(flags)); break; }",
       "    case CURRENT_TIME: tellTime(r.bytes(4)); break;",
-      "    // Notifications of the phone are not passed on.",
-      "    case NOTIFICATIONS: answer(type, OK, [1, r.u8(), 0]); break;",
+      "    // The watch wants the phone's notifications (1) or not (0); KinAttic says yes, and sends those the person chose.",
+      "    case NOTIFICATIONS: { subscribed = r.u8() === 1; answer(type, OK, [0, subscribed ? 1 : 0, r.left() > 0 ? r.u8() : 0]); break; }",
+      "    case NOTE_CONTROL: noteControl(r); break;",
       "    case SYNCHRONIZATION: {",
       "      r.u8();",
       "      let bits = r.bytes(Math.min(r.u8(), 8));",
@@ -427,8 +430,93 @@
       "    transfer.size = r.u32();",
       "    if (transfer.at >= transfer.size) tell(\"file\", true);",
       "  } else if (type === FILTER) { if (status === OK) watch.news(); }",
+      "  else if (type === NOTE_DATA) noteSent(status, r.left() > 0 ? r.u8() : 0);",
       "  else if (type === PROTOBUF_REQUEST || type === PROTOBUF_RESPONSE) protobufKept(status, r);",
       "  else if (status !== OK) device.log(\"the watch refused \" + type + \" (\" + status + \")\");",
+      "}",
+      "",
+      "// ---- the phone's notifications (NotificationsHandler in Gadgetbridge), as Apple's ANCS does it ----",
+      "// The phone says a notification is new, changed or gone; the watch then asks for the texts it shows, and gets them",
+      "// in pieces of 300 bytes with a running checksum.",
+      "",
+      "const NOTE_ADD = 0, NOTE_MODIFY = 1, NOTE_REMOVE = 2;",
+      "const NOTE_FLAGS = 2 | 16; // In the foreground, with a button to dismiss it.",
+      "const CATEGORIES = { call: 1, missedCall: 2, event: 5, email: 6, message: 12, other: 0 };",
+      "let subscribed = false;",
+      "let notes = []; // The newest 64, oldest first.",
+      "let upload = null; // { data, at, crc } of what the watch asked for.",
+      "",
+      "function noteCount(category) { return notes.filter(n => CATEGORIES[n.kind] === category).length; }",
+      "",
+      "function noteUpdate(kind, n) {",
+      "  let category = CATEGORIES[n.kind] || 0;",
+      "  say(NOTE_UPDATE, [kind, NOTE_FLAGS, category, noteCount(category)].concat(u32(n.id), [0]));",
+      "}",
+      "",
+      "function onNotification(n) {",
+      "  if (!settled || !subscribed) return;",
+      "  let known = notes.some(o => o.id === n.id);",
+      "  notes = notes.filter(o => o.id !== n.id).concat([n]);",
+      "  if (notes.length > 64) notes.shift();",
+      "  noteUpdate(known ? NOTE_MODIFY : NOTE_ADD, n);",
+      "}",
+      "",
+      "function onNotificationGone(id) {",
+      "  let n = notes.filter(o => o.id === id)[0];",
+      "  if (!n) return;",
+      "  notes = notes.filter(o => o.id !== id);",
+      "  if (settled && subscribed) noteUpdate(NOTE_REMOVE, n);",
+      "}",
+      "",
+      "// When a notification was posted, in the phone's time: 20270101T093000.",
+      "function noteDate(s) {",
+      "  let d = new Date((s + device.clock(s).offset) * 1000), two = v => (v < 10 ? \"0\" : \"\") + v;",
+      "  return d.getUTCFullYear() + two(d.getUTCMonth() + 1) + two(d.getUTCDate()) + \"T\" + two(d.getUTCHours()) + two(d.getUTCMinutes()) + two(d.getUTCSeconds());",
+      "}",
+      "",
+      "function cut(t, most) { return most > 0 && t.length > most ? t.slice(0, most) : t; }",
+      "",
+      "function noteControl(r) {",
+      "  let command = r.u8();",
+      "  answer(NOTE_CONTROL, OK, [0, 0]);",
+      "  if (command === 0) {",
+      "    // Which texts of notification id, each with the longest it shows.",
+      "    let id = r.u32(), n = notes.filter(o => o.id === id)[0], out = [0].concat(u32(id)), size = null;",
+      "    if (!n) return;",
+      "    while (r.left() > 0) {",
+      "      let code = r.u8(), most = 0;",
+      "      if (code >= 1 && code <= 3) most = r.u16();",
+      "      else if (code === 127) { most = r.u16(); r.u8(); }",
+      "      let value = code === 0 ? n.app : code === 1 ? n.title || n.appName : code === 3 ? n.text : code === 4 ? String(n.text.length) : code === 5 ? noteDate(n.time) : \"\";",
+      "      let b = bytes.text(cut(value, most));",
+      "      if (code === 4) size = [code].concat(u16(b.length), b); else out = out.concat([code], u16(b.length), b);",
+      "    }",
+      "    startUpload(size ? out.concat(size) : out);",
+      "  } else if (command === 1) {",
+      "    // The name of an app, by its package.",
+      "    let name = [];",
+      "    for (let c = r.u8(); c !== 0; c = r.u8()) name.push(c);",
+      "    let app = plainText(name), same = notes.filter(o => o.app === app), label = same.length ? same[same.length - 1].appName : app;",
+      "    let out = [1].concat(bytes.text(app), [0]);",
+      "    while (r.left() > 0) { let code = r.u8(); if (code !== 0) return; let b = bytes.text(label || app); out = out.concat([0], u16(b.length), b); }",
+      "    startUpload(out);",
+      "  }",
+      "  // 2 and 128 are the person's answer on the wrist, which KinAttic can't pass on yet.",
+      "}",
+      "",
+      "function startUpload(data) { upload = { data: data, at: 0, crc: 0 }; nextPiece(); }",
+      "",
+      "function nextPiece() {",
+      "  let u = upload, piece = u.data.slice(u.at, u.at + 300);",
+      "  u.crc = bytes.crc16(\"arc\", piece, u.crc);",
+      "  say(NOTE_DATA, u16(u.data.length).concat(u16(u.crc), u16(u.at), piece));",
+      "  u.at += piece.length;",
+      "}",
+      "",
+      "function noteSent(status, transfer) {",
+      "  if (!upload) return;",
+      "  if (status !== OK || transfer !== 0) { device.log(\"the watch refused a notification (\" + status + \", \" + transfer + \")\"); upload = null; return; }",
+      "  if (upload.at >= upload.data.length) upload = null; else nextPiece();",
       "}",
       "",
       "function introduce(r) {",
@@ -690,6 +778,7 @@
       "  let older = [\"1\", \"0\"].filter(n => device.has(\"plainIn\" + n) && device.has(\"plainOut\" + n));",
       "  if (!newer.length && !older.length) { device.fail(\"This device doesn't speak the Garmin protocol.\"); return; }",
       "  services = newer.length > 0;",
+      "  subscribed = false; notes = []; upload = null;",
       "  port = services ? \"out\" + newer[0] : \"plainOut\" + older[0];",
       "  device.subscribe(services ? \"in\" + newer[0] : \"plainIn\" + older[0]);",
       "  if (services) {",
@@ -1567,6 +1656,324 @@
          "hex": "0003020000000000000006000200"
         }
        ]
+      },
+      {
+       "name": "Shows a message and a call",
+       "steps": [
+        {
+         "on": "pair"
+        },
+        {
+         "expect": "bond"
+        },
+        {
+         "on": "bonded"
+        },
+        {
+         "expect": "paired"
+        },
+        {
+         "on": "connect"
+        },
+        {
+         "expect": "subscribe",
+         "at": "in0"
+        },
+        {
+         "expect": "write",
+         "at": "out0",
+         "hex": "00050200000000000000000000"
+        },
+        {
+         "expect": "timer",
+         "ms": 30000
+        },
+        {
+         "on": "notify",
+         "at": "in0",
+         "hex": "00060200000000000000000000"
+        },
+        {
+         "expect": "write",
+         "at": "out0",
+         "hex": "00000200000000000000010000"
+        },
+        {
+         "on": "notify",
+         "at": "in0",
+         "hex": "000102000000000000000100000100"
+        },
+        {
+         "on": "notify",
+         "at": "in0",
+         "hex": "0100023B04A01396055011393001307107F4010E466F726572756E6E6572203136350A466F726572756E6E65720E466F726572756E6E657220313635A0FE00"
+        },
+        {
+         "expect": "write",
+         "at": "out0",
+         "hex": "01000228058813A013029620FFFFFFFFFFFF6F1EFFFF054D6F64656C054D616B6572054D6F64656C018C0F00"
+        },
+        {
+         "on": "notify",
+         "at": "in0",
+         "hex": "0100020A09BA1303FFFFFF2EE200"
+        },
+        {
+         "expect": "write",
+         "at": "out0",
+         "hex": "01000209058813BA1303514E00"
+        },
+        {
+         "expect": "write",
+         "at": "out0",
+         "hex": "0100021611BA130FFFFFFFFFFFFFFFFFFFFFFFFFFF0403F77800"
+        },
+        {
+         "expect": "write",
+         "at": "out0",
+         "hex": "0100020605A7133B7500"
+        },
+        {
+         "expect": "write",
+         "at": "out0",
+         "hex": "0100021009A2130306010107010308010386D400"
+        },
+        {
+         "expect": "write",
+         "at": "out0",
+         "hex": "0100020804A6131003DFC500"
+        },
+        {
+         "expect": "write",
+         "at": "out0",
+         "hex": "0100020804A6130803D5C500"
+        },
+        {
+         "expect": "write",
+         "at": "out0",
+         "hex": "0100021804B3130101010101020401010204010104420212031EED00"
+        },
+        {
+         "expect": "write",
+         "at": "out0",
+         "hex": "0100020804A6130403D0C500"
+        },
+        {
+         "expect": "write",
+         "at": "out0",
+         "hex": "0100020803A6130103D20500"
+        },
+        {
+         "expect": "write",
+         "at": "out0",
+         "hex": "0100020804A6130E03D66500"
+        },
+        {
+         "expect": "ready",
+         "text": "Forerunner 165"
+        },
+        {
+         "on": "notify",
+         "at": "in0",
+         "hex": "01000209058813BA1303514E00"
+        },
+        {
+         "on": "notify",
+         "at": "in0",
+         "hex": "01000209058813A71303C14800"
+        },
+        {
+         "on": "notify",
+         "at": "in0",
+         "hex": "01000209058813A21303D14900"
+        },
+        {
+         "on": "notify",
+         "at": "in0",
+         "hex": "01000209058813A61303908800"
+        },
+        {
+         "on": "notify",
+         "at": "in0",
+         "hex": "01000209058813A61303908800"
+        },
+        {
+         "on": "notify",
+         "at": "in0",
+         "hex": "01000211058813B3130201010101010101039DAE00"
+        },
+        {
+         "on": "notify",
+         "at": "in0",
+         "hex": "0100021C04B413010101010102080101020801010A42061A040801104DDB0100"
+        },
+        {
+         "expect": "write",
+         "at": "out0",
+         "hex": "01000211058813B41302010101010101010387DA00"
+        },
+        {
+         "expect": "battery",
+         "value": 77.0
+        },
+        {
+         "on": "notify",
+         "at": "in0",
+         "hex": "01000209058813A61303908800"
+        },
+        {
+         "on": "notify",
+         "at": "in0",
+         "hex": "01000209058813A61303908800"
+        },
+        {
+         "on": "notify",
+         "at": "in0",
+         "hex": "01000209058813A61303908800"
+        },
+        {
+         "on": "notify",
+         "at": "in0",
+         "hex": "0100020804AC130103D04D00"
+        },
+        {
+         "expect": "write",
+         "at": "out0",
+         "hex": "0100020C058813AC1301020103770700"
+        },
+        {
+         "on": "notification",
+         "data": {
+          "id": 4,
+          "app": "com.whatsapp",
+          "appName": "WhatsApp",
+          "title": "Ana",
+          "text": "Hola",
+          "kind": "message",
+          "time": 1767225600
+         }
+        },
+        {
+         "expect": "write",
+         "at": "out0",
+         "hex": "0100020F03A91305120C01040101010375CF00"
+        },
+        {
+         "on": "notify",
+         "at": "in0",
+         "hex": "01000209058813A91303A08B00"
+        },
+        {
+         "on": "notify",
+         "at": "in0",
+         "hex": "0100021403AA1302040101010301200303640504059F5F00"
+        },
+        {
+         "expect": "write",
+         "at": "out0",
+         "hex": "0100020B058813AA13010103650700"
+        },
+        {
+         "expect": "write",
+         "at": "out0",
+         "hex": "0100024304AB133703CF1F01010204010101020C0F636F6D2E7768617473617070010306416E61030407486F6C61050F12323032363031303154303030303030040104346D0800"
+        },
+        {
+         "on": "notify",
+         "at": "in0",
+         "hex": "0100020A058813AB130103CAD500"
+        },
+        {
+         "on": "notificationGone",
+         "value": 4.0
+        },
+        {
+         "expect": "write",
+         "at": "out0",
+         "hex": "0100020F06A91302120C0204010101036D7E00"
+        },
+        {
+         "on": "notify",
+         "at": "in0",
+         "hex": "01000209058813A91303A08B00"
+        },
+        {
+         "on": "notification",
+         "data": {
+          "id": 5,
+          "app": "com.android.dialer",
+          "appName": "Phone",
+          "title": "Ana",
+          "text": "Incoming call",
+          "kind": "call",
+          "time": 1767225600
+         }
+        },
+        {
+         "expect": "write",
+         "at": "out0",
+         "hex": "0100020F03A91305120101050101010394CF00"
+        },
+        {
+         "on": "notify",
+         "at": "in0",
+         "hex": "01000209058813A91303A08B00"
+        },
+        {
+         "on": "notify",
+         "at": "in0",
+         "hex": "0100021403AA1302050101010301200303640504059DDE00"
+        },
+        {
+         "expect": "write",
+         "at": "out0",
+         "hex": "0100020B058813AA13010103650700"
+        },
+        {
+         "expect": "write",
+         "at": "out0",
+         "hex": "0100025304AB134703166801010205010101021215636F6D2E616E64726F69642E6469616C6572010306416E61030D10496E636F6D696E672063616C6C050F123230323630313031543030303030300402053133439B00"
+        },
+        {
+         "on": "notify",
+         "at": "in0",
+         "hex": "0100020A058813AB130103CAD500"
+        },
+        {
+         "on": "notificationGone",
+         "value": 5.0
+        },
+        {
+         "expect": "write",
+         "at": "out0",
+         "hex": "0100020F06A9130212010205010101038C7E00"
+        },
+        {
+         "on": "notify",
+         "at": "in0",
+         "hex": "01000209058813A91303A08B00"
+        },
+        {
+         "on": "notify",
+         "at": "in0",
+         "hex": "0100021510AA1301636F6D2E77686174736170700103FC0500"
+        },
+        {
+         "expect": "write",
+         "at": "out0",
+         "hex": "0100020B058813AA13010103650700"
+        },
+        {
+         "expect": "write",
+         "at": "out0",
+         "hex": "0100022904AB131D032BE9010E01636F6D2E776861747361707001020C0F636F6D2E776861747361707081A200"
+        },
+        {
+         "on": "notify",
+         "at": "in0",
+         "hex": "0100020A058813AB130103CAD500"
+        }
+       ]
       }
      ]
     },
@@ -1630,6 +2037,16 @@
       "- Copying changes nothing on the watch, so you can go back to Garmin Connect at any time.",
       "- When the same workout also comes from KinAttic itself, it counts once.",
       "",
+      "## Phone notifications",
+      "",
+      "KinAttic can show your phone's notifications on the watch: messages (WhatsApp and others), e-mails and calls.",
+      "",
+      "1. On the watch's page in KinAttic, turn on **Show phone notifications** in the card **Phone notifications**.",
+      "2. Tap **Allow notification access** and turn KinAttic on in Android's list. If Android says the setting is restricted (it does for apps installed from a file), open Android settings › Apps › KinAttic, tap ⋮ at the top right, choose **Allow restricted settings**, and try again.",
+      "3. Apps show up in the card after their first notification. Tap the ones you want; with **All**, every app's notifications go to the watch.",
+      "",
+      "While this is on, the watch stays connected, also with KinAttic closed, so that notifications arrive right away. What you silenced on the phone stays silent. A call rings on the watch until you answer it or it ends. Answering, declining or replying from the watch doesn't work yet. Notifications were not yet tried on a real watch.",
+      "",
       "## When something doesn't work",
       "",
       "- **The watch isn't found:** it stays hidden while Garmin Connect holds it. Remove the phone on the watch and pair anew.",
@@ -1637,7 +2054,7 @@
       "- **Still nothing:** use **Copy connection log** on the plugin's page and send it to whoever helps you. It holds what the",
       "  watch and the phone said to each other, no health data.",
       "",
-      "Notifications, weather, music and watch faces are not part of it."
+      "Weather, music and watch faces are not part of it."
      ],
      "de": [
       "Dieses Plugin kopiert, was eine Garmin-Uhr oder ein Edge-Radcomputer aufgezeichnet hat, per Bluetooth direkt in",
@@ -1672,6 +2089,16 @@
       "- Das Kopieren ändert nichts auf der Uhr. Du kannst also jederzeit zu Garmin Connect zurück.",
       "- Kommt dasselbe Training auch aus KinAttic selbst, zählt es einmal.",
       "",
+      "## Benachrichtigungen des Handys",
+      "",
+      "KinAttic kann die Benachrichtigungen des Handys auf der Uhr zeigen: Nachrichten (WhatsApp und andere), E-Mails und Anrufe.",
+      "",
+      "1. Schalte auf der Seite der Uhr in KinAttic in der Karte **Benachrichtigungen des Handys** den Schalter **Benachrichtigungen des Handys zeigen** ein.",
+      "2. Tippe auf **Benachrichtigungszugriff erlauben** und schalte KinAttic in der Liste von Android ein. Sagt Android, dass die Einstellung eingeschränkt ist (so bei Apps, die aus einer Datei installiert wurden), öffne Android-Einstellungen › Apps › KinAttic, tippe oben rechts auf ⋮, wähle **Eingeschränkte Einstellungen zulassen** und versuche es noch einmal.",
+      "3. Apps erscheinen in der Karte nach ihrer ersten Benachrichtigung. Tippe die an, die du willst; mit **Alle** kommen die Benachrichtigungen aller Apps an.",
+      "",
+      "Solange das an ist, bleibt die Uhr verbunden, auch wenn KinAttic geschlossen ist, damit Benachrichtigungen sofort ankommen. Was du auf dem Handy stumm geschaltet hast, bleibt stumm. Ein Anruf klingelt auf der Uhr, bis du ihn annimmst oder er endet. Annehmen, ablehnen oder antworten an der Uhr geht noch nicht. Die Benachrichtigungen wurden noch nicht an einer echten Uhr ausprobiert.",
+      "",
       "## Wenn etwas nicht klappt",
       "",
       "- **Die Uhr wird nicht gefunden:** Sie bleibt verborgen, solange Garmin Connect sie hält. Entferne das Telefon auf der Uhr",
@@ -1680,7 +2107,7 @@
       "- **Immer noch nichts:** Tippe auf der Seite des Plugins auf **Verbindungsprotokoll kopieren** und schicke es dem, der",
       "  dir hilft. Es enthält, was Uhr und Telefon einander gesagt haben, keine Gesundheitsdaten.",
       "",
-      "Benachrichtigungen, Wetter, Musik und Zifferblätter gehören nicht dazu."
+      "Wetter, Musik und Zifferblätter gehören nicht dazu."
      ],
      "es-419": [
       "Este plugin copia lo que grabó un reloj Garmin o un ciclocomputador Edge directo a KinAttic por Bluetooth. No necesita",
@@ -1715,6 +2142,16 @@
       "- Copiar no cambia nada en el reloj, así que puedes volver a Garmin Connect cuando quieras.",
       "- Si el mismo entrenamiento también viene de KinAttic, cuenta una sola vez.",
       "",
+      "## Notificaciones del teléfono",
+      "",
+      "KinAttic puede mostrar las notificaciones del teléfono en el reloj: mensajes (WhatsApp y otros), correos y llamadas.",
+      "",
+      "1. En la página del reloj en KinAttic, activa **Mostrar notificaciones del teléfono** en la tarjeta **Notificaciones del teléfono**.",
+      "2. Toca **Permitir acceso a las notificaciones** y activa KinAttic en la lista de Android. Si Android dice que el ajuste está restringido (lo hace con las apps instaladas desde un archivo), abre Ajustes de Android › Apps › KinAttic, toca ⋮ arriba a la derecha, elige **Permitir ajustes restringidos** y vuelve a intentarlo.",
+      "3. Las apps aparecen en la tarjeta después de su primera notificación. Toca las que quieras; con **Todo**, le llegan las notificaciones de todas las apps.",
+      "",
+      "Mientras esto está activo, el reloj sigue conectado, también con KinAttic cerrada, para que las notificaciones lleguen enseguida. Lo que silenciaste en el teléfono sigue en silencio. Una llamada suena en el reloj hasta que la contestas o termina. Contestar, rechazar o responder desde el reloj aún no funciona. Las notificaciones aún no se probaron en un reloj real.",
+      "",
       "## Cuando algo no funciona",
       "",
       "- **No aparece el reloj:** queda oculto mientras Garmin Connect lo tiene. Quita el teléfono en el reloj y vincúlalo de",
@@ -1723,7 +2160,7 @@
       "- **Sigue sin funcionar:** usa **Copiar registro de la conexión** en la página del plugin y envíalo a quien te ayude. Tiene",
       "  lo que se dijeron el reloj y el teléfono, sin datos de salud.",
       "",
-      "Las notificaciones, el clima, la música y las carátulas no son parte de él."
+      "El clima, la música y las carátulas no son parte de él."
      ]
     }
    }
@@ -1732,7 +2169,7 @@
  "translations": {
   "es-419": {
    "Garmin watch": "Reloj Garmin",
-   "Workouts with their GPS route, steps, heart rate, sleep and more, straight from a Garmin watch or Edge bike computer over Bluetooth, and live heart rate for every workout. No Garmin app or account needed.": "Entrenamientos con su ruta GPS, pasos, frecuencia cardiaca, sueño y más, directo por Bluetooth desde un reloj Garmin o un ciclocomputador Edge, y frecuencia cardiaca en vivo para cada entrenamiento. No necesitas la app ni una cuenta de Garmin.",
+   "Workouts with their GPS route, steps, heart rate, sleep and more, straight from a Garmin watch or Edge bike computer over Bluetooth, and live heart rate for every workout. No Garmin app or account needed. It can also show your phone's notifications (messages, e-mails, calls).": "Entrenamientos con su ruta GPS, pasos, frecuencia cardiaca, sueño y más, directo por Bluetooth desde un reloj Garmin o un ciclocomputador Edge, y frecuencia cardiaca en vivo para cada entrenamiento. No necesitas la app ni una cuenta de Garmin. También puede mostrar las notificaciones del teléfono (mensajes, correos, llamadas).",
    "Forerunner": "Forerunner",
    "fēnix, epix, Enduro, tactix, quatix, MARQ": "fēnix, epix, Enduro, tactix, quatix, MARQ",
    "Venu, vívoactive, Lily": "Venu, vívoactive, Lily",
@@ -1752,7 +2189,7 @@
   },
   "de": {
    "Garmin watch": "Garmin-Uhr",
-   "Workouts with their GPS route, steps, heart rate, sleep and more, straight from a Garmin watch or Edge bike computer over Bluetooth, and live heart rate for every workout. No Garmin app or account needed.": "Trainings mit GPS-Route, Schritte, Herzfrequenz, Schlaf und mehr, direkt per Bluetooth von einer Garmin-Uhr oder einem Edge-Radcomputer, dazu Live-Herzfrequenz für jedes Training. Ohne App und Konto von Garmin.",
+   "Workouts with their GPS route, steps, heart rate, sleep and more, straight from a Garmin watch or Edge bike computer over Bluetooth, and live heart rate for every workout. No Garmin app or account needed. It can also show your phone's notifications (messages, e-mails, calls).": "Trainings mit GPS-Route, Schritte, Herzfrequenz, Schlaf und mehr, direkt per Bluetooth von einer Garmin-Uhr oder einem Edge-Radcomputer, dazu Live-Herzfrequenz für jedes Training. Ohne App und Konto von Garmin. Auf Wunsch zeigt sie auch die Benachrichtigungen des Handys (Nachrichten, E-Mails, Anrufe).",
    "Forerunner": "Forerunner",
    "fēnix, epix, Enduro, tactix, quatix, MARQ": "fēnix, epix, Enduro, tactix, quatix, MARQ",
    "Venu, vívoactive, Lily": "Venu, vívoactive, Lily",
