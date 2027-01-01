@@ -214,7 +214,7 @@ interface ConnectedDevice {
 data class PhoneNotification(val id: Int, val app: String, val appName: String, val title: String, val text: String, val kind: String, val timeS: Long) {
     companion object {
         /** What the notification is about, as the app says it: an incoming call, a missed one, a message, an e-mail, an event (reminder, alarm) or anything else. */
-        val KINDS = listOf("call", "missedCall", "message", "email", "event", "other")
+        val KINDS = listOf("call", "missedCall", "alarm", "message", "email", "event", "other")
         /** Longer texts are cut: no watch shows more. */
         const val MAX_TEXT = 1000
         const val MAX_TITLE = 200

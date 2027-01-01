@@ -28,7 +28,7 @@ KinAttic kann die Benachrichtigungen des Handys auf dem Band zeigen: Nachrichten
 2. Tippe auf **Benachrichtigungszugriff erlauben** und schalte KinAttic in der Liste von Android ein. Sagt Android, dass die Einstellung eingeschränkt ist (so bei Apps, die aus einer Datei installiert wurden), öffne Android-Einstellungen › Apps › KinAttic, tippe oben rechts auf ⋮, wähle **Eingeschränkte Einstellungen zulassen** und versuche es noch einmal.
 3. Apps erscheinen in der Karte nach ihrer ersten Benachrichtigung. Tippe die an, die du willst; mit **Alle** kommen die Benachrichtigungen aller Apps an.
 
-Solange das an ist, bleibt das Band verbunden, auch wenn KinAttic geschlossen ist, damit Benachrichtigungen sofort ankommen. Was du auf dem Handy stumm geschaltet hast, bleibt stumm. Ein Anruf klingelt auf dem Band, bis du ihn annimmst oder er endet. Andere Benachrichtigungen bleiben auf dem Band, bis du sie dort liest. Annehmen, ablehnen oder antworten am Band geht noch nicht. Die Benachrichtigungen wurden noch nicht an einem echten Band ausprobiert.
+Solange das an ist, bleibt das Band verbunden, auch wenn KinAttic geschlossen ist, damit Benachrichtigungen sofort ankommen. Was du auf dem Handy stumm geschaltet hast, bleibt stumm. Ein Anruf klingelt auf dem Band, bis du ihn annimmst oder er endet, ebenso ein Wecker oder Timer, bis du ihn am Handy ausschaltest. Andere Benachrichtigungen bleiben auf dem Band, bis du sie dort liest. Annehmen, ablehnen oder antworten am Band geht noch nicht.
 
 ## Gut zu wissen
 

@@ -41,7 +41,7 @@ KinAttic kann die Benachrichtigungen des Handys auf der Uhr zeigen: Nachrichten 
 2. Tippe auf **Benachrichtigungszugriff erlauben** und schalte KinAttic in der Liste von Android ein. Sagt Android, dass die Einstellung eingeschränkt ist (so bei Apps, die aus einer Datei installiert wurden), öffne Android-Einstellungen › Apps › KinAttic, tippe oben rechts auf ⋮, wähle **Eingeschränkte Einstellungen zulassen** und versuche es noch einmal.
 3. Apps erscheinen in der Karte nach ihrer ersten Benachrichtigung. Tippe die an, die du willst; mit **Alle** kommen die Benachrichtigungen aller Apps an.
 
-Solange das an ist, bleibt die Uhr verbunden, auch wenn KinAttic geschlossen ist, damit Benachrichtigungen sofort ankommen. Was du auf dem Handy stumm geschaltet hast, bleibt stumm. Ein Anruf klingelt auf der Uhr, bis du ihn annimmst oder er endet. Annehmen, ablehnen oder antworten an der Uhr geht noch nicht, und die Uhr zeigt ein allgemeines Symbol statt dem der App. Noch nicht an einer echten Uhr ausprobiert.
+Solange das an ist, bleibt die Uhr verbunden, auch wenn KinAttic geschlossen ist, damit Benachrichtigungen sofort ankommen. Was du auf dem Handy stumm geschaltet hast, bleibt stumm. Ein Anruf klingelt auf der Uhr, bis du ihn annimmst oder er endet, ebenso ein Wecker oder Timer, bis du ihn am Handy ausschaltest. Annehmen, ablehnen oder antworten an der Uhr geht noch nicht, und die Uhr zeigt ein allgemeines Symbol statt dem der App. Noch nicht an einer echten Uhr ausprobiert.
 
 ## Gut zu wissen
 

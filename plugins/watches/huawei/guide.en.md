@@ -27,7 +27,7 @@ KinAttic can show your phone's notifications on the band: messages (WhatsApp and
 2. Tap **Allow notification access** and turn KinAttic on in Android's list. If Android says the setting is restricted (it does for apps installed from a file), open Android settings › Apps › KinAttic, tap ⋮ at the top right, choose **Allow restricted settings**, and try again.
 3. Apps show up in the card after their first notification. Tap the ones you want; with **All**, every app's notifications go to the band.
 
-While this is on, the band stays connected, also with KinAttic closed, so that notifications arrive right away. What you silenced on the phone stays silent. A call rings on the band until you answer it or it ends. Other notifications stay on the band until you read them there. Answering, declining or replying from the band doesn't work yet. Notifications were not yet tried on a real band.
+While this is on, the band stays connected, also with KinAttic closed, so that notifications arrive right away. What you silenced on the phone stays silent. A call rings on the band until you answer it or it ends, and so does a ringing alarm or timer until you stop it on the phone. Other notifications stay on the band until you read them there. Answering, declining or replying from the band doesn't work yet.
 
 ## Good to know
 

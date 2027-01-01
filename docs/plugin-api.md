@@ -924,7 +924,7 @@ access and picks the apps. While it is on, the app keeps the device connected, a
 
 `n` has `id` (a number that stays the same while the notification does), `app` (the app's package name, such as
 `com.whatsapp`), `appName`, `title` (often the sender), `text`, `time` (when it was posted, seconds since 1970) and `kind`:
-`call` (someone is calling), `missedCall`, `message`, `email`, `event` (a reminder or alarm) or `other`. Titles have up to 200
+`call` (someone is calling), `missedCall`, `alarm` (an alarm or timer ringing now, gone once stopped), `message`, `email`, `event` (a reminder) or `other`. Titles have up to 200
 characters, texts up to 1,000. Only the device sees them: the code can't keep them or send them anywhere else. Notifications
 of KinAttic itself, ongoing ones (music, navigation, downloads) and silent summaries never come.
 

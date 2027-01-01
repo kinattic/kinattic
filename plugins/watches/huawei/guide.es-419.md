@@ -28,7 +28,7 @@ KinAttic puede mostrar las notificaciones del teléfono en la pulsera: mensajes 
 2. Toca **Permitir acceso a las notificaciones** y activa KinAttic en la lista de Android. Si Android dice que el ajuste está restringido (lo hace con las apps instaladas desde un archivo), abre Ajustes de Android › Apps › KinAttic, toca ⋮ arriba a la derecha, elige **Permitir ajustes restringidos** y vuelve a intentarlo.
 3. Las apps aparecen en la tarjeta después de su primera notificación. Toca las que quieras; con **Todo**, le llegan las notificaciones de todas las apps.
 
-Mientras esto está activo, la pulsera sigue conectada, también con KinAttic cerrada, para que las notificaciones lleguen enseguida. Lo que silenciaste en el teléfono sigue en silencio. Una llamada suena en la pulsera hasta que la contestas o termina. Las demás notificaciones quedan en la pulsera hasta que las leas allí. Contestar, rechazar o responder desde la pulsera aún no funciona. Las notificaciones aún no se probaron en una pulsera real.
+Mientras esto está activo, la pulsera sigue conectada, también con KinAttic cerrada, para que las notificaciones lleguen enseguida. Lo que silenciaste en el teléfono sigue en silencio. Una llamada suena en la pulsera hasta que la contestas o termina, y lo mismo una alarma o un temporizador hasta que lo detienes en el teléfono. Las demás notificaciones quedan en la pulsera hasta que las leas allí. Contestar, rechazar o responder desde la pulsera aún no funciona.
 
 ## Bueno saberlo
 

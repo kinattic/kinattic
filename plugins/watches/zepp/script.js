@@ -396,7 +396,8 @@ function call(n, rings) {
 
 function onNotification(n) {
   if (!ready) return;
-  if (n.kind === "call") { ringing = n.id; call(n, true); return; }
+  // A ringing alarm rings as a call does, until it is stopped on the phone.
+  if (n.kind === "call" || n.kind === "alarm") { ringing = n.id; call(n, true); return; }
   let b = [3].concat(le32(n.id), [NOTE_NORMAL, NOTE_SHOW], zero(n.app, 100), zero(n.title || n.appName, 100), zero(n.text, NOTE_TEXT), zero(n.appName, 100), [0]);
   if (noteVersion >= 5) b.push(0); // 1 would be silent.
   if (notePictures) b.push(0);

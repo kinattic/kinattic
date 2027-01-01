@@ -392,7 +392,8 @@ function notify(type, texts, app) {
 
 function onNotification(n) {
   if (!ready) return;
-  if (n.kind === "call") { ringing = n.id; notify(NOTE_CALL, [textOf(TEXT, n.title || n.appName)], null); return; }
+  // A ringing alarm rings as a call does, until it is stopped on the phone.
+  if (n.kind === "call" || n.kind === "alarm") { ringing = n.id; notify(NOTE_CALL, [textOf(TEXT, n.title || n.appName)], null); return; }
   // The band cuts nothing itself: as Gadgetbridge, leave room and end with three dots.
   let most = noteLength > 20 ? noteLength - 13 : 200, body = n.text.length > most ? n.text.slice(0, most) + "..." : n.text;
   notify(n.kind === "email" ? NOTE_EMAIL : NOTE_GENERIC, [textOf(TITLE, n.title || n.appName), textOf(SENDER, ""), textOf(TEXT, body)], n.app);

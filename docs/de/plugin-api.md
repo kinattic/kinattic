@@ -929,7 +929,7 @@ verbunden, auch wenn KinAttic geschlossen ist, und ruft auf:
 
 `n` hat `id` (eine Zahl, die gleich bleibt, solange es die Benachrichtigung gibt), `app` (der Paketname der App, etwa
 `com.whatsapp`), `appName`, `title` (oft der Absender), `text`, `time` (wann sie kam, in Sekunden seit 1970) und `kind`:
-`call` (jemand ruft an), `missedCall`, `message`, `email`, `event` (eine Erinnerung oder ein Wecker) oder `other`. Titel haben
+`call` (jemand ruft an), `missedCall`, `alarm` (ein Wecker oder Timer, der gerade klingelt, verschwindet beim Ausschalten), `message`, `email`, `event` (eine Erinnerung) oder `other`. Titel haben
 bis zu 200 Zeichen, Texte bis zu 1000. Nur das Gerät sieht sie: Der Code kann sie weder behalten noch woandershin schicken.
 Benachrichtigungen von KinAttic selbst, dauerhafte (Musik, Navigation, Downloads) und stumme Zusammenfassungen kommen nie.
 

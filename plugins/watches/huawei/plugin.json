@@ -2,7 +2,7 @@
   "format": "fittrack-pack",
   "formatVersion": 1,
   "id": "huawei-band",
-  "version": 12,
+  "version": 13,
   "name": "Huawei band",
   "description": "Live heart rate for every workout, and the steps, heart rate, sleep, blood oxygen and workouts with their routes, straight from a Huawei or Honor band over Bluetooth. No Huawei app needed. It can also show your phone's notifications (messages, e-mails, calls).",
   "author": "KinAttic",

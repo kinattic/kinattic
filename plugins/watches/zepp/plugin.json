@@ -2,7 +2,7 @@
   "format": "fittrack-pack",
   "formatVersion": 1,
   "id": "amazfit-watch",
-  "version": 4,
+  "version": 5,
   "name": "Amazfit watch",
   "description": "Live heart rate for every workout, and the steps, heart rate, sleep, stress, blood oxygen and workouts with their GPS routes, straight from an Amazfit watch with Zepp OS over Bluetooth. Needs the watch's auth key from your Zepp account once. It can also show your phone's notifications (messages, e-mails, calls).",
   "author": "KinAttic",

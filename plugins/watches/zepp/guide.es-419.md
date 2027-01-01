@@ -42,7 +42,7 @@ KinAttic puede mostrar las notificaciones del teléfono en el reloj: mensajes (W
 2. Toca **Permitir acceso a las notificaciones** y activa KinAttic en la lista de Android. Si Android dice que el ajuste está restringido (lo hace con las apps instaladas desde un archivo), abre Ajustes de Android › Apps › KinAttic, toca ⋮ arriba a la derecha, elige **Permitir ajustes restringidos** y vuelve a intentarlo.
 3. Las apps aparecen en la tarjeta después de su primera notificación. Toca las que quieras; con **Todo**, le llegan las notificaciones de todas las apps.
 
-Mientras esto está activo, el reloj sigue conectado, también con KinAttic cerrada, para que las notificaciones lleguen enseguida. Lo que silenciaste en el teléfono sigue en silencio. Una llamada suena en el reloj hasta que la contestas o termina. Contestar, rechazar o responder desde el reloj aún no funciona, y el reloj muestra un ícono general en vez del de la app. Aún no se probó en un reloj real.
+Mientras esto está activo, el reloj sigue conectado, también con KinAttic cerrada, para que las notificaciones lleguen enseguida. Lo que silenciaste en el teléfono sigue en silencio. Una llamada suena en el reloj hasta que la contestas o termina, y lo mismo una alarma o un temporizador hasta que lo detienes en el teléfono. Contestar, rechazar o responder desde el reloj aún no funciona, y el reloj muestra un ícono general en vez del de la app. Aún no se probó en un reloj real.
 
 ## Bueno saber
 

@@ -928,7 +928,7 @@ dispositivo conectado, también con KinAttic cerrada, y llama a:
 
 `n` tiene `id` (un número que no cambia mientras exista la notificación), `app` (el nombre del paquete de la app, como
 `com.whatsapp`), `appName`, `title` (a menudo quien la envía), `text`, `time` (cuándo se publicó, en segundos desde 1970) y
-`kind`: `call` (alguien está llamando), `missedCall`, `message`, `email`, `event` (un recordatorio o una alarma) u `other`. Los
+`kind`: `call` (alguien está llamando), `missedCall`, `alarm` (una alarma o un temporizador que suena ahora, se va al detenerlo), `message`, `email`, `event` (un recordatorio) u `other`. Los
 títulos tienen hasta 200 caracteres y los textos hasta 1000. Solo los ve el dispositivo: el código no puede guardarlos ni
 enviarlos a otro lugar. Nunca llegan las notificaciones de KinAttic, las permanentes (música, navegación, descargas) ni los
 resúmenes silenciosos.

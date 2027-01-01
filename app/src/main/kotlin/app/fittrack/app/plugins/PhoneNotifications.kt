@@ -84,7 +84,7 @@ class PhoneNotifications : NotificationListenerService() {
         if (!call && currentRanking?.getRanking(sbn.key, ranking) == true && ranking.importance in 1 until NotificationManager.IMPORTANCE_DEFAULT) return
         val (title, text) = texts(n.extras ?: Bundle.EMPTY)
         if (title.isBlank() && text.isBlank() && !call) return
-        val shown = PhoneNotification(idOf(sbn.key), sbn.packageName, label(sbn.packageName), title.ifBlank { if (alarm) label(sbn.packageName) else title }, text, if (call) "call" else if (alarm) "event" else kindOf(n), sbn.postTime / 1000)
+        val shown = PhoneNotification(idOf(sbn.key), sbn.packageName, label(sbn.packageName), title.ifBlank { if (alarm) label(sbn.packageName) else title }, text, if (call) "call" else if (alarm) "alarm" else kindOf(n), sbn.postTime / 1000)
         // Apps post the same one again for nothing (a new time, a progress bar): only a change counts.
         synchronized(said) {
             val what = listOf(title, text, shown.kind).hashCode()

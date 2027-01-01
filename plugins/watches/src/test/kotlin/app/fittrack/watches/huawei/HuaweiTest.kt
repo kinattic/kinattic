@@ -92,6 +92,16 @@ class HuaweiTest {
         assertEquals(0x0C, band.notes[1].int(2))
     }
 
+    @Test fun `an alarm rings as a call until it is stopped`() {
+        val band = FakeBand()
+        val phone = meet(band)
+        phone.notification(PhoneNotification(6, "com.sec.android.app.clockpackage", "Clock", "Alarm", "07:00", "alarm", t0))
+        assertEquals(1, band.notes[0].int(2))
+        assertEquals("Alarm", band.notes[0].list(0x84)!!.list(0x8C)!!.lists(0x8D).single().text(0x10))
+        phone.notificationGone(6)
+        assertEquals(0x0C, band.notes[1].int(2))
+    }
+
     /** The key as the band plugin that was part of the app saved it. */
     @Test fun `a band paired before knows us again`() {
         val band = FakeBand().also { it.bonds["A1B2C3"] = "00112233445566778899aabbccddeeff".unhex() }
