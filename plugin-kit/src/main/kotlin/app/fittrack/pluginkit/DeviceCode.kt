@@ -51,8 +51,13 @@ import javax.crypto.spec.SecretKeySpec
 @Serializable
 data class CodeSpec(
     val find: FindSpec,
-    /** The characteristics the code uses, by the names it gives them. */
-    val characteristics: Map<String, CharacteristicSpec>,
+    /** The characteristics the code uses, by the names it gives them. Empty for a device with [classic]. */
+    val characteristics: Map<String, CharacteristicSpec> = emptyMap(),
+    /**
+     * For a band or watch that talks over classic Bluetooth instead (api 14): the service of its serial port, a UUID or
+     * 4 hex digits such as "1101". Its code writes to and hears from the one connection as [SOCKET].
+     */
+    val classic: String? = null,
     /** Live values it sends to every workout: HEART_RATE, POWER, CADENCE, SPEED or STEPS (the device's total of the day). */
     val gives: List<String> = emptyList(),
     /** What its buttons do in a workout: POWER_UP, POWER_DOWN. */
@@ -91,6 +96,12 @@ data class ButtonSpec(val key: String, val label: String, val default: String = 
 
 @Serializable
 data class CharacteristicSpec(val service: String, val characteristic: String)
+
+/** The name under which the code of a device with [CodeSpec.classic] writes to and hears from its serial port. */
+const val SOCKET = "socket"
+
+/** The names the code can use for where it writes and what it hears. */
+val CodeSpec.channels: Set<String> get() = if (classic != null) setOf(SOCKET) else characteristics.keys
 
 @Serializable
 data class CodeTest(
@@ -430,7 +441,9 @@ class DeviceSession(
             val c = when (text(a, 0)) {
                 "CBC" -> Cipher.getInstance("AES/CBC/PKCS5Padding").apply { init(mode, key, IvParameterSpec(iv)) }
                 "GCM" -> Cipher.getInstance("AES/GCM/NoPadding").apply { init(mode, key, GCMParameterSpec(128, iv)) }
-                else -> throw oops("the modes are \"CBC\" and \"GCM\"")
+                // Counter mode, the counter starting at iv (16 bytes). Any length of data.
+                "CTR" -> Cipher.getInstance("AES/CTR/NoPadding").apply { init(mode, key, IvParameterSpec(iv)) }
+                else -> throw oops("the modes are \"CBC\", \"GCM\" and \"CTR\"")
             }
             c.doFinal(bytes(a.getOrNull(3)))
         }
@@ -560,7 +573,7 @@ class DeviceSession(
     }
 
     private fun oops(message: String) = Context.reportRuntimeError(message)
-    private fun at(a: Array<Any?>, i: Int) = text(a, i).also { if (it !in code.characteristics) throw oops("there is no characteristic \"$it\"") }
+    private fun at(a: Array<Any?>, i: Int) = text(a, i).also { if (it !in code.channels) throw oops("there is no characteristic \"$it\"") }
     private fun text(a: Array<Any?>, i: Int): String = (a.getOrNull(i) as? CharSequence)?.toString() ?: throw oops("argument ${i + 1} must be a text")
     private fun number(a: Array<Any?>, i: Int): Double = (a.getOrNull(i) as? Number)?.toDouble()?.takeIf { it.isFinite() } ?: throw oops("argument ${i + 1} must be a number")
 

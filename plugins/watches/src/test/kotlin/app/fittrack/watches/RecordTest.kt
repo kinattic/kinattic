@@ -10,7 +10,9 @@ import app.fittrack.shared.health.WatchStore
 import app.fittrack.watches.garmin.FakeWatch
 import app.fittrack.watches.huawei.Bands
 import app.fittrack.watches.huawei.FakeBand
+import app.fittrack.watches.xiaomi.FakeXiaomi
 import app.fittrack.watches.zepp.FakeZepp
+import app.fittrack.watches.xiaomi.Samples as XiaomiSamples
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
@@ -26,8 +28,8 @@ class RecordTest {
     @get:Rule val folder = TemporaryFolder()
     private val json = Json { encodeDefaults = false }
 
-    private fun talk(plugin: DevicePlugin, name: String, device: PretendDevice, missing: List<String> = emptyList(), remembered: Map<String, String> = emptyMap(), answers: List<String> = emptyList(), more: Phone.() -> Unit = {}): CodeTest {
-        val phone = Phone(plugin, device, WatchStore(folder.newFolder(), zone = { ZoneOffset.UTC }), memory = HashMap(remembered), has = { it !in missing }, recording = true, answers = ArrayDeque(answers))
+    private fun talk(plugin: DevicePlugin, name: String, device: PretendDevice, missing: List<String> = emptyList(), remembered: Map<String, String> = emptyMap(), answers: List<String> = emptyList(), packet: Int = 100, more: Phone.() -> Unit = {}): CodeTest {
+        val phone = Phone(plugin, device, WatchStore(folder.newFolder(), zone = { ZoneOffset.UTC }), memory = HashMap(remembered), packet = packet, has = { it !in missing }, recording = true, answers = ArrayDeque(answers))
         phone.connect(paired = remembered.isNotEmpty())
         phone.more()
         return CodeTest(name = name, missing = missing, remembered = remembered, steps = phone.steps.toList())
@@ -66,6 +68,20 @@ class RecordTest {
         )
     }
 
+    private var xiaomi: FakeXiaomi? = null
+
+    private fun xiaomi(p: DevicePlugin): List<CodeTest> {
+        val paired = mapOf("authKey" to FakeXiaomi.AUTH_KEY)
+        return listOf(
+            talk(p, "Takes the auth key and logs in", FakeXiaomi(), answers = listOf(FakeXiaomi.AUTH_KEY), packet = 512) { run(30_000) },
+            talk(p, "Copies a day, two nights and a match, then live heart rate", XiaomiSamples.full().also { xiaomi = it }, remembered = paired, packet = 512) {
+                run(30_000); sync(forMs = 120_000); wanted(Metric.HEART_RATE); xiaomi!!.beat(141); xiaomi!!.beat(0); run(100); wanted()
+            },
+            talk(p, "An older watch", FakeXiaomi(v2 = false), remembered = paired, packet = 512) { run(30_000) },
+            talk(p, "A key the watch does not know", FakeXiaomi(authKey = ByteArray(16)), remembered = paired, packet = 512) { run(30_000) },
+        )
+    }
+
     private fun record(folder: String, tests: List<CodeTest>) =
         File(Files.root, "plugins/watches/$folder/tests.json").writeText("[\n" + tests.joinToString(",\n") { json.encodeToString(CodeTest.serializer(), it) } + "\n]\n")
 
@@ -74,11 +90,12 @@ class RecordTest {
         record("garmin", garmin(Files.plugin("garmin-watch")))
         record("huawei", huawei(Files.plugin("huawei-band")))
         record("zepp", zepp(Files.plugin("amazfit-watch")))
+        record("xiaomi", xiaomi(Files.plugin("xiaomi-watch")))
     }
 
     @Test fun `the files keep every rule`() {
         assumeTrue(System.getProperty("recordWatchTests") != "true")
-        for (name in listOf("garmin-watch", "huawei-band", "amazfit-watch")) {
+        for (name in listOf("garmin-watch", "huawei-band", "amazfit-watch", "xiaomi-watch")) {
             val started = System.nanoTime()
             val report = PluginConformance.check(Files.plugin(name).pack)
             assertEquals(name, emptyList<String>(), report.failed.flatMap { c -> c.problems.map { "${c.id}: $it" } })

@@ -517,7 +517,7 @@ object PluginConformance {
         val loads = r.rule("code", tr("Its code follows the conversations its author wrote")) {
             if (c.find.services.isEmpty() && c.find.names.isEmpty() && c.find.manufacturer == null) add("\"find\" needs services, names or a manufacturer, to know the device when pairing")
             c.find.names.forEach { if (it.trim().length < 3) add("a name in \"find\" needs at least 3 characters") }
-            if (c.characteristics.isEmpty()) add("at least one characteristic is needed")
+            if (c.characteristics.isEmpty() && c.classic == null) add("at least one characteristic is needed")
             c.mtu?.let { if (it !in 23..517) add("mtu must be 23 to 517") }
             c.freshSeconds?.let { if (it !in 1..600) add("freshSeconds must be 1 to 600") }
             val longest = if (p.isWatch) MAX_WATCH_SCRIPT else MAX_SCRIPT

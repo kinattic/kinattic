@@ -90,7 +90,7 @@ class MarkdownTest {
                     PluginGuide.blocks(p.id, p.name, it, tag)
                 }
             }
-            assertEquals(setOf("plugin-soccer", "plugin-zwift-click-v2", "plugin-garmin-watch", "plugin-amazfit-watch", "plugin-huawei-band",
+            assertEquals(setOf("plugin-soccer", "plugin-zwift-click-v2", "plugin-garmin-watch", "plugin-amazfit-watch", "plugin-xiaomi-watch", "plugin-huawei-band",
                 "plugin-example-tennis", "plugin-example-thermometer", "plugin-example-scale", "plugin-example-paired-sensor"), parts.map { (it.first() as Block.Heading).anchor }.toSet())
             val plain = DocPage.parse("user-guide.md", folder.resolve("user-guide.md").readText())
             assertTrue("no plugin's own text in the app's guide", plain.blocks.filterIsInstance<Block.Heading>().none { "Zwift" in it.text })

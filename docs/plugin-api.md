@@ -632,7 +632,7 @@ from the standard Bluetooth Weight Scale service:
 
 | Field | Needed | Meaning |
 | --- | --- | --- |
-| `api` | yes | `3`, the version that brought `colors`, `6` for anything marked **(6)** below, `7` for anything marked **(7)**, `8` for anything marked **(8)**, `9` for anything marked **(9)**, `10` for anything marked **(10)**, `11` for anything marked **(11)**, `12` for anything marked **(12)**, or `13` for anything marked **(13)**. Take `13` for a new plugin |
+| `api` | yes | `3`, the version that brought `colors`, `6` for anything marked **(6)** below, `7` for anything marked **(7)**, `8` for anything marked **(8)**, `9` for anything marked **(9)**, `10` for anything marked **(10)**, `11` for anything marked **(11)**, `12` for anything marked **(12)**, `13` for anything marked **(13)**, or `14` for anything marked **(14)**. Take `14` for a new plugin |
 | `name`, `models` | `name` | The device, and which models work |
 | `marker` | yes, except for a controller **(7)** or a watch **(9)** | What it measures, see below. A device whose code has `controls` can go without, and then has no `effect`, `prompt`, Home card or tab |
 | `bluetooth` | one of these | How to read it over Bluetooth |
@@ -720,7 +720,8 @@ the talking and **translates what it learns into data every plugin understands**
 | Field | Needed | Meaning |
 | --- | --- | --- |
 | `find` | yes | Which devices are offered when pairing: with one of these `services`, or a name that starts with one of `names`. With `manufacturer` **(7)**, `{ "id": 2378, "startsWith": "0A" }`, it must also advertise data of that maker that begins this way. That can stand alone too |
-| `characteristics` | yes | Those the code uses, each under a name of your choice |
+| `characteristics` | yes, unless `classic` | Those the code uses, each under a name of your choice |
+| `classic` **(14)** | no | Only for a [watch](#bands-and-watches) that talks over classic Bluetooth instead of GATT: the service of its serial port, such as `"1101"`. The code then has no `characteristics` or `mtu`: it subscribes to, and writes to, the one channel `"socket"`, and bytes arrive in pieces of any size, so the script puts its frames together itself. Searching finds such watches among the devices the phone knows and with the phone's own Bluetooth search |
 | `gives` | no | The live values it sends with `device.sensor` |
 | `controls` **(7)** | no, and refused from `api` 12 | The [commands](#controllers-and-sport-actions) its buttons send with `device.press`: `POWER_UP`, `POWER_DOWN`, `PAUSE` **(8)** |
 | `buttons` **(11)** | no | Its buttons, up to 16: `{ "key": "Y", "label": "Y" }`. `key` (1 to 12 letters, digits, `+` or `-`) is its name in the code and in the links the sports keep, `label` what the person sees. `default`, one of the older commands, is a hint for the sports' first links. From `api` 12 a controller has `buttons` and no `controls` |
@@ -883,7 +884,7 @@ have 100,000 characters, and one call may do 200 things.
 | `device.person()` | `heightCm`, `weightKg`, `birthYear` and `male`, for a watch that works out energy or distance with them. `null` until the body profile is filled in |
 | `device.position(seconds)` | **(13)** The phone's newest position: `lat`, `lon`, `altitude` (or `null`), `accuracy` in meters and `time` in ms. Keeps the phone's GPS on for `seconds` more, at most 120, so a watch that starts its GPS gets a head start. `null` without permission, with location off or before a fix |
 | `device.clock(seconds)` | `offset`: seconds to add to universal time at that moment (now if left out); `changes`: when that is next different, or `null` |
-| `bytes.encrypt(mode, key, iv, packet)`, `bytes.decrypt(mode, key, iv, packet)` | AES as `"CBC"` (with PKCS padding) or `"GCM"` (with a tag of 16 bytes) |
+| `bytes.encrypt(mode, key, iv, packet)`, `bytes.decrypt(mode, key, iv, packet)` | AES as `"CBC"` (with PKCS padding), `"GCM"` (with a tag of 16 bytes) or `"CTR"` **(14)** (counter mode, `iv` is the first counter) |
 | `bytes.pbkdf2(text, salt, rounds)` | A key of 32 bytes from a text, with SHA-256 and up to 10,000 rounds |
 | `bytes.crc16(kind, packet, start)` | Checksum of the kind `"arc"` or `"xmodem"`. `start` goes on from an earlier one |
 | `bytes.double(number)` | **(13)** 8 bytes, most significant first |
@@ -1108,8 +1109,8 @@ content** says why. What it recorded stays.
 
 ## Limits
 
-- Code only speaks Bluetooth Low Energy. A device that needs its maker's cloud, a
-  cable or classic Bluetooth can't be a plugin.
+- Code speaks Bluetooth Low Energy, and a band or watch also classic Bluetooth (`classic`, **(14)**). A device
+  that needs its maker's cloud, a cable, or classic Bluetooth without being a watch can't be a plugin.
 - Controlling a device during a workout, as the app does with smart trainers,
   still takes a built-in Kotlin plugin (`SourcePlugin` in `plugin-api`). Buttons that ask a workout for
   something don't: see `controls`.

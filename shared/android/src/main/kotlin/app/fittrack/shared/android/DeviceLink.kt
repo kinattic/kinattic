@@ -63,14 +63,14 @@ class DeviceLink(
     private val onDisconnected: () -> Unit = {},
     /** How long to wait before the first, second... new attempt; the last one for all that follow. */
     private val retryMs: LongArray = BACKOFF_MS,
-) {
+) : KeptLink {
     private val _status = MutableStateFlow(LinkStatus(address, name, roles, LinkStatus.State.CONNECTING))
-    val status: StateFlow<LinkStatus> = _status.asStateFlow()
+    override val status: StateFlow<LinkStatus> = _status.asStateFlow()
 
     private var job: Job? = null
     @Volatile private var gatt: GattClient? = null
 
-    fun start() {
+    override fun start() {
         if (job?.isActive == true) return
         log("$name: connecting")
         job = scope.launch {
@@ -140,7 +140,7 @@ class DeviceLink(
         return GattClient(context, address).also { gatt = it; it.connect(heard = heard) }
     }
 
-    fun stop() {
+    override fun stop() {
         job?.cancel()
         job = null
         gatt?.disconnect()

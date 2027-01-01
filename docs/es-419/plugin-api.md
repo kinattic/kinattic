@@ -636,7 +636,7 @@ del servicio estándar Bluetooth Weight Scale:
 
 | Campo | ¿Obligatorio? | Significado |
 | --- | --- | --- |
-| `api` | sí | `3`, la versión que trajo `colors`, `6` para todo lo marcado con **(6)** abajo, `7` para todo lo marcado con **(7)**, `8` para todo lo marcado con **(8)**, `9` para todo lo marcado con **(9)**, `10` para todo lo marcado con **(10)**, `11` para todo lo marcado con **(11)**, `12` para todo lo marcado con **(12)**, o `13` para todo lo marcado con **(13)**. Usa `13` para un plugin nuevo |
+| `api` | sí | `3`, la versión que trajo `colors`, `6` para todo lo marcado con **(6)** abajo, `7` para todo lo marcado con **(7)**, `8` para todo lo marcado con **(8)**, `9` para todo lo marcado con **(9)**, `10` para todo lo marcado con **(10)**, `11` para todo lo marcado con **(11)**, `12` para todo lo marcado con **(12)**, `13` para todo lo marcado con **(13)**, o `14` para todo lo marcado con **(14)**. Usa `14` para un plugin nuevo |
 | `name`, `models` | `name` | El dispositivo, y qué modelos funcionan |
 | `marker` | sí, salvo en un control **(7)** o un reloj **(9)** | Qué mide, ver abajo. Un dispositivo cuyo código tiene `controls` puede ir sin él, y entonces no tiene `effect`, `prompt`, tarjeta de Inicio ni pestaña |
 | `bluetooth` | uno de estos | Cómo leerlo por Bluetooth |
@@ -724,7 +724,8 @@ la conversación y **traduce lo que averigua a datos que todos los plugins entie
 | Campo | ¿Obligatorio? | Significado |
 | --- | --- | --- |
 | `find` | sí | Qué dispositivos se ofrecen al vincular: con uno de estos `services`, o un nombre que empiece con uno de `names`. Con `manufacturer` **(7)**, `{ "id": 2378, "startsWith": "0A" }`, también debe anunciar datos de ese fabricante que empiecen así. Eso también puede ir solo |
-| `characteristics` | sí | Las que usa el código, cada una con un nombre a tu elección |
+| `characteristics` | sí, salvo con `classic` | Las que usa el código, cada una con un nombre a tu elección |
+| `classic` **(14)** | no | Solo para un [reloj](#pulseras-y-relojes) que se comunica por Bluetooth clásico en lugar de GATT: el servicio de su puerto serie, como `"1101"`. El código entonces no tiene `characteristics` ni `mtu`: se suscribe y escribe al único canal `"socket"`, y los bytes llegan en trozos de cualquier tamaño, así que el script arma sus tramas él mismo. La búsqueda encuentra estos relojes entre los dispositivos que el teléfono conoce y con la búsqueda Bluetooth del propio teléfono |
 | `gives` | no | Los valores en vivo que envía con `device.sensor` |
 | `controls` **(7)** | no, y se rechaza desde `api` 12 | Los [comandos](#controles-y-acciones-de-los-deportes) que sus botones envían con `device.press`: `POWER_UP`, `POWER_DOWN`, `PAUSE` **(8)** |
 | `buttons` **(11)** | no | Sus botones, hasta 16: `{ "key": "Y", "label": "Y" }`. `key` (de 1 a 12 letras, dígitos, `+` o `-`) es su nombre en el código y en las uniones que guardan los deportes, `label` lo que ve la persona. `default`, uno de los comandos antiguos, es una pista para las primeras uniones de los deportes. Desde `api` 12 un control tiene `buttons` y no `controls` |
@@ -886,7 +887,7 @@ más amplios: el programa puede tener 100,000 caracteres y una llamada puede hac
 | `device.person()` | `heightCm`, `weightKg`, `birthYear` y `male`, para un reloj que calcula con ellos la energía o la distancia. `null` hasta que se llene el perfil corporal |
 | `device.position(seconds)` | **(13)** La posición más reciente del teléfono: `lat`, `lon`, `altitude` (o `null`), `accuracy` en metros y `time` en ms. Mantiene el GPS del teléfono encendido `seconds` más, como mucho 120, para que un reloj que enciende su GPS lo encuentre antes. `null` sin permiso, con la ubicación apagada o antes de tener posición |
 | `device.clock(seconds)` | `offset`: segundos que se suman a la hora universal en ese momento (ahora, si se omite); `changes`: cuándo cambia la próxima vez, o `null` |
-| `bytes.encrypt(mode, key, iv, packet)`, `bytes.decrypt(mode, key, iv, packet)` | AES como `"CBC"` (con relleno PKCS) o `"GCM"` (con etiqueta de 16 bytes) |
+| `bytes.encrypt(mode, key, iv, packet)`, `bytes.decrypt(mode, key, iv, packet)` | AES como `"CBC"` (con relleno PKCS), `"GCM"` (con etiqueta de 16 bytes) o `"CTR"` **(14)** (modo contador, `iv` es el primer contador) |
 | `bytes.pbkdf2(text, salt, rounds)` | Una clave de 32 bytes a partir de un texto, con SHA-256 y hasta 10,000 vueltas |
 | `bytes.crc16(kind, packet, start)` | Suma de verificación del tipo `"arc"` o `"xmodem"`. `start` continúa una anterior |
 | `bytes.double(number)` | **(13)** 8 bytes, el más significativo primero |
@@ -1113,8 +1114,8 @@ contenido** dice por qué. Lo que registró se conserva.
 
 ## Límites
 
-- El código solo habla Bluetooth de baja energía. Un dispositivo que necesita la nube de su fabricante, un
-  cable o Bluetooth clásico no puede ser un plugin.
+- El código habla Bluetooth de baja energía, y una pulsera o reloj también Bluetooth clásico (`classic`, **(14)**).
+  Un dispositivo que necesita la nube de su fabricante, un cable, o Bluetooth clásico sin ser un reloj no puede ser un plugin.
 - Controlar un dispositivo durante un entrenamiento, como hace la app con los rodillos inteligentes,
   todavía requiere un plugin integrado en Kotlin (`SourcePlugin` en `plugin-api`). Los botones que le
   piden algo a un entrenamiento, no: ver `controls`.

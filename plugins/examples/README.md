@@ -11,6 +11,7 @@
 | [garmin-watch.fittrack](garmin-watch.fittrack) | Watch | Garmin watches and Edge bike computers: workouts with their GPS route, steps, heart rate, sleep, stress and more, and live heart rate. Built from `plugins/watches`, AGPL-3.0. Not tried on a real watch yet |
 | [huawei-band.fittrack](huawei-band.fittrack) | Watch | The Huawei Band 4 Pro and bands with the same pairing, without Huawei Health or Gadgetbridge. Built from `plugins/watches`, AGPL-3.0 |
 | [amazfit-watch.fittrack](amazfit-watch.fittrack) | Watch | Amazfit watches with Zepp OS (such as the Active Max), with the watch's auth key: steps, heart rate, sleep stages, stress, blood oxygen, workouts with their GPS route, and live heart rate. Built from `plugins/watches`, AGPL-3.0. Not tried on a real watch yet |
+| [xiaomi-watch.fittrack](xiaomi-watch.fittrack) | Watch | Xiaomi watches on classic Bluetooth (such as the Watch S5), with the watch's auth key: steps, heart rate, sleep stages, stress, blood oxygen, resting heart rate, workouts with their GPS route, and live heart rate. Needs plugin API 14. Built from `plugins/watches`, AGPL-3.0. Not tried on a real watch yet |
 
 None of them is installed by default. Install one by opening it on the phone, or copy it to start your own. Change the
 `id`, then check it. Each brings its own user guide, which every plugin from `api` 8 on needs. The watches and

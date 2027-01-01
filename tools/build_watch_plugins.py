@@ -17,7 +17,7 @@ import sys
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 SOURCE = os.path.join(ROOT, "plugins", "watches")
-NAMES = {"garmin": "garmin-watch", "huawei": "huawei-band", "zepp": "amazfit-watch"}
+NAMES = {"garmin": "garmin-watch", "huawei": "huawei-band", "zepp": "amazfit-watch", "xiaomi": "xiaomi-watch"}
 
 
 def read(*path):

@@ -24,7 +24,7 @@ object PluginSections {
     val all = setOf(SPORTS, DEVICES)
 
     /** The newest version of the plugin API this app understands ("api" in the file). */
-    const val API = 13
+    const val API = 14
 
     /** The first version with code for devices and live tracking. */
     const val API_CODE = 2
@@ -61,6 +61,9 @@ object PluginSections {
 
     /** The first version in which the code of a band or watch can have the phone's position, to give the device a head start. */
     const val API_POSITION = 13
+
+    /** The first version in which the code of a band or watch can talk over classic Bluetooth, through a serial port ([CodeSpec.classic]). */
+    const val API_CLASSIC = 14
 }
 
 /** True for a file that holds a plugin, good or bad, rather than workouts, foods and so on. */

@@ -69,7 +69,11 @@ class DevicePlugin(val pack: ContentPack, val spec: DeviceSpec) : InstalledDevic
     val findMaker: Pair<Int, ByteArray>? = spec.code?.find?.manufacturer?.let { it.id to bytes(it.startsWith) }
 
     /** Where the names used by the code are on the device. */
-    val characteristics: Map<String, Pair<UUID, UUID>> = spec.code?.characteristics.orEmpty().mapValues { (_, c) -> uuid(c.service) to uuid(c.characteristic) }
+    val characteristics: Map<String, Pair<UUID, UUID>> = spec.code?.classic?.let { mapOf(SOCKET to (uuid(it) to uuid(it))) }
+        ?: spec.code?.characteristics.orEmpty().mapValues { (_, c) -> uuid(c.service) to uuid(c.characteristic) }
+
+    /** The service of the serial port of a band or watch that talks over classic Bluetooth, see [CodeSpec.classic]. */
+    val classic: UUID? = spec.code?.classic?.let(::uuid)
 
     /** Live values its code gives to every workout. */
     val gives: Set<Metric> = spec.code?.gives.orEmpty().map { g ->
@@ -141,6 +145,11 @@ class DevicePlugin(val pack: ContentPack, val spec: DeviceSpec) : InstalledDevic
             require(spec.api >= PluginSections.API_WATCH) { "watch needs \"api\": ${PluginSections.API_WATCH}" }
             require(spec.code != null) { "\"watch\" needs \"code\"" }
             require(spec.marker == null && spec.prompt == null && spec.effect == null) { "a \"watch\" fills the app's own days, nights and workouts: leave out \"marker\", \"prompt\" and \"effect\"" }
+        }
+        spec.code?.classic?.let {
+            require(spec.api >= PluginSections.API_CLASSIC) { "classic needs \"api\": ${PluginSections.API_CLASSIC}" }
+            require(isWatch) { "classic Bluetooth is for a band or watch (\"watch\")" }
+            require(spec.code!!.characteristics.isEmpty() && spec.code!!.mtu == null) { "a device with \"classic\" has no \"characteristics\" or \"mtu\": its code uses \"$SOCKET\"" }
         }
         if (spec.api >= PluginSections.API_EVENTS) require(spec.code?.controls.isNullOrEmpty()) { "from \"api\": ${PluginSections.API_EVENTS} a controller names its \"buttons\" and the sports choose what they do: leave out \"controls\"" }
         if (buttons.isNotEmpty()) {

@@ -35,7 +35,7 @@ class PluginKitTest {
     // Every example, and every whole file in the docs, must be installable.
 
     @Test fun `examples conform without advice`() {
-        assertEquals(setOf("tennis", "soccer", "thermometer", "renpho-scale", "paired-sensor", "zwift-click", "garmin-watch", "huawei-band", "amazfit-watch"), examples.keys)
+        assertEquals(setOf("tennis", "soccer", "thermometer", "renpho-scale", "paired-sensor", "zwift-click", "garmin-watch", "huawei-band", "amazfit-watch", "xiaomi-watch"), examples.keys)
         examples.forEach { (name, text) ->
             val r = PluginConformance.check(ContentPack.parse(text))
             assertEquals(name, emptyList<Check>(), r.failed)
@@ -134,6 +134,13 @@ class PluginKitTest {
         val failed = PluginConformance.check(pack).failed
         assertTrue("$rule should fail for ${changes.toList()}, failed: $failed", failed.any { it.id == rule })
         assertThrows(ContentException::class.java) { PluginConformance.require(pack) }
+    }
+
+    @Test fun `classic Bluetooth only for watches of api 14`() {
+        val xiaomi = examples.getValue("xiaomi-watch")
+        assertEquals(java.util.UUID.fromString("00001101-0000-1000-8000-00805f9b34fb"), device(xiaomi).let { it as DevicePlugin }.classic)
+        fails("readable", xiaomi, "\"api\": 14," to "\"api\": 13,")
+        fails("readable", xiaomi, "\"classic\": \"1101\"," to "\"classic\": \"1101\", \"mtu\": 247,")
     }
 
     @Test fun `file rules refuse`() {

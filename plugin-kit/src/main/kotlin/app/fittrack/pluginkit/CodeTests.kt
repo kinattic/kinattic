@@ -58,7 +58,7 @@ internal object CodeTests {
                 if (step.on !in eventNames) return "$at: \"on\" must be ${eventNames.joinToString()}"
                 if (waiting.isNotEmpty()) return "$at: before this, the code also did: ${waiting.joinToString { say(it) }}"
                 val bytes = step.hex?.let(DevicePlugin::bytes) ?: ByteArray(0)
-                if (step.on in setOf("notify", "read") && step.at !in p.spec.code!!.characteristics) return "$at: \"at\" must name a characteristic"
+                if (step.on in setOf("notify", "read") && step.at !in p.spec.code!!.channels) return "$at: \"at\" must name a characteristic"
                 if (step.on == "wanted" && wanted(step).any { it !in p.gives.map { g -> g.name } + p.controls.map { c -> c.name } }) return "$at: \"text\" can only have what is in \"gives\" or \"controls\", or nothing"
                 // A button sends what the person chose for it, as in the app, or nothing.
                 waiting += happen(s, step, bytes, clock).mapNotNull { a -> if (a is DeviceAction.Button && p.spec.api < PluginSections.API_EVENTS) p.command(a.key, test.buttons)?.let(DeviceAction::Press) else a }
@@ -148,7 +148,7 @@ internal object CodeTests {
     /** Plays each test's events with damaged packets, and random ones after a connection. Same rubbish every time. */
     fun rubbish(p: DevicePlugin): String? {
         val random = Random(1)
-        val names = p.spec.code!!.characteristics.keys.toList()
+        val names = p.spec.code!!.channels.toList()
         fun attempt(what: String, body: () -> Unit): String? = try { body(); null } catch (e: CodeException) { "$what: ${e.message}" }
         for (test in p.spec.code!!.tests) for (round in 0 until 20) {
             val clock = Clock(p.isWatch)

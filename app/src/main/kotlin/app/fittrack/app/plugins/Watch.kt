@@ -29,7 +29,9 @@ import app.fittrack.plugin.RecordingSource
 import app.fittrack.shared.android.BlePermissions
 import app.fittrack.shared.android.BleScanner
 import app.fittrack.shared.android.DeviceLink
-import app.fittrack.shared.android.GattClient
+import app.fittrack.shared.android.KeptLink
+import app.fittrack.shared.android.SerialClient
+import app.fittrack.shared.android.SerialLink
 import app.fittrack.shared.android.LinkStatus
 import app.fittrack.shared.android.ScannedDevice
 import app.fittrack.shared.fit.FitReadings
@@ -56,6 +58,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -165,7 +168,7 @@ class Watch(
 
     /** Changes to the link, one after the other. */
     private val lock = Mutex()
-    private var link: DeviceLink? = null
+    private var link: KeptLink? = null
     private var linkJob: Job? = null
     private var talk: Job? = null
     private var conversation: DeviceConversation? = null
@@ -296,7 +299,10 @@ class Watch(
                 _found.value = held.map { (d, on) -> NearbyWatch(d, displayName(d), on) }
                 withTimeoutOrNull(searchMs) {
                     // Other people's devices are only counted.
-                    scanner.scanServices(device.findServices, device.findNames, device.findMaker) { heard.add(it.device.address) }.collect { list ->
+                    // A watch on classic Bluetooth is found by the phone's own search, not by what it advertises.
+                    val nearby = if (device.classic != null) SerialClient.discover(context, device.findNames).onEach { l -> l.forEach { heard.add(it.address) } }
+                        else scanner.scanServices(device.findServices, device.findNames, device.findMaker) { heard.add(it.device.address) }
+                    nearby.collect { list ->
                         list.filter { d -> _found.value.none { it.device.address == d.address } }.forEach { log("search: found ${displayName(it)} at ${it.rssi} dBm") }
                         // What advertises is free, whatever the phone thinks.
                         _found.value = list.map { NearbyWatch(it, displayName(it), false) } + _found.value.filter { f -> list.none { it.address == f.device.address } }
@@ -363,9 +369,19 @@ class Watch(
 
     private fun startLink(paired: PairedWatch) {
         _state.update { it.copy(link = WatchState.Link.CONNECTING) }
-        val l = DeviceLink(
+        val classic = device.classic
+        val l = if (classic != null) SerialLink(
+            context, paired.address, paired.name, classic, scope, log,
+            setUp = { port -> converse(paired, SerialRadio(port), { true }, SERIAL_PACKET, port::disconnect) },
+            onData = { conversation?.notified(classic, it) },
+            onConnected = ::connected,
+            onDisconnected = ::disconnected,
+        ) else DeviceLink(
             context, paired.address, paired.name, emptySet(), scope, log,
-            setUp = { gatt -> converse(gatt, paired) },
+            setUp = { gatt ->
+                device.spec.code?.mtu?.let { gatt.requestMtu(it) }
+                converse(paired, GattRadio(gatt), { n -> device.characteristics.getValue(n).let { (s, c) -> gatt.has(s, c) } }, gatt.maxWrite, gatt::disconnect)
+            },
             onNotification = { conversation?.notified(it.characteristic, it.value) },
             onConnected = ::connected,
             onDisconnected = ::disconnected,
@@ -391,16 +407,15 @@ class Watch(
     }
 
     /** Starts the plugin's code on a new connection and waits until the watch has let us in. */
-    private suspend fun converse(gatt: GattClient, paired: PairedWatch) {
+    private suspend fun converse(paired: PairedWatch, radio: DeviceRadio, has: (String) -> Boolean, packetSize: Int, drop: () -> Unit) {
         disconnected()
         val plugin = device
         try {
-            plugin.spec.code?.mtu?.let { gatt.requestMtu(it) }
             val memory = DeviceMemory.decode(settings.getString(KEY_MEMORY))
             val session = try {
-                plugin.session(memory, { n -> plugin.characteristics.getValue(n).let { (s, c) -> gatt.has(s, c) } }, Phone(paired.address, gatt.maxWrite), log)
+                plugin.session(memory, has, Phone(paired.address, packetSize), log)
             } catch (e: CodeException) { throw DeviceRefused(tr("The plugin's code has an error: {0}", e.message)) }
-            val c = DeviceConversation(plugin, GattRadio(gatt), session, paired = settings.getString(KEY_LET_IN) != null, object : DeviceConversation.Listener {
+            val c = DeviceConversation(plugin, radio, session, paired = settings.getString(KEY_LET_IN) != null, object : DeviceConversation.Listener {
                 override fun reading(value: Double) = Unit
                 override fun sensor(metric: Metric, value: Double) = measured(paired, metric, value)
                 override fun press(control: WorkoutControl) = Unit
@@ -414,7 +429,7 @@ class Watch(
             talk = scope.launch {
                 try { c.run() } catch (e: CancellationException) { throw e } catch (e: DeviceRefused) { refuse(e) } catch (e: Exception) {
                     log("connection given up: ${e.message}")
-                    gatt.disconnect() // the link connects again
+                    drop() // the link connects again
                 }
             }
             withTimeout(READY_MS) { c.awaitReady() }
@@ -712,6 +727,8 @@ class Watch(
         private const val KEY_OLDEST = "oldestNew"
 
         private val SERIAL = Regex("-[0-9A-Fa-f]{2,4}$")
+        /** What the code may write at once on classic Bluetooth, which has no packets of its own size. */
+        private const val SERIAL_PACKET = 512
         private const val DAY_MS = 86_400_000L
         private const val KEEP_DAYS = 120L
         private const val MIN_INTERVAL_MS = 10 * 60_000L

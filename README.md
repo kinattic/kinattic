@@ -179,9 +179,10 @@ apart in [What keeps plugins apart](docs/plugin-api.md#what-keeps-plugins-apart)
   (skipping weigh-ins the scale plugin already saved). Each sync is idempotent: ids
   are `<source>-<kind>-<key>~<stamp>`, changed values retract the old record, and
   deletes at the source carry over within the span read. Unit tested.
-- `plugins/watches` — the sources of three plugins that people install from a file and that are not part of the
+- `plugins/watches` — the sources of four plugins that people install from a file and that are not part of the
   app: `plugins/examples/garmin-watch.fittrack` (Garmin watches and Edge bike computers),
-  `huawei-band.fittrack` and `amazfit-watch.fittrack` (Amazfit watches with Zepp OS; not yet tried on a real one). `script.js` (with `common.js`) does the talking, `plugin.json` and `guide.*.md` are the rest
+  `huawei-band.fittrack`, `amazfit-watch.fittrack` (Amazfit watches with Zepp OS) and `xiaomi-watch.fittrack` (Xiaomi
+  watches on classic Bluetooth, such as the Watch S5); the last two not yet tried on a real one). `script.js` (with `common.js`) does the talking, `plugin.json` and `guide.*.md` are the rest
   of the file, and `python3 tools/build_watch_plugins.py` puts it together. Ported from Gadgetbridge, **AGPL-3.0**, see
   `plugins/watches/NOTICE.md`. Tested against simulated watches and a band.
   In the app, `plugins/Watch.kt` keeps a paired watch connected while the app is open or a workout runs, syncs it and

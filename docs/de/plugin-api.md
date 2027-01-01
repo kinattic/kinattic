@@ -637,7 +637,7 @@ vom Standard-Bluetooth-Dienst Weight Scale kommen:
 
 | Feld | Nötig | Bedeutung |
 | --- | --- | --- |
-| `api` | ja | `3`, die Version, die `colors` gebracht hat, `6` für alles, was unten mit **(6)** markiert ist, `7` für alles mit **(7)**, `8` für alles mit **(8)**, `9` für alles mit **(9)**, `10` für alles mit **(10)**, `11` für alles mit **(11)**, `12` für alles mit **(12)** oder `13` für alles mit **(13)**. Nimm `13` für ein neues Plugin |
+| `api` | ja | `3`, die Version, die `colors` gebracht hat, `6` für alles, was unten mit **(6)** markiert ist, `7` für alles mit **(7)**, `8` für alles mit **(8)**, `9` für alles mit **(9)**, `10` für alles mit **(10)**, `11` für alles mit **(11)**, `12` für alles mit **(12)**, `13` für alles mit **(13)** oder `14` für alles mit **(14)**. Nimm `14` für ein neues Plugin |
 | `name`, `models` | `name` | Das Gerät, und welche Modelle funktionieren |
 | `marker` | ja, außer bei einem Controller **(7)** oder einer Uhr **(9)** | Was es misst, siehe unten. Ein Gerät, dessen Code `controls` hat, kommt ohne aus und hat dann weder `effect` und `prompt` noch eine Karte auf Start oder einen Tab |
 | `bluetooth` | eines davon | Wie es über Bluetooth gelesen wird |
@@ -724,7 +724,8 @@ in Daten übersetzt, die jedes Plugin versteht**:
 | Feld | Nötig | Bedeutung |
 | --- | --- | --- |
 | `find` | ja | Welche Geräte beim Koppeln angeboten werden: solche mit einem dieser `services` oder mit einem Namen, der mit einem der `names` beginnt. Mit `manufacturer` **(7)**, `{ "id": 2378, "startsWith": "0A" }`, muss es außerdem Daten dieses Herstellers senden, die so beginnen. Das geht auch allein |
-| `characteristics` | ja | Die, die der Code nutzt, jede unter einem Namen deiner Wahl |
+| `characteristics` | ja, außer mit `classic` | Die, die der Code nutzt, jede unter einem Namen deiner Wahl |
+| `classic` **(14)** | nein | Nur für eine [Uhr](#bänder-und-uhren), die über klassisches Bluetooth statt GATT spricht: der Dienst ihrer seriellen Schnittstelle, etwa `"1101"`. Der Code hat dann keine `characteristics` und kein `mtu`: Er abonniert und beschreibt den einen Kanal `"socket"`, und die Bytes kommen in Stücken beliebiger Größe, also setzt das Skript seine Rahmen selbst zusammen. Die Suche findet solche Uhren unter den Geräten, die das Telefon kennt, und mit der Bluetooth-Suche des Telefons |
 | `gives` | nein | Die Live-Werte, die er mit `device.sensor` sendet |
 | `controls` **(7)** | nein, und ab `api` 12 abgelehnt | Die [Befehle](#controller-und-aktionen-der-sportarten), die seine Tasten mit `device.press` senden: `POWER_UP`, `POWER_DOWN`, `PAUSE` **(8)** |
 | `buttons` **(11)** | nein | Seine Tasten, bis zu 16: `{ "key": "Y", "label": "Y" }`. `key` (1 bis 12 Buchstaben, Ziffern, `+` oder `-`) ist ihr Name im Code und in den Verbindungen, die die Sportarten speichern, `label` das, was die Person sieht. `default`, einer der älteren Befehle, ist ein Hinweis für die ersten Verbindungen der Sportarten. Ab `api` 12 hat ein Controller `buttons` und kein `controls` |
@@ -887,7 +888,7 @@ darf 100.000 Zeichen haben, und ein Aufruf darf 200 Dinge tun.
 | `device.person()` | `heightCm`, `weightKg`, `birthYear` und `male`, für eine Uhr, die damit Energie oder Strecke berechnet. `null`, bis das Körperprofil ausgefüllt ist |
 | `device.position(seconds)` | **(13)** Die neueste Position des Handys: `lat`, `lon`, `altitude` (oder `null`), `accuracy` in Metern und `time` in ms. Hält das GPS des Handys noch `seconds` länger an, höchstens 120, damit eine Uhr, die ihr GPS startet, schneller eine Position findet. `null` ohne Berechtigung, bei ausgeschaltetem Standort oder vor der ersten Position |
 | `device.clock(seconds)` | `offset`: Sekunden, die man zu dieser Zeit zur Weltzeit zählt (jetzt, wenn sie fehlt); `changes`: wann sich das als Nächstes ändert, oder `null` |
-| `bytes.encrypt(mode, key, iv, packet)`, `bytes.decrypt(mode, key, iv, packet)` | AES als `"CBC"` (mit PKCS-Auffüllung) oder `"GCM"` (mit 16 Bytes Prüfwert) |
+| `bytes.encrypt(mode, key, iv, packet)`, `bytes.decrypt(mode, key, iv, packet)` | AES als `"CBC"` (mit PKCS-Auffüllung), `"GCM"` (mit 16 Bytes Prüfwert) oder `"CTR"` **(14)** (Zählermodus, `iv` ist der erste Zähler) |
 | `bytes.pbkdf2(text, salt, rounds)` | Ein Schlüssel von 32 Bytes aus einem Text, mit SHA-256 und bis zu 10.000 Runden |
 | `bytes.crc16(kind, packet, start)` | Prüfsumme der Art `"arc"` oder `"xmodem"`. `start` setzt eine frühere fort |
 | `bytes.double(number)` | **(13)** 8 Bytes, das höchstwertige zuerst |
@@ -1115,8 +1116,8 @@ Inhalte** sagt, warum. Was es aufgezeichnet hat, bleibt.
 
 ## Grenzen
 
-- Code spricht nur Bluetooth Low Energy. Ein Gerät, das die Cloud seines Herstellers, ein Kabel oder
-  klassisches Bluetooth braucht, kann kein Plugin sein.
+- Code spricht Bluetooth Low Energy, ein Band oder eine Uhr auch klassisches Bluetooth (`classic`, **(14)**). Ein
+  Gerät, das die Cloud seines Herstellers, ein Kabel oder klassisches Bluetooth braucht, ohne Uhr zu sein, kann kein Plugin sein.
 - Ein Gerät während eines Trainings zu steuern, wie es die App mit Smart-Trainern macht, geht weiterhin
   nur mit einem eingebauten Kotlin-Plugin (`SourcePlugin` in `plugin-api`). Tasten, die ein Training um etwas
   bitten, brauchen das nicht: siehe `controls`.

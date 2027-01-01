@@ -21,7 +21,7 @@ KinAttic is not a medical device. What it measures and works out are estimates, 
 
 | Project | What KinAttic has of it | License |
 | --- | --- | --- |
-| [Gadgetbridge](https://gadgetbridge.org), Copyright (C) 2017-2026 Andreas Shimokawa, Carsten Pfeiffer, Daniele Gobbetti, José Rebelo, Thomas Kuehne, Damien Gaignon, Martin.JM, Me7c7, Vitalii Tomin and other contributors | How FIT files are read (in the app), and how Garmin watches, Huawei bands and Amazfit (Zepp OS) watches talk (in their plugin files). Rewritten and changed for KinAttic in December 2026 | AGPL-3.0-or-later |
+| [Gadgetbridge](https://gadgetbridge.org), Copyright (C) 2017-2026 Andreas Shimokawa, Carsten Pfeiffer, Daniele Gobbetti, José Rebelo, Thomas Kuehne, Damien Gaignon, Martin.JM, Me7c7, Vitalii Tomin and other contributors | How FIT files are read (in the app), and how Garmin watches, Huawei bands, Amazfit (Zepp OS) and Xiaomi watches talk (in their plugin files). Rewritten and changed for KinAttic in December 2026 | AGPL-3.0-or-later |
 | [JoyoFit](https://github.com/dzulfikar08/joyofit), Copyright (C) 2026 dzulfikar08 | How the live heart rate of a Huawei band is switched on (in its plugin file), written anew | AGPL-3.0-or-later |
 | [renpho-escs20m](https://github.com/ronnnnnnnnnnnnn/renpho-escs20m), Copyright (c) 2026 Ron | How Renpho scales talk, the body fat formula and recorded packets for the tests | [MIT](license-texts.md#renpho-escs20m) |
 
@@ -78,5 +78,5 @@ their terms, also when you share it.
 
 ## Names
 
-Zwift, Garmin, Huawei, Honor, Amazfit, Zepp, Renpho, TRX, Samsung, Galaxy, Android, Health Connect and other product names belong to their
+Zwift, Garmin, Huawei, Honor, Amazfit, Zepp, Xiaomi, Renpho, TRX, Samsung, Galaxy, Android, Health Connect and other product names belong to their
 owners. KinAttic is not made, endorsed or supported by any of them. The names only say what KinAttic works with.
