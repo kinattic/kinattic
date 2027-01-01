@@ -76,11 +76,11 @@ class RecordTest {
             talk(p, "Copies a night, a day and a match, then live heart rate", app.fittrack.watches.zepp.Samples.full().also { zepp = it }, remembered = paired) {
                 run(30_000); sync(forMs = 120_000); wanted(Metric.HEART_RATE); zepp!!.beat(141); zepp!!.beat(255); run(25_000); wanted()
             },
-            talk(p, "Shows a message and a call", FakeZepp(), remembered = paired) { run(30_000); notifications() },
-            talk(p, "A key the watch does not know", FakeZepp(authKey = ByteArray(16)), remembered = paired) { run(30_000) },
-            talk(p, "Installs its app, shows a workout and takes a tap", FakeZepp(hasApp = false, appChunk = 4096).also { zepp = it }, remembered = paired - "appVersion") {
-                run(30_000); zepp!!.openApp(); run(100); workout(ZeppSamples.workout); zepp!!.tap("next_step"); run(100); workout(null)
+            // Installing the app is ZeppTest's: each connection here is played many times over when the file is checked.
+            talk(p, "Shows a message, a call and a workout on its app", FakeZepp().also { zepp = it }, remembered = paired) {
+                run(30_000); notifications(); zepp!!.openApp(); run(100); workout(ZeppSamples.workout); zepp!!.tap("next_step"); run(100); workout(null)
             },
+            talk(p, "A key the watch does not know", FakeZepp(authKey = ByteArray(16)), remembered = paired) { run(30_000) },
         )
     }
 
