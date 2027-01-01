@@ -300,7 +300,7 @@ class DeviceSession(
             scope = it.initSafeStandardObjects(null, false)
             tame()
             install(it)
-            it.evaluateString(scope, code.script.joinToString("\n"), "script", 1, null)
+            compiled(it, code.script.joinToString("\n")).exec(it, scope)
         }
         if (out.isNotEmpty()) throw CodeException("the script does something before anything happened; put it in onConnect")
         if (!has("onConnect")) throw CodeException("the script needs function onConnect()")
@@ -745,6 +745,17 @@ class DeviceSession(
         const val MAX_SHOWN = 12
         /** The name under which the code reads the watch's own app. */
         const val APP_FILE = "app"
+
+        /**
+         * Scripts already turned into the interpreter's own code, by their text. Every connection starts a new session, and
+         * checking a plugin starts many: compiling a long script each time would take most of the time.
+         */
+        private val scripts = object : LinkedHashMap<String, org.mozilla.javascript.Script>(8, 0.75f, true) {
+            override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, org.mozilla.javascript.Script>) = size > 8
+        }
+
+        private fun compiled(cx: Context, source: String): org.mozilla.javascript.Script =
+            synchronized(scripts) { scripts[source] } ?: cx.compileString(source, "script", 1, null).also { synchronized(scripts) { scripts[source] = it } }
 
         /** Threads for the scripts, reused, and gone when none ran for a minute. One that never comes back holds up nobody else. */
         private val threads = Executors.newCachedThreadPool { r -> Thread(null, r, "plugin-code", 1L shl 20).apply { isDaemon = true; priority = Thread.MIN_PRIORITY + 1 } }
