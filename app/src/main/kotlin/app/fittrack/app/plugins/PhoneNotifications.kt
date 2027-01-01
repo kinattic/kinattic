@@ -11,6 +11,7 @@ import android.os.Bundle
 import android.provider.Settings
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
+import android.telecom.TelecomManager
 import app.fittrack.pluginkit.PhoneNotification
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -39,17 +40,17 @@ class PhoneNotifications : NotificationListenerService() {
     private fun posted(sbn: StatusBarNotification) {
         if (sbn.packageName == packageName) return
         val n = sbn.notification ?: return
-        val call = n.category == Notification.CATEGORY_CALL
+        val call = isCall(n, sbn.isOngoing, sbn.packageName in callApps(), sbn.packageName)
         // A call that was answered goes on as a call with a running clock: the watch stops ringing.
-        if (call && ongoingCall(n)) { gone(sbn.key); return }
-        if (n.flags and Notification.FLAG_GROUP_SUMMARY != 0) return
+        if (call && ongoingCall(n)) { gone(sbn.key); skipped(sbn, "answered or ongoing"); return }
+        if (n.flags and Notification.FLAG_GROUP_SUMMARY != 0) { if (call) skipped(sbn, "group summary"); return }
         if (!call && (sbn.isOngoing || n.flags and Notification.FLAG_FOREGROUND_SERVICE != 0)) return
-        // What the person made silent on the phone stays silent on the wrist.
+        // What the person made silent on the phone stays silent on the wrist; a ringing call always counts.
         val ranking = Ranking()
-        if (currentRanking?.getRanking(sbn.key, ranking) == true && ranking.importance in 1 until NotificationManager.IMPORTANCE_DEFAULT) return
+        if (!call && currentRanking?.getRanking(sbn.key, ranking) == true && ranking.importance in 1 until NotificationManager.IMPORTANCE_DEFAULT) return
         val (title, text) = texts(n.extras ?: Bundle.EMPTY)
-        if (title.isBlank() && text.isBlank()) return
-        val shown = PhoneNotification(idOf(sbn.key), sbn.packageName, label(sbn.packageName), title, text, kindOf(n), sbn.postTime / 1000)
+        if (title.isBlank() && text.isBlank() && !call) return
+        val shown = PhoneNotification(idOf(sbn.key), sbn.packageName, label(sbn.packageName), title, text, if (call) "call" else kindOf(n), sbn.postTime / 1000)
         // Apps post the same one again for nothing (a new time, a progress bar): only a change counts.
         synchronized(said) {
             val what = listOf(title, text, shown.kind).hashCode()
@@ -60,6 +61,14 @@ class PhoneNotifications : NotificationListenerService() {
         _events.tryEmit(Event.Shown(shown))
     }
 
+    /** The phone's own call apps: the dialer the person chose and the one the phone came with. */
+    private fun callApps(): Set<String> = try {
+        getSystemService(TelecomManager::class.java)?.let { setOfNotNull(it.defaultDialerPackage, it.systemDialerPackage) }.orEmpty()
+    } catch (_: Exception) { emptySet() }
+
+    /** Only which app and why, never what it says, for the watch's connection log. */
+    private fun skipped(sbn: StatusBarNotification, why: String) { _events.tryEmit(Event.Skipped(sbn.packageName, why)) }
+
     private fun label(pkg: String): String = try {
         packageManager.getApplicationLabel(packageManager.getApplicationInfo(pkg, 0)).toString()
     } catch (_: PackageManager.NameNotFoundException) {
@@ -69,6 +78,8 @@ class PhoneNotifications : NotificationListenerService() {
     sealed interface Event {
         data class Shown(val notification: PhoneNotification) : Event
         data class Gone(val id: Int) : Event
+        /** A call it heard and did not pass on. */
+        data class Skipped(val app: String, val why: String) : Event
     }
 
     companion object {
@@ -118,8 +129,24 @@ class PhoneNotifications : NotificationListenerService() {
         private const val EXTRA_CALL_TYPE = "android.callType"
         private const val CALL_ONGOING = 2
 
-        private fun ongoingCall(n: Notification): Boolean =
-            n.extras?.getInt(EXTRA_CALL_TYPE, 0) == CALL_ONGOING || n.extras?.getBoolean(Notification.EXTRA_SHOW_CHRONOMETER) == true
+        private const val CALL_STYLE = "android.app.Notification\$CallStyle"
+
+        /**
+         * A ringing or running call: its category, Android's call template, or (as some phones' own call screens post
+         * it, without a category) an ongoing notification of a call app, or of any app whose package is a call screen,
+         * that opens a full screen.
+         */
+        internal fun isCall(n: Notification, ongoing: Boolean, fromCallApp: Boolean, pkg: String = ""): Boolean =
+            n.category == Notification.CATEGORY_CALL ||
+                n.extras?.getString(Notification.EXTRA_TEMPLATE) == CALL_STYLE ||
+                (ongoing && n.fullScreenIntent != null && (fromCallApp || CALL_SCREEN.containsMatchIn(pkg)))
+
+        private val CALL_SCREEN = Regex("incallui|telecom|dialer", RegexOption.IGNORE_CASE)
+
+        /** Answered: Android 12's call type says so, or a running clock on a call that no longer opens a full screen. */
+        internal fun ongoingCall(n: Notification): Boolean = n.extras?.getInt(EXTRA_CALL_TYPE, 0).let { type ->
+            type == CALL_ONGOING || (type == 0 && n.fullScreenIntent == null && n.extras?.getBoolean(Notification.EXTRA_SHOW_CHRONOMETER) == true)
+        }
 
         /** What the app says it is about: see [PhoneNotification.KINDS]. */
         internal fun kindOf(n: Notification): String = when (n.category) {

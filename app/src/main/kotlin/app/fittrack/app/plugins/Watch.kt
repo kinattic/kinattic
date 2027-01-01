@@ -517,7 +517,8 @@ class Watch(
                 val n = e.notification
                 _notify.value.let { s -> if (s.apps.none { it.first == n.app }) saveNotify(s.copy(apps = (s.apps + (n.app to n.appName)).sortedBy { it.second.lowercase() }.takeLast(MAX_APPS))) }
                 val chosen = _notify.value.chosen
-                if (chosen.isNotEmpty() && n.app !in chosen) return
+                // A ringing call always comes through: the apps to choose from are about messages.
+                if (chosen.isNotEmpty() && n.app !in chosen && n.kind != "call") return
                 val c = conversation
                 if (c != null && c.isReady) give(c, n)
                 else {
@@ -530,6 +531,7 @@ class Watch(
                 waiting.removeAll { it.second.id == e.id }
                 if (given.remove(e.id)) conversation?.takeIf { it.isReady }?.notificationGone(e.id)
             }
+            is PhoneNotifications.Event.Skipped -> log("call from ${e.app} not passed on: ${e.why}")
         }
     }
 

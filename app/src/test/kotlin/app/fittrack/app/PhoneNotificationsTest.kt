@@ -6,6 +6,7 @@ import androidx.test.core.app.ApplicationProvider
 import app.fittrack.app.plugins.PhoneNotifications
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -39,6 +40,21 @@ class PhoneNotificationsTest {
             Notification.CATEGORY_CALL to "call", Notification.CATEGORY_MISSED_CALL to "missedCall", Notification.CATEGORY_EMAIL to "email",
             Notification.CATEGORY_REMINDER to "event", Notification.CATEGORY_PROGRESS to "other",
         ).forEach { (category, kind) -> assertEquals(category, kind, PhoneNotifications.kindOf(builder().setCategory(category).build())) }
+    }
+
+    @Test fun `a ringing call is known also without its category, and stops being one when answered`() {
+        val screen = android.app.PendingIntent.getActivity(context, 0, android.content.Intent(), android.app.PendingIntent.FLAG_IMMUTABLE)
+        // As some phones' own call screens post it: ongoing, full screen, no category.
+        val ringing = builder().setContentTitle("Ana").setContentText("Incoming call").setFullScreenIntent(screen, true).build()
+        assertTrue(PhoneNotifications.isCall(ringing, ongoing = true, fromCallApp = false, pkg = "com.samsung.android.incallui"))
+        assertTrue(PhoneNotifications.isCall(ringing, ongoing = true, fromCallApp = true))
+        assertFalse(PhoneNotifications.isCall(ringing, ongoing = true, fromCallApp = false, pkg = "com.example.alarm"))
+        assertFalse(PhoneNotifications.isCall(builder().build(), ongoing = true, fromCallApp = true))
+        assertTrue(PhoneNotifications.isCall(builder().setCategory(Notification.CATEGORY_CALL).build(), ongoing = false, fromCallApp = false))
+        // A clock on a ringing call is not an answered call; without the full screen it is.
+        val clock = builder().setCategory(Notification.CATEGORY_CALL).setUsesChronometer(true)
+        assertFalse(PhoneNotifications.ongoingCall(clock.setFullScreenIntent(screen, true).build()))
+        assertTrue(PhoneNotifications.ongoingCall(builder().setCategory(Notification.CATEGORY_CALL).setUsesChronometer(true).build()))
     }
 
     @Test fun `without the person's permission nothing is heard`() {
