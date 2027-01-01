@@ -85,4 +85,12 @@ object Samples {
         entry(5, short(3000), short(120), short(100), short(300)) +
         entry(3, short(4000), short(30), short(-30), short(2)) +
         entry(4, short(5000), short(6))
+
+    /** A trainer workout as the phone shows it. */
+    val workout = app.fittrack.pluginkit.WorkoutShown(
+        "app.fittrack.smarttrainer", "Trainer ride", false, 754,
+        listOf(app.fittrack.pluginkit.WorkoutShown.Value("Power", "212", "W", "210"), app.fittrack.pluginkit.WorkoutShown.Value("Heart rate", "141", "bpm")),
+        app.fittrack.pluginkit.WorkoutShown.Step("Threshold: 210 W", 95, 0.4, "Next: 120 W"),
+        listOf("pause" to "Pause", "next_step" to "Next interval"),
+    )
 }

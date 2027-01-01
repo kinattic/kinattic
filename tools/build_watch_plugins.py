@@ -10,6 +10,7 @@ which needs the files made before. So after a change to a script: run this, reco
 
     python3 tools/build_watch_plugins.py [--check]
 """
+import base64
 import json
 import os
 import re
@@ -32,6 +33,11 @@ def build(folder):
     path = os.path.join(SOURCE, folder, "tests.json")
     device["code"]["tests"] = json.loads(read(folder, "tests.json")) if os.path.exists(path) else []
     guides = sorted(re.match(r"guide\.(.+)\.md$", f).group(1) for f in os.listdir(os.path.join(SOURCE, folder)) if f.startswith("guide."))
+    # A watch app of its own (folder app/, built with app/build.sh into watch-app.zip) goes in as base64.
+    app = device["code"].get("app")
+    if app is not None:
+        with open(os.path.join(SOURCE, folder, "watch-app.zip"), "rb") as f:
+            app["file"] = base64.b64encode(f.read()).decode("ascii")
     device["guide"] = {tag: read(folder, f"guide.{tag}.md").rstrip().split("\n") for tag in sorted(guides, key=lambda t: (t != "en", t))}
     return json.dumps(pack, ensure_ascii=False, indent=1) + "\n"
 

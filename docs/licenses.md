@@ -29,6 +29,10 @@ The trainer ride behaves like [Bullwatt](https://github.com/canssens/bullwatt) (
 and speed formula, in code of our own. None of its workouts are included. The Zwift Click plugin uses what the
 [BikeControl](https://github.com/OpenBikeControl/bikecontrol) and Swift Click projects found out, and none of their code.
 
+The Amazfit plugin brings a small app for the watch, written for KinAttic (AGPL-3.0-or-later) and built with Zepp's
+[zeus tool](https://www.npmjs.com/package/@zeppos/zeus-cli) (Apache 2.0), none of which is in the file. How it is
+installed comes from Gadgetbridge (above).
+
 ## Libraries in the app
 
 Used unchanged, as their authors publish them.

@@ -101,6 +101,7 @@ class DeviceCodeTest {
             "bytes.cobs", "bytes.crc16", "bytes.decrypt", "bytes.double", "bytes.encrypt", "bytes.pbkdf2", "bytes.uncobs",
             "device.address", "device.clock", "device.packetSize", "device.person", "device.phone", "device.position", "device.reconnect",
             "files.add", "files.begin", "files.inflate", "files.part", "files.rows", "files.size",
+            "watch.act", "watch.app", "watch.appFailed", "watch.appInstalled", "watch.appProgress",
             "watch.battery", "watch.copied", "watch.day", "watch.fit", "watch.isCopied", "watch.minutes", "watch.news", "watch.progress",
             "watch.ready", "watch.sleep", "watch.syncFailed", "watch.synced", "watch.workout",
         )

@@ -22,6 +22,7 @@ import app.fittrack.app.plugins.HostContext
 import app.fittrack.app.plugins.attachAll
 import app.fittrack.app.plugins.SportRoutes
 import app.fittrack.app.plugins.guarded
+import app.fittrack.app.plugins.WorkoutsNow
 import app.fittrack.shared.PageOrders
 import app.fittrack.app.map.StreetMaps
 import android.app.Application
@@ -391,6 +392,8 @@ class FitTrackApp : Application(), SmartTrainerHost, HomeGymHost, RunHost, BikeR
         tellPlugins()
         watches.refresh()
         liveSports = LiveSports(this, sensors.hub, { records.live.value }, { records.append(it) }, sportRoutes)
+        // The workout going on, for a watch that shows it and offers its actions (plugin API 16).
+        widgetScope.launch { WorkoutsNow.of(plugins, ::sportActionsOf, liveSports.active) { tr(it.manifest.name) }.collect { sensors.hub.liveWorkout.value = it } }
         widgetScope.launch {
             cleanUpDeletedWorkouts(); recalculateEnergy()
             dropUnused(always = true)

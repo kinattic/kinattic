@@ -44,6 +44,11 @@ import app.fittrack.plugin.view
 import app.fittrack.plugin.HostState
 import app.fittrack.plugin.SessionRecord
 import app.fittrack.plugin.OngoingActivity
+import app.fittrack.plugin.LiveValue
+import app.fittrack.plugin.LiveStep
+import app.fittrack.plugin.I18n
+import app.fittrack.smarttrainer.ride.RideState
+import app.fittrack.smarttrainer.android.ui.zoneName
 import app.fittrack.plugin.Combined
 import app.fittrack.plugin.DeviceRecording
 import app.fittrack.plugin.BodyLog
@@ -185,10 +190,32 @@ class SmartTrainerPlugin(private val appContext: Context) : SourcePlugin, Brings
     }
 
     override val ongoing
-        get() = controller.ride.view { r ->
-            r?.takeIf { it.phase != RidePhase.FINISHED }
-                ?.let { OngoingActivity(it.workoutName?.let(::trData) ?: tr("Trainer ride"), it.phase == RidePhase.PAUSED, it.elapsedS.toLong()) }
+        get() = controller.ride.view { r -> r?.takeIf { it.phase != RidePhase.FINISHED }?.let(::ongoingOf) }
+
+    /** The ride as a watch shows it: power against the target first, then the step of the workout. */
+    private fun ongoingOf(r: RideState): OngoingActivity {
+        val miles = showsMiles(ActivityType.CYCLING) == true
+        val values = listOfNotNull(
+            LiveValue(tr("Power"), r.powerW.toString(), "W", target = r.targetW.toString()),
+            r.heartRate?.let { LiveValue(tr("Heart rate"), it.toString(), "bpm") },
+            LiveValue(tr("Cadence"), r.cadenceRpm.toString(), "rpm"),
+            if (miles) LiveValue(tr("Distance"), "%.2f".format(I18n.locale, r.distanceM / 1609.344), "mi")
+            else LiveValue(tr("Distance"), "%.2f".format(I18n.locale, r.distanceM / 1000), "km"),
+        )
+        val step = r.workout?.let { w ->
+            val i = w.phases.indexOfLast { it.start <= r.workoutS }.coerceAtLeast(0)
+            val length = (w.phaseEnd(i) - w.phases[i].start).coerceAtLeast(1)
+            val left = r.secondsToNextPhase ?: (w.duration - r.workoutS).coerceAtLeast(0)
+            val next = r.upcoming.getOrNull(1)
+            LiveStep(
+                tr("{0}: {1} W", zoneName(w.phases[i].ftpRatio), r.targetW),
+                secondsLeft = left.toLong(),
+                part = (1.0 - left.toDouble() / length).coerceIn(0.0, 1.0),
+                next = next?.let { tr("Next: {0} W", it.targetW) },
+            )
         }
+        return OngoingActivity(r.workoutName?.let(::trData) ?: tr("Trainer ride"), r.phase == RidePhase.PAUSED, r.elapsedS.toLong(), values = values, step = step)
+    }
 
     override fun onHostState(state: HostState) {
         controller.setEnabled(state.enabled)

@@ -72,6 +72,13 @@ data class CodeSpec(
     val mtu: Int? = null,
     /** True for a band or watch that shows the phone's notifications (api 15): its code gets `onNotification` and `onNotificationGone`. */
     val notifications: Boolean = false,
+    /**
+     * True for a watch that follows the phone's workouts (api 16): its code gets `onWorkout` with what the workout shows
+     * and which actions it has, and reports a tap on one of them with `watch.act(id)`.
+     */
+    val workouts: Boolean = false,
+    /** An app for the watch itself, which its code installs on it (api 16), see [WatchAppSpec]. */
+    val app: WatchAppSpec? = null,
     /** The JavaScript, one line per entry. */
     val script: List<String>,
     /** Conversations with a pretend device. */
@@ -95,6 +102,22 @@ data class ManufacturerSpec(val id: Int, val startsWith: String)
  */
 @Serializable
 data class ButtonSpec(val key: String, val label: String, val default: String = "")
+
+/**
+ * An app that runs on the watch itself, such as a training screen. [file] is what the watch takes to install it, in
+ * base64; the code reads it as the file "app" and sends it in its own way. [version] goes up with every change, so
+ * that the code knows when the watch needs it again.
+ */
+@Serializable
+data class WatchAppSpec(val name: String, val version: Int, val file: String) {
+    /** The file's bytes; throws for a [file] that is not base64. */
+    fun bytes(): ByteArray = java.util.Base64.getDecoder().decode(file)
+
+    companion object {
+        /** Bigger apps would take minutes to send. */
+        const val MAX_BYTES = 1_000_000
+    }
+}
 
 @Serializable
 data class CharacteristicSpec(val service: String, val characteristic: String)
@@ -176,6 +199,28 @@ sealed interface DeviceAction {
     class Fit(val file: ByteArray, val key: String?) : DeviceAction
     /** [key] was copied completely. */
     data class Copied(val key: String) : DeviceAction
+    /** The person tapped the action [id] of the workout on the watch. */
+    data class Act(val id: String) : DeviceAction
+    /** Sending the watch's own app: [part] 0 to 1 while it goes, [installed] once the watch has it, [failed] why it did not work. */
+    data class App(val part: Double? = null, val installed: Int? = null, val failed: String? = null) : DeviceAction
+}
+
+/**
+ * What a workout on the phone shows, for a watch with [CodeSpec.workouts]. Texts are already in the person's language.
+ * [values]: label, value, unit and target of each number. [step]: the step of a planned workout. [actions]: what a tap
+ * on the watch can do, as id and label.
+ */
+data class WorkoutShown(
+    val sport: String,
+    val title: String,
+    val paused: Boolean,
+    val seconds: Long,
+    val values: List<Value> = emptyList(),
+    val step: Step? = null,
+    val actions: List<Pair<String, String>> = emptyList(),
+) {
+    data class Value(val label: String, val value: String, val unit: String = "", val target: String? = null)
+    data class Step(val label: String, val secondsLeft: Long? = null, val part: Double? = null, val next: String? = null)
 }
 
 /** What the code of a band or watch gets to know about the phone and the person. */
@@ -250,6 +295,7 @@ class DeviceSession(
     private lateinit var scope: ScriptableObject
 
     init {
+        if (device != null) code.app?.let { files[APP_FILE] = ByteArrayOutputStream().apply { write(it.bytes()) } }
         run {
             scope = it.initSafeStandardObjects(null, false)
             tame()
@@ -294,6 +340,29 @@ class DeviceSession(
 
     /** The notification [id] is gone from the phone: read, dismissed, or for a call answered or over. */
     fun onNotificationGone(id: Int): List<DeviceAction> = call("onNotificationGone", id.toDouble())
+
+    /** A workout on the phone shows [w] now, or none runs (null): a watch with [CodeSpec.workouts] can show it too. */
+    fun onWorkout(w: WorkoutShown?): List<DeviceAction> {
+        out.clear()
+        run { cx ->
+            val f = ScriptableObject.getProperty(scope, "onWorkout") as? Function ?: return@run
+            fun obj(vararg values: Pair<String, Any?>): Scriptable = cx.newObject(scope).also { o -> values.forEach { (k, v) -> ScriptableObject.putProperty(o, k, v) } }
+            fun t(s: String?, n: Int = 60) = s?.take(n)
+            val arg: Any? = w?.let {
+                obj(
+                    "sport" to t(it.sport, 100), "title" to t(it.title), "paused" to it.paused, "seconds" to it.seconds.toDouble(),
+                    "values" to cx.newArray(scope, it.values.take(MAX_SHOWN).map { v -> obj("label" to t(v.label, 30), "value" to t(v.value, 20), "unit" to t(v.unit, 12), "target" to t(v.target, 20)) }.toTypedArray<Any>()),
+                    "step" to it.step?.let { s -> obj("label" to t(s.label), "secondsLeft" to s.secondsLeft?.toDouble(), "part" to s.part?.coerceIn(0.0, 1.0), "next" to t(s.next)) },
+                    "actions" to cx.newArray(scope, it.actions.take(MAX_SHOWN).map { (id, label) -> obj("id" to t(id, 40), "label" to t(label, 30)) }.toTypedArray<Any>()),
+                )
+            }
+            f.call(cx, scope, scope, arrayOf(arg))
+        }
+        return out.toList()
+    }
+
+    /** The person asks to install the watch's own app ([CodeSpec.app]) again. */
+    fun onInstallApp(): List<DeviceAction> = call("onInstallApp")
 
     /** The person changed a setting while the device is connected. */
     fun onSettings(now: Map<String, Double>): List<DeviceAction> {
@@ -493,7 +562,7 @@ class DeviceSession(
         // Files are kept outside of the script, which would need many times their size.
         val f = group(cx, "files")
         fun file(a: Array<Any?>) = files[text(a, 0)] ?: throw oops("there is no file \"${text(a, 0)}\"")
-        f.fn("begin", 1) { a -> if (files.size >= MAX_FILES && text(a, 0) !in files) throw oops("at most $MAX_FILES files"); files[text(a, 0)] = ByteArrayOutputStream() }
+        f.fn("begin", 1) { a -> if (files.keys.count { it != APP_FILE } >= MAX_FILES && text(a, 0) !in files) throw oops("at most $MAX_FILES files"); files[text(a, 0)] = ByteArrayOutputStream() }
         f.fn("add", 2) { a ->
             val more = bytes(a.getOrNull(1))
             if (files.values.sumOf { it.size() } + more.size > MAX_FILE_BYTES) throw oops("files may have up to $MAX_FILE_BYTES bytes")
@@ -548,6 +617,15 @@ class DeviceSession(
             val json = Json.parseToJsonElement(text)
             val data = try { Json.decodeFromJsonElement(of, json) } catch (e: IllegalArgumentException) { throw oops("$kind: ${e.message.orEmpty().lineSequence().first()}") }
             act(DeviceAction.Save(kind, json, content(data)))
+        }
+        // The watch's own app and the phone's workouts (api 16).
+        w.fn("app", 0) { code.app?.let { answer("name" to it.name.take(60), "version" to it.version, "size" to (files[APP_FILE]?.size() ?: 0)) } }
+        w.fn("appProgress", 1) { a -> act(DeviceAction.App(part = number(a, 0).coerceIn(0.0, 1.0))) }
+        w.fn("appInstalled", 1) { a -> act(DeviceAction.App(installed = number(a, 0).toInt())) }
+        w.fn("appFailed", 1) { a -> act(DeviceAction.App(failed = text(a, 0).take(300))) }
+        w.fn("act", 1) { a ->
+            if (!code.workouts) throw oops("watch.act needs \"workouts\": true")
+            act(DeviceAction.Act(text(a, 0).take(40)))
         }
         save("minutes", ListSerializer(WatchMinute.serializer())) { WatchContent(minutes = it) }
         save("sleep", ListSerializer(WatchSleep.serializer())) { WatchContent(sleep = it) }
@@ -663,6 +741,10 @@ class DeviceSession(
         private const val MAX_ROWS = 20_000
         private const val MAX_FILE_BYTES = 16 * 1024 * 1024
         private const val TOO_LONG = "the script takes too long"
+        /** Values and actions of a workout that a watch is told at most. */
+        const val MAX_SHOWN = 12
+        /** The name under which the code reads the watch's own app. */
+        const val APP_FILE = "app"
 
         /** Threads for the scripts, reused, and gone when none ran for a minute. One that never comes back holds up nobody else. */
         private val threads = Executors.newCachedThreadPool { r -> Thread(null, r, "plugin-code", 1L shl 20).apply { isDaemon = true; priority = Thread.MIN_PRIORITY + 1 } }
@@ -673,6 +755,6 @@ class DeviceSession(
         val sensorLimits: Map<Metric, ClosedFloatingPointRange<Double>> = Measurements.live.associateWith { Measurements[it].limits!! }
 
         /** Functions the script can define, and what they are for. */
-        val events = listOf("onPair", "onConnect", "onNotify", "onRead", "onTimer", "onAnswer", "onBonded", "onWanted", "onSync", "onSettings", "onNotification", "onNotificationGone")
+        val events = listOf("onPair", "onConnect", "onNotify", "onRead", "onTimer", "onAnswer", "onBonded", "onWanted", "onSync", "onSettings", "onNotification", "onNotificationGone", "onWorkout", "onInstallApp")
     }
 }

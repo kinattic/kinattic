@@ -636,7 +636,7 @@ del servicio estándar Bluetooth Weight Scale:
 
 | Campo | ¿Obligatorio? | Significado |
 | --- | --- | --- |
-| `api` | sí | `3`, la versión que trajo `colors`, `6` para todo lo marcado con **(6)** abajo, `7` para todo lo marcado con **(7)**, `8` para todo lo marcado con **(8)**, `9` para todo lo marcado con **(9)**, `10` para todo lo marcado con **(10)**, `11` para todo lo marcado con **(11)**, `12` para todo lo marcado con **(12)**, `13` para todo lo marcado con **(13)**, `14` para todo lo marcado con **(14)**, o `15` para todo lo marcado con **(15)**. Usa `15` para un plugin nuevo |
+| `api` | sí | `3`, la versión que trajo `colors`, `6` para todo lo marcado con **(6)** abajo, `7` para todo lo marcado con **(7)**, `8` para todo lo marcado con **(8)**, `9` para todo lo marcado con **(9)**, `10` para todo lo marcado con **(10)**, `11` para todo lo marcado con **(11)**, `12` para todo lo marcado con **(12)**, `13` para todo lo marcado con **(13)**, `14` para todo lo marcado con **(14)**, `15` para todo lo marcado con **(15)**, o `16` para todo lo marcado con **(16)**. Usa `16` para un plugin nuevo |
 | `name`, `models` | `name` | El dispositivo, y qué modelos funcionan |
 | `marker` | sí, salvo en un control **(7)** o un reloj **(9)** | Qué mide, ver abajo. Un dispositivo cuyo código tiene `controls` puede ir sin él, y entonces no tiene `effect`, `prompt`, tarjeta de Inicio ni pestaña |
 | `bluetooth` | uno de estos | Cómo leerlo por Bluetooth |
@@ -733,6 +733,8 @@ la conversación y **traduce lo que averigua a datos que todos los plugins entie
 | `freshSeconds` **(6)** | no | Cuánto tiempo cuenta un valor en vivo, de 1 a 600, para un dispositivo que informa con menos frecuencia que cada 5 segundos |
 | `mtu` | no | Para paquetes de más de 20 bytes: el más largo más 3 |
 | `notifications` **(15)** | no | `true` para una [pulsera o un reloj](#pulseras-y-relojes) que muestra las notificaciones del teléfono |
+| `workouts` **(16)** | no | `true` para un [reloj](#pulseras-y-relojes) que muestra los entrenamientos del teléfono y recibe toques en sus acciones |
+| `app` **(16)** | no | Una app para el reloj mismo, que el script instala: `name`, `version` y `file` (base64, hasta 1 MB) |
 | `script` | sí | El programa, una línea por entrada, hasta 40,000 caracteres (100,000 para un [reloj](#pulseras-y-relojes)). JavaScript sencillo con `let`, `const` y funciones flecha, sin clases ni promesas |
 | `tests` | sí | Conversaciones con un dispositivo simulado |
 
@@ -933,7 +935,32 @@ títulos tienen hasta 200 caracteres y los textos hasta 1000. Solo los ve el dis
 enviarlos a otro lugar. Nunca llegan las notificaciones de KinAttic, las permanentes (música, navegación, descargas) ni los
 resúmenes silenciosos.
 
-**En las pruebas**, `on` también puede ser `sync` (con `value` como `since`), `settings`, `notification` (con la notificación en `data`; lo que falta se inventa) y `notificationGone` (`value`: el `id`), y `expect` puede ser `ready` (`text`: el modelo),
+**Entrenamientos y una app en el reloj (16).** Un reloj que sigue los entrenamientos del teléfono lo dice con
+`"workouts": true` en su `code`. Mientras corre un entrenamiento en el teléfono, de cualquier deporte, la app llama:
+
+| Función | Se llama cuando |
+| --- | --- |
+| `onWorkout(w)` | El entrenamiento cambió lo que muestra, más o menos cada segundo, y `onWorkout(null)` cuando termina |
+| `onInstallApp()` | La persona tocó **Instalar de nuevo la app del reloj** en la página del reloj |
+
+`w` tiene `sport` (el id del plugin), `title`, `paused`, `seconds` (tiempo hasta ahora), `values` (hasta 12, cada uno con
+`label`, `value`, `unit` y `target`, que puede ser `null`), `step` (o `null`: el paso de un entrenamiento planeado, con
+`label`, `secondsLeft`, `part` de 0 a 1 y `next`) y `actions` (hasta 12 `{ id, label }`: lo que el deporte puede hacer ahora).
+Los textos ya vienen en el idioma de la persona. Cuando la persona toca una de las acciones en el reloj, el script llama
+`watch.act(id)`; el deporte la hace como si se hubiera pulsado un botón de control enlazado a ella, y la descarta si no
+corre ningún entrenamiento de ese deporte.
+
+Un archivo también puede traer una app para el reloj mismo, en `code.app`: `{ "name": "...", "version": 1, "file": "<base64>" }`,
+de hasta 1 MB. El script la lee como el archivo `"app"` y la envía al reloj a la manera del reloj. Sube `version` con cada
+cambio de la app: el script recuerda cuál tiene el reloj.
+
+| El script también puede llamar | Qué hace |
+| --- | --- |
+| `watch.act(id)` | La persona tocó la acción `id` del entrenamiento en el reloj |
+| `watch.app()` | `name`, `version` y `size` de la app del archivo, o `null` si no hay |
+| `watch.appProgress(part)`, `watch.appInstalled(version)`, `watch.appFailed(reason)` | Cómo va el envío de la app; la página del reloj lo muestra |
+
+**En las pruebas**, `on` también puede ser `sync` (con `value` como `since`), `settings`, `notification` (con la notificación en `data`; lo que falta se inventa) `notificationGone` (`value`: el `id`), `workout` **(16)** (lo que muestra en `data`, nada cuando termina) e `installApp`, y `expect` puede ser `act` (`text`: el id), `app` (`value`: la parte enviada o la versión instalada, `text`: por qué falló), `ready` (`text`: el modelo),
 `battery` (`value`), `news`, `progress`, `synced`, `syncFailed`, `reconnect`, `copied` (`text`: la clave), `fit` (`hex`: el archivo, `text`: la clave), y
 `minutes`, `sleep`, `day` o `workout` con lo que se entregó en `data`. Al menos una prueba tiene que terminar en algo que el reloj
 guardó. Cuando suena un temporizador, el reloj de la prueba avanza ese tiempo. La dirección es `AA:BB:CC:DD:EE:FF`, en un paquete caben 100
@@ -981,7 +1008,7 @@ de un archivo con `"controls": ["PAUSE"]` **(8)** en su bloque `live` tiene una 
 
 | Deporte | Sus acciones |
 | --- | --- |
-| Rodadas en el rodillo | `power_up`, `power_down` (según el paso de potencia de los ajustes de bici, 10 W al principio; en un entrenamiento, el FTP), `pause` |
+| Rodadas en el rodillo | `power_up`, `power_down` (según el paso de potencia de los ajustes de bici, 10 W al principio; en un entrenamiento, el FTP), `pause`, `next_step` (salta al siguiente intervalo de un entrenamiento) |
 | Carreras y caminatas | `pause`, `lap`, `skip_step` |
 | Rodadas al aire libre | `pause` |
 | Gym | `tick_set`, `untick_set`, `reps_up`, `reps_down`, `weight_up`, `weight_down` y `rest_longer` (según los pasos de peso y de descanso de los ajustes del gym), `skip_rest`. Cambian la siguiente serie por hacer |

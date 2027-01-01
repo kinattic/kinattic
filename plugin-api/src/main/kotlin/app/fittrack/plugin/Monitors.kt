@@ -111,7 +111,21 @@ interface DeviceRegistration {
 
     /** From API 12: a button of a device in [show] went down ([down] true) or came up. Null: a press of a device that does not say when it comes up. */
     fun button(address: String, key: String, down: Boolean?) = Unit
+
+    /**
+     * From API 16: the workout going on and what its sport offers, for a device that shows it, such as an app on a
+     * watch. Null when no workout runs.
+     */
+    val workout: StateFlow<WorkoutNow?> get() = NoWorkout
+
+    /**
+     * From API 16: the person asked a device that shows [workout] for one of its actions, such as pause. Done when
+     * [sport] is still the one going on; the sport decides how far it goes, as for a controller button.
+     */
+    fun act(address: String, sport: String, action: String) = Unit
 }
+
+private val NoWorkout: StateFlow<WorkoutNow?> = kotlinx.coroutines.flow.MutableStateFlow(null)
 
 /** How far a device's heart rate can be trusted. The best one that has something to say counts. */
 enum class SensorPrecision {

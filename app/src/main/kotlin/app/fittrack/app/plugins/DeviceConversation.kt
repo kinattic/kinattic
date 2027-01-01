@@ -9,6 +9,7 @@ import app.fittrack.pluginkit.CodeException
 import app.fittrack.pluginkit.DeviceAction
 import app.fittrack.pluginkit.DevicePlugin
 import app.fittrack.pluginkit.DeviceSession
+import app.fittrack.pluginkit.WorkoutShown
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -99,6 +100,12 @@ internal class DeviceConversation(
     /** That notification is gone from the phone. */
     fun notificationGone(id: Int) { events.trySend { session.onNotificationGone(id) } }
 
+    /** What the phone's workout shows now, or null when none runs, for a watch that follows workouts. */
+    fun workout(w: WorkoutShown?) { events.trySend { session.onWorkout(w) } }
+
+    /** The person asks to install the watch's own app again. */
+    fun installApp() { events.trySend { session.onInstallApp() } }
+
     /** True once the device is paired and its code has started its work. */
     val isReady: Boolean get() = ready.isCompleted && !ready.isCancelled
 
@@ -173,7 +180,7 @@ internal class DeviceConversation(
             is DeviceAction.Reconnect -> throw IOException(plugin.pack.text(a.reason))
             is DeviceAction.Ready -> { on.watch(a); if (!ready.isCompleted) started() }
             is DeviceAction.Battery, DeviceAction.News, is DeviceAction.Progress, DeviceAction.Synced, is DeviceAction.SyncFailed,
-            is DeviceAction.Save, is DeviceAction.Fit, is DeviceAction.Copied -> on.watch(a)
+            is DeviceAction.Save, is DeviceAction.Fit, is DeviceAction.Copied, is DeviceAction.Act, is DeviceAction.App -> on.watch(a)
         }
     }
 

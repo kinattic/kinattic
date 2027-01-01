@@ -43,6 +43,23 @@ KinAttic kann die Benachrichtigungen des Handys auf der Uhr zeigen: Nachrichten 
 
 Solange das an ist, bleibt die Uhr verbunden, auch wenn KinAttic geschlossen ist, damit Benachrichtigungen sofort ankommen. Was du auf dem Handy stumm geschaltet hast, bleibt stumm. Ein Anruf klingelt auf der Uhr, bis du ihn annimmst oder er endet, ebenso ein Wecker oder Timer, bis du ihn am Handy ausschaltest. Annehmen, ablehnen oder antworten an der Uhr geht noch nicht, und die Uhr zeigt ein allgemeines Symbol statt dem der App. Noch nicht an einer echten Uhr ausprobiert.
 
+## Trainingsanzeige auf der Uhr
+
+KinAttic installiert beim ersten Verbinden eine kleine eigene App auf der Uhr, die **KinAttic** heißt. Die Seite der Uhr in
+KinAttic zeigt das in der Karte **Uhren-App**, mit einer Taste, um sie erneut zu schicken.
+
+1. Starte ein Training auf dem Handy, egal welche Sportart: eine Fahrt auf dem Rollentrainer, eine Radtour draußen, einen
+   Lauf, eine Einheit im Studio oder eine Sportart aus einem Plugin.
+2. Öffne auf der Uhr **KinAttic** aus der App-Liste.
+3. Die Uhr zeigt die Zeit, die Hauptzahl mit ihrem Ziel, zwei weitere Zahlen, den aktuellen Schritt mit Countdown und dem
+   Ring, wie weit er ist, und was als Nächstes kommt. Scrolle nach unten zu den Tasten: dieselben Aktionen, die die
+   Sportart für Controller-Tasten anbietet, etwa **Pause**, **Nächstes Intervall**, Leistung hoch und runter oder einen
+   Satz abhaken.
+
+Die Uhr bleibt verbunden, solange ein Training läuft, damit die Anzeige mithält. Das Senden der App dauert eine Minute;
+lass die Uhr nah am Handy. Noch nicht an einer echten Uhr ausprobiert: Wenn die App nicht ankommt oder bei "Warte auf
+KinAttic am Handy" stehen bleibt, schick das Verbindungsprotokoll.
+
 ## Gut zu wissen
 
 - **Live-Herzfrequenz** zählt wie ein Brustgurt: Sie wird mit dem Training aufgezeichnet und für Zonen und Kalorien

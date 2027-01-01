@@ -12,6 +12,7 @@ import app.fittrack.watches.huawei.Bands
 import app.fittrack.watches.huawei.FakeBand
 import app.fittrack.watches.xiaomi.FakeXiaomi
 import app.fittrack.watches.zepp.FakeZepp
+import app.fittrack.watches.zepp.Samples as ZeppSamples
 import app.fittrack.pluginkit.PhoneNotification
 import app.fittrack.watches.xiaomi.Samples as XiaomiSamples
 import kotlinx.serialization.builtins.ListSerializer
@@ -77,6 +78,9 @@ class RecordTest {
             },
             talk(p, "Shows a message and a call", FakeZepp(), remembered = paired) { run(30_000); notifications() },
             talk(p, "A key the watch does not know", FakeZepp(authKey = ByteArray(16)), remembered = paired) { run(30_000) },
+            talk(p, "Installs its app, shows a workout and takes a tap", FakeZepp(hasApp = false, appChunk = 4096).also { zepp = it }, remembered = paired - "appVersion") {
+                run(30_000); zepp!!.openApp(); run(100); workout(ZeppSamples.workout); zepp!!.tap("next_step"); run(100); workout(null)
+            },
         )
     }
 

@@ -45,6 +45,10 @@ import app.fittrack.run.RunStatus
 import app.fittrack.plugin.view
 import app.fittrack.plugin.SessionRecord
 import app.fittrack.plugin.OngoingActivity
+import app.fittrack.plugin.LiveValue
+import app.fittrack.plugin.LiveStep
+import app.fittrack.run.RunSnapshot
+import app.fittrack.shared.Format
 import app.fittrack.plugin.Combined
 import app.fittrack.run.RunRecords
 import app.fittrack.plugin.DeviceRecording
@@ -174,7 +178,27 @@ class RunPlugin(private val appContext: Context) : SourcePlugin, BringsContent, 
         )
     }
 
-    override val ongoing get() = controller.active.view { s -> s?.let { OngoingActivity(if (it.kind.isWalk) tr("Walk") else tr("Run"), it.status != RunStatus.RUNNING, it.movingS) } }
+    override val ongoing get() = controller.active.view { s -> s?.let(::ongoingOf) }
+
+    /** The run as a watch shows it: distance, pace and heart rate, and the step of a planned run. */
+    private fun ongoingOf(s: RunSnapshot): OngoingActivity {
+        val values = listOfNotNull(
+            LiveValue(tr("Distance"), Format.distance(s.distanceM, s.unit), s.unit.short),
+            LiveValue(tr("Pace"), Format.pace(s.currentPaceSPerKm, s.unit), s.unit.paceUnit),
+            s.heartRate?.let { LiveValue(tr("Heart rate"), it.toString(), "bpm") },
+            LiveValue(tr("Average pace"), Format.pace(s.avgPaceSPerKm, s.unit), s.unit.paceUnit),
+        )
+        val step = s.step?.let { p ->
+            LiveStep(
+                "${p.step.kind.label} · ${p.index + 1}/${p.total}",
+                secondsLeft = p.remainingS?.toLong(),
+                part = p.step.durationS?.let { d -> p.remainingS?.let { (1.0 - it.toDouble() / d.coerceAtLeast(1)).coerceIn(0.0, 1.0) } }
+                    ?: p.step.distanceM?.let { d -> p.remainingM?.let { (1.0 - it / d.coerceAtLeast(1.0)).coerceIn(0.0, 1.0) } },
+                next = p.next?.let { tr("Next: {0}", it.kind.label) } ?: p.remainingM?.let { "${Format.distance(it, s.unit)} ${s.unit.short}" },
+            )
+        }
+        return OngoingActivity(if (s.kind.isWalk) tr("Walk") else tr("Run"), s.status != RunStatus.RUNNING, s.movingS, values = values, step = step)
+    }
 
     override fun deleteSession(session: SessionRecord): Boolean { controller.deleteByRecordId(session.id); return true }
 

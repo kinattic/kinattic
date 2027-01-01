@@ -632,7 +632,7 @@ from the standard Bluetooth Weight Scale service:
 
 | Field | Needed | Meaning |
 | --- | --- | --- |
-| `api` | yes | `3`, the version that brought `colors`, `6` for anything marked **(6)** below, `7` for anything marked **(7)**, `8` for anything marked **(8)**, `9` for anything marked **(9)**, `10` for anything marked **(10)**, `11` for anything marked **(11)**, `12` for anything marked **(12)**, `13` for anything marked **(13)**, `14` for anything marked **(14)**, or `15` for anything marked **(15)**. Take `15` for a new plugin |
+| `api` | yes | `3`, the version that brought `colors`, `6` for anything marked **(6)** below, `7` for anything marked **(7)**, `8` for anything marked **(8)**, `9` for anything marked **(9)**, `10` for anything marked **(10)**, `11` for anything marked **(11)**, `12` for anything marked **(12)**, `13` for anything marked **(13)**, `14` for anything marked **(14)**, `15` for anything marked **(15)**, or `16` for anything marked **(16)**. Take `16` for a new plugin |
 | `name`, `models` | `name` | The device, and which models work |
 | `marker` | yes, except for a controller **(7)** or a watch **(9)** | What it measures, see below. A device whose code has `controls` can go without, and then has no `effect`, `prompt`, Home card or tab |
 | `bluetooth` | one of these | How to read it over Bluetooth |
@@ -729,6 +729,8 @@ the talking and **translates what it learns into data every plugin understands**
 | `freshSeconds` **(6)** | no | How long a live value counts, 1 to 600, for a device that reports less often than every 5 seconds |
 | `mtu` | no | For packets of more than 20 bytes: the longest one plus 3 |
 | `notifications` **(15)** | no | `true` for a [band or watch](#bands-and-watches) that shows the phone's notifications |
+| `workouts` **(16)** | no | `true` for a [watch](#bands-and-watches) that shows the phone's workouts and takes taps on their actions |
+| `app` **(16)** | no | An app for the watch itself, which the script installs: `name`, `version` and `file` (base64, up to 1 MB) |
 | `script` | yes | The program, one line per entry, up to 40,000 characters (100,000 for a [watch](#bands-and-watches)). Plain JavaScript with `let`, `const` and arrow functions, without classes or promises |
 | `tests` | yes | Conversations with a pretend device |
 
@@ -928,7 +930,31 @@ access and picks the apps. While it is on, the app keeps the device connected, a
 characters, texts up to 1,000. Only the device sees them: the code can't keep them or send them anywhere else. Notifications
 of KinAttic itself, ongoing ones (music, navigation, downloads) and silent summaries never come.
 
-**In tests**, `on` can also be `sync` (with `value` as `since`), `settings`, `notification` (with the notification in `data`; what is left out is made up) and `notificationGone` (`value`: the `id`), and `expect` can be `ready` (`text`: the model),
+**Workouts and an app on the watch (16).** A watch that follows the phone's workouts says so with `"workouts": true` in
+its `code`. While a workout runs on the phone, of any sport, the app calls:
+
+| Function | Called when |
+| --- | --- |
+| `onWorkout(w)` | The workout changed what it shows, about once a second, and `onWorkout(null)` when it is over |
+| `onInstallApp()` | The person tapped **Install the watch app again** on the watch's page |
+
+`w` has `sport` (the plugin's id), `title`, `paused`, `seconds` (time so far), `values` (up to 12, each with `label`, `value`,
+`unit` and `target`, which can be `null`), `step` (or `null`: the step of a planned workout, with `label`, `secondsLeft`,
+`part` from 0 to 1 and `next`) and `actions` (up to 12 `{ id, label }`: what the sport can do now). Texts are already in
+the person's language. When the person taps one of the actions on the watch, the script calls `watch.act(id)`; the sport
+does it as if a controller button linked to it had been pressed, and drops it when no workout of that sport runs.
+
+A file can also bring an app for the watch itself, in `code.app`: `{ "name": "...", "version": 1, "file": "<base64>" }`,
+up to 1 MB. The script reads it as the file `"app"` and sends it to the watch in the watch's own way. Raise `version` with
+every change of the app: the script remembers which one the watch has.
+
+| The script can also call | What it does |
+| --- | --- |
+| `watch.act(id)` | The person tapped the action `id` of the workout on the watch |
+| `watch.app()` | `name`, `version` and `size` of the app in the file, or `null` without one |
+| `watch.appProgress(part)`, `watch.appInstalled(version)`, `watch.appFailed(reason)` | How sending the app goes; the watch's page shows it |
+
+**In tests**, `on` can also be `sync` (with `value` as `since`), `settings`, `notification` (with the notification in `data`; what is left out is made up) and `notificationGone` (`value`: the `id`), `workout` **(16)** (what it shows in `data`, none when it is over) and `installApp`, and `expect` can be `act` (`text`: the id), `app` (`value`: the part sent or the version installed, `text`: why it failed), `ready` (`text`: the model),
 `battery` (`value`), `news`, `progress`, `synced`, `syncFailed`, `reconnect`, `copied` (`text`: the key), `fit` (`hex`: the file, `text`: the key), and
 `minutes`, `sleep`, `day` or `workout` with what was handed over in `data`. At least one test has to end in something the watch
 saved. When a timer rings, the clock of the test moves on by its time. The address is `AA:BB:CC:DD:EE:FF`, 100 bytes fit in a packet, the phone is a `Model` by
@@ -975,7 +1001,7 @@ a file with `"controls": ["PAUSE"]` **(8)** in its `live` block has one action, 
 
 | Sport | Its actions |
 | --- | --- |
-| Trainer rides | `power_up`, `power_down` (by the power step of the ride settings, 10 W at first; in a workout the FTP), `pause` |
+| Trainer rides | `power_up`, `power_down` (by the power step of the ride settings, 10 W at first; in a workout the FTP), `pause`, `next_step` (skips to the next interval of a workout) |
 | Runs and walks | `pause`, `lap`, `skip_step` |
 | Outdoor rides | `pause` |
 | Gym | `tick_set`, `untick_set`, `reps_up`, `reps_down`, `weight_up`, `weight_down` and `rest_longer` (by the weight and rest steps of the gym settings), `skip_rest`. They change the next set to do |

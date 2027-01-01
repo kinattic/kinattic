@@ -89,7 +89,7 @@ class PluginKitTest {
         assertEquals(25, seen.size)
         seen.clear()
         coded(ask("{ device: device, bytes: bytes, watch: watch, files: files }"), log = { seen += it }, device = CodeTests.TestDevice()).onConnect()
-        assertEquals(58, seen.size)
+        assertEquals(63, seen.size)
         seen.forEach { assertTrue(it, "`$it(" in doc) }
     }
 

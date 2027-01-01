@@ -136,7 +136,30 @@ data class OngoingActivity(
     val seconds: Long = 0,
     /** Set when the clock simply runs from here, so the plugin need not report every second. */
     val sinceEpochMs: Long? = null,
+    /**
+     * What the workout shows right now, most important first, for a screen elsewhere, such as a watch (plugin API
+     * 16). Texts are ready to show: translated, numbers formatted. Leave it empty when there is nothing to show.
+     */
+    val values: List<LiveValue> = emptyList(),
+    /** The step of a planned workout it is in, or null without a plan. */
+    val step: LiveStep? = null,
 )
+
+/** One number of a workout in progress: "Power", "212", "W". [target] is what it should be, when the workout says so. */
+data class LiveValue(val label: String, val value: String, val unit: String = "", val target: String? = null)
+
+/**
+ * The step of a planned workout: its name ("Level 3 of 8", "Rest"), the seconds left in it, how far it is (0 to 1) and
+ * what comes next. Texts are translated.
+ */
+data class LiveStep(val label: String, val secondsLeft: Long? = null, val part: Double? = null, val next: String? = null)
+
+/**
+ * The workout going on right now, for a device that shows it and offers its sport's actions (plugin API 16): a watch
+ * app with the training screen. [sport] is what [SensorHub.listen] and the actions go by, [name] the sport's name to
+ * show, [actions] what it does when asked (the same as for controller buttons).
+ */
+data class WorkoutNow(val sport: String, val name: String, val activity: OngoingActivity, val actions: List<SportAction> = emptyList())
 
 data class HostState(
     /** The person has the plugin turned on. */

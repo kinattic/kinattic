@@ -52,6 +52,8 @@ data class RideState(
     val workout: Workout? = null,
     val upcoming: List<UpcomingStep> = emptyList(),
     val secondsToNextPhase: Int? = null,
+    /** Where in the workout the rider is: [elapsedS] and the steps skipped with "Next interval". */
+    val workoutS: Int = 0,
     val workoutFinished: Boolean = false,
     /** Target and actual power over time, for the chart: (elapsed s, watts). */
     val targetHistory: List<Pair<Int, Int>> = emptyList(),
@@ -177,6 +179,19 @@ class RideEngine(
         state = state.copy(targetW = targetW, ftpW = runner?.ftpW ?: settings.ftpW)
     }
 
+    /** Goes on with the next step of the workout right away. False on a free ride or the last step. */
+    fun next(nowMs: Long): Boolean {
+        if (runner == null || phase == RidePhase.FINISHED || phase == RidePhase.NOT_STARTED) return false
+        if (!runner.skip((activeMs(nowMs) / 1000).toInt())) return false
+        if (phase == RidePhase.RIDING) return true.also { tick(nowMs) }
+        // Paused: show the new step now, the clock stays where it is.
+        val t = runner.tick((activeMs(nowMs) / 1000).toInt())
+        phaseIndex = t.phaseIndex
+        setTarget(t.targetW)
+        state = state.copy(targetW = targetW, upcoming = t.upcoming, secondsToNextPhase = t.secondsToNextPhase, workoutS = state.elapsedS + runner.skippedS)
+        return true
+    }
+
     fun stop(nowMs: Long, activityId: String): Activity {
         if (phase == RidePhase.PAUSED) pausedTotalMs += nowMs - pauseStartedMs
         phase = RidePhase.FINISHED
@@ -252,6 +267,7 @@ class RideEngine(
             workout = workout,
             upcoming = upcoming,
             secondsToNextPhase = toNext,
+            workoutS = elapsedS + (runner?.skippedS ?: 0),
             workoutFinished = finished,
             targetHistory = targetHistory.toList(),
             powerHistory = powerHistory.toList(),

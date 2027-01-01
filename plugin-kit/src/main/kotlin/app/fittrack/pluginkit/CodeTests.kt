@@ -16,8 +16,8 @@ internal object CodeTests {
     /** 1 January 2026, 00:00 UTC: what device.now() says in tests. */
     private const val NOW = 1_767_225_600_000L
 
-    private val eventNames = setOf("pair", "connect", "notify", "read", "timer", "answer", "bonded", "wanted", "sync", "settings", "notification", "notificationGone")
-    private val actionNames = setOf("subscribe", "write", "read", "timer", "reading", "sensor", "press", "button", "bond", "ask", "paired", "fail", "reconnect", "ready", "battery", "news", "progress", "synced", "syncFailed", "copied", "fit", "minutes", "sleep", "day", "workout")
+    private val eventNames = setOf("pair", "connect", "notify", "read", "timer", "answer", "bonded", "wanted", "sync", "settings", "notification", "notificationGone", "workout", "installApp")
+    private val actionNames = setOf("subscribe", "write", "read", "timer", "reading", "sensor", "press", "button", "bond", "ask", "paired", "fail", "reconnect", "ready", "battery", "news", "progress", "synced", "syncFailed", "copied", "fit", "minutes", "sleep", "day", "workout", "act", "app")
 
     /** For a watch the time moves on by what a timer was set to when it rings. Any other plugin's stands still. */
     private class Clock(private val moves: Boolean) {
@@ -82,6 +82,8 @@ internal object CodeTests {
         "sync" -> s.onSync(step.value?.toLong() ?: 0)
         "notification" -> s.onNotification(notification(step))
         "notificationGone" -> s.onNotificationGone(step.value?.toInt() ?: 1)
+        "workout" -> s.onWorkout(shown(step))
+        "installApp" -> s.onInstallApp()
         "wanted" -> wanted(step).let { w -> s.onWanted(DeviceSession.sensorLimits.keys.filter { it.name in w }.toSet(), WorkoutControl.entries.filter { it.name in w }.toSet()) }
         else -> s.onBonded()
     }.also(clock::heed)
@@ -94,6 +96,23 @@ internal object CodeTests {
         return PhoneNotification(
             number("id")?.toInt() ?: 1, text("app", "com.example.chat"), text("appName", "Chat"), text("title", ""), text("text", ""),
             text("kind", "message"), number("time")?.toLong() ?: (NOW / 1000),
+        )
+    }
+
+    /**
+     * What a workout shows, from "data": { "sport", "title", "paused", "seconds", "values": [{ "label", "value", "unit",
+     * "target" }], "step": { "label", "secondsLeft", "part", "next" }, "actions": [{ "id", "label" }] }; no "data" when none runs.
+     */
+    private fun shown(step: CodeStep): WorkoutShown? {
+        val o = step.data as? JsonObject ?: return null
+        fun JsonObject.text(k: String) = (this[k] as? JsonPrimitive)?.takeIf { it.isString }?.content
+        fun JsonObject.number(k: String) = (this[k] as? JsonPrimitive)?.doubleOrNull
+        fun list(k: String) = (o[k] as? JsonArray).orEmpty().filterIsInstance<JsonObject>()
+        return WorkoutShown(
+            o.text("sport") ?: "sport", o.text("title") ?: "", (o["paused"] as? JsonPrimitive)?.content == "true", o.number("seconds")?.toLong() ?: 0,
+            list("values").map { WorkoutShown.Value(it.text("label").orEmpty(), it.text("value").orEmpty(), it.text("unit").orEmpty(), it.text("target")) },
+            (o["step"] as? JsonObject)?.let { WorkoutShown.Step(it.text("label").orEmpty(), it.number("secondsLeft")?.toLong(), it.number("part"), it.text("next")) },
+            list("actions").map { it.text("id").orEmpty() to it.text("label").orEmpty() },
         )
     }
 
@@ -121,6 +140,9 @@ internal object CodeTests {
         DeviceAction.Synced -> want.expect == "synced"
         is DeviceAction.SyncFailed -> want.expect == "syncFailed"
         is DeviceAction.Copied -> want.expect == "copied" && want.text == got.key
+        is DeviceAction.Act -> want.expect == "act" && want.text == got.id
+        // "value" is the part sent or the version installed; "text" the reason it failed.
+        is DeviceAction.App -> want.expect == "app" && (want.value == null || want.value == (got.part ?: got.installed?.toDouble())) && (want.text == null || want.text == got.failed)
         is DeviceAction.Fit -> want.expect == "fit" && want.hex != null && DevicePlugin.bytes(want.hex).contentEquals(got.file) && want.text == got.key
         // Compared as data, so that it does not matter how a number or the order of names is written.
         is DeviceAction.Save -> want.expect == got.kind && want.data != null && plain(want.data) == plain(got.json)
@@ -154,6 +176,8 @@ internal object CodeTests {
         DeviceAction.Synced -> "synced"
         is DeviceAction.SyncFailed -> "syncFailed \"${a.reason}\""
         is DeviceAction.Copied -> "copied ${a.key}"
+        is DeviceAction.Act -> "act ${a.id}"
+        is DeviceAction.App -> "app " + (a.part?.let { "sent $it" } ?: a.installed?.let { "installed $it" } ?: "failed \"${a.failed}\"")
         is DeviceAction.Fit -> "fit ${a.key} ${a.file.joinToString(" ") { "%02X".format(it) }}"
         is DeviceAction.Save -> "${a.kind} ${a.json.toString().take(200)}"
     }
@@ -190,6 +214,11 @@ internal object CodeTests {
             PhoneNotification.KINDS.forEachIndexed { i, k -> s.onNotification(PhoneNotification(i + 1, "", "", "\u0000\uD83D\uDE00", "x".repeat(PhoneNotification.MAX_TEXT + 5), k, 0)) }
             s.onNotificationGone(1); s.onNotificationGone(-5)
         }?.let { return it }
+        if (p.workouts) attempt("a workout before the watch said anything") {
+            s.onWorkout(WorkoutShown("x", "\u0000".repeat(100), false, -5, List(20) { WorkoutShown.Value("", "", "", null) }, WorkoutShown.Step("", -1, 7.0, null), List(20) { "a" to "" }))
+            s.onWorkout(null)
+        }?.let { return it }
+        if (p.spec.code!!.app != null) attempt("installing the app before the watch said anything") { s.onInstallApp() }?.let { return it }
         return attempt("a wrong answer from the person") { s.onAnswer(""); s.onAnswer("not a number") }
     }
 }

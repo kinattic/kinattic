@@ -327,6 +327,9 @@ class SmartTrainerController(
 
     fun adjust(up: Boolean) = scope.launch { engine?.let { it.adjust(up, rideSettings().stepW); _ride.value = it.current } }
 
+    /** Goes on with the next step of the workout right away, as asked from a controller button or a watch. */
+    fun nextStep() = scope.launch { engine?.let { if (it.next(System.currentTimeMillis())) _ride.value = it.current } }
+
     fun togglePause() = scope.launch {
         val e = engine ?: return@launch
         val now = System.currentTimeMillis()
@@ -379,7 +382,7 @@ class SmartTrainerController(
             scope.launch {
                 hub.actions.filter { it.sport == SPORT }.collect { a ->
                     log("${a.deviceName}: ${a.action}")
-                    when (a.action) { CommonActions.POWER_UP -> adjust(up = true); CommonActions.POWER_DOWN -> adjust(up = false); CommonActions.PAUSE -> togglePause() }
+                    when (a.action) { CommonActions.POWER_UP -> adjust(up = true); CommonActions.POWER_DOWN -> adjust(up = false); CommonActions.PAUSE -> togglePause(); NEXT_STEP -> nextStep() }
                 }
             }
         }
@@ -415,7 +418,11 @@ class SmartTrainerController(
             SportAction(CommonActions.POWER_UP, tr("Power up")),
             SportAction(CommonActions.POWER_DOWN, tr("Power down")),
             SportAction(CommonActions.PAUSE, tr("Pause and go on")),
+            SportAction(NEXT_STEP, tr("Next interval")),
         ))
+
+        /** Skips to the next step of the workout. Saved in mappings: never rename it. */
+        const val NEXT_STEP = "next_step"
 
         /**
          * Roles this plugin pairs itself. Heart rate, power meters and cadence sensors are shared sensors.

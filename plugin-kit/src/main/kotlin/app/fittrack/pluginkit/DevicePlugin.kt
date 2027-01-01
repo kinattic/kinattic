@@ -75,6 +75,9 @@ class DevicePlugin(val pack: ContentPack, val spec: DeviceSpec) : InstalledDevic
     /** Whether it shows the phone's notifications, see [CodeSpec.notifications]. */
     val notifications: Boolean = spec.code?.notifications == true
 
+    /** Whether it follows the phone's workouts, see [CodeSpec.workouts]. */
+    val workouts: Boolean = spec.code?.workouts == true
+
     /** The service of the serial port of a band or watch that talks over classic Bluetooth, see [CodeSpec.classic]. */
     val classic: UUID? = spec.code?.classic?.let(::uuid)
 
@@ -157,6 +160,16 @@ class DevicePlugin(val pack: ContentPack, val spec: DeviceSpec) : InstalledDevic
         if (spec.code?.notifications == true) {
             require(spec.api >= PluginSections.API_NOTIFICATIONS) { "notifications need \"api\": ${PluginSections.API_NOTIFICATIONS}" }
             require(isWatch) { "only a band or watch (\"watch\") shows the phone's notifications" }
+        }
+        if (spec.code?.workouts == true || spec.code?.app != null) {
+            require(spec.api >= PluginSections.API_WORKOUTS) { "workouts and app need \"api\": ${PluginSections.API_WORKOUTS}" }
+            require(isWatch) { "only a band or watch (\"watch\") follows workouts or has an app" }
+        }
+        spec.code?.app?.let { app ->
+            require(app.name.isNotBlank() && app.name.length <= 60) { "the app needs a name of up to 60 characters" }
+            require(app.version >= 1) { "the app's version is 1 or more" }
+            val size = runCatching { app.bytes().size }.getOrElse { throw IllegalArgumentException("the app's \"file\" must be base64") }
+            require(size in 1..WatchAppSpec.MAX_BYTES) { "the app's file has 1 to ${WatchAppSpec.MAX_BYTES} bytes" }
         }
         if (spec.api >= PluginSections.API_EVENTS) require(spec.code?.controls.isNullOrEmpty()) { "from \"api\": ${PluginSections.API_EVENTS} a controller names its \"buttons\" and the sports choose what they do: leave out \"controls\"" }
         if (buttons.isNotEmpty()) {

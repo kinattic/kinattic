@@ -160,7 +160,7 @@ class CoverScreenTest {
 
     /** A ride 16 minutes into [workout], or a free ride. */
     private fun rideState(workout: Workout?) = RideState(
-        phase = RidePhase.RIDING, elapsedS = 960, powerW = 214, cadenceRpm = 88, maxCadenceRpm = 95, distanceM = 8200.0, heartRate = 151,
+        phase = RidePhase.RIDING, elapsedS = 960, workoutS = 960, powerW = 214, cadenceRpm = 88, maxCadenceRpm = 95, distanceM = 8200.0, heartRate = 151,
         targetW = 220, ftpW = 200, workout = workout, workoutName = workout?.name,
         upcoming = workout?.let { listOf(UpcomingStep(120, 1.1, 220, "")) }.orEmpty(), secondsToNextPhase = workout?.let { 120 },
     )
@@ -205,7 +205,7 @@ class CoverScreenTest {
     @Test
     fun theLastLevelCountsDownToTheEnd() {
         ActivityScenario.launch(MainActivity::class.java).use { s ->
-            val last = rideState(workout).copy(elapsedS = 1700, secondsToNextPhase = null, upcoming = listOf(UpcomingStep(100, 0.5, 100, "")))
+            val last = rideState(workout).copy(elapsedS = 1700, workoutS = 1700, secondsToNextPhase = null, upcoming = listOf(UpcomingStep(100, 0.5, 100, "")))
             s.onActivity { it.setContent { FitTheme { RideScreen(last, false, true, null, {}, {}, {}, CoverRideView.LEVELS) } } }
             compose.waitForIdle()
             shot("cover-ride-last-level")

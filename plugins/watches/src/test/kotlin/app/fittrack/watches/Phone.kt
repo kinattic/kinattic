@@ -10,6 +10,7 @@ import app.fittrack.pluginkit.DevicePlugin
 import app.fittrack.pluginkit.DeviceSession
 import app.fittrack.pluginkit.InstalledPlugins
 import app.fittrack.pluginkit.numbers
+import app.fittrack.pluginkit.WorkoutShown
 import app.fittrack.shared.fit.FitReadings
 import app.fittrack.shared.health.WatchStore
 import java.io.File
@@ -74,6 +75,9 @@ class Phone(
     val saved = ArrayList<DeviceAction.Save>()
     val sensors = ArrayList<Pair<Metric, Double>>()
     val log = ArrayList<String>()
+    /** What the person tapped on the watch, and how sending its own app went. */
+    val acts = ArrayList<String>()
+    val appActions = ArrayList<DeviceAction.App>()
     /** What happened and what the code did about it, as a test for the file. */
     val steps = ArrayList<CodeStep>()
     private var port = ""
@@ -128,6 +132,8 @@ class Phone(
             CodeStep(expect = "fit", hex = hex(a.file), text = a.key)
         }
         is DeviceAction.Save -> { saved += a; store.add(a.content); CodeStep(expect = a.kind, data = a.json) }
+        is DeviceAction.Act -> { acts += a.id; CodeStep(expect = "act", text = a.id) }
+        is DeviceAction.App -> { appActions += a; CodeStep(expect = "app", value = a.part ?: a.installed?.toDouble(), text = a.failed) }
         else -> error("not for a watch: $a")
     }
 
@@ -183,6 +189,33 @@ class Phone(
         run(100)
     }
     fun notificationGone(id: Int) { happen(CodeStep(on = "notificationGone", value = id.toDouble())) { session.onNotificationGone(id) }; run(100) }
+    /** A workout on the phone shows [w], or is over (null). */
+    fun workout(w: WorkoutShown?) {
+        val data = w?.let {
+            kotlinx.serialization.json.buildJsonObject {
+                put("sport", kotlinx.serialization.json.JsonPrimitive(it.sport)); put("title", kotlinx.serialization.json.JsonPrimitive(it.title))
+                put("paused", kotlinx.serialization.json.JsonPrimitive(it.paused)); put("seconds", kotlinx.serialization.json.JsonPrimitive(it.seconds))
+                put("values", kotlinx.serialization.json.JsonArray(it.values.map { v ->
+                    kotlinx.serialization.json.buildJsonObject {
+                        put("label", kotlinx.serialization.json.JsonPrimitive(v.label)); put("value", kotlinx.serialization.json.JsonPrimitive(v.value))
+                        put("unit", kotlinx.serialization.json.JsonPrimitive(v.unit)); v.target?.let { t -> put("target", kotlinx.serialization.json.JsonPrimitive(t)) }
+                    }
+                }))
+                it.step?.let { s ->
+                    put("step", kotlinx.serialization.json.buildJsonObject {
+                        put("label", kotlinx.serialization.json.JsonPrimitive(s.label)); s.secondsLeft?.let { x -> put("secondsLeft", kotlinx.serialization.json.JsonPrimitive(x)) }
+                        s.part?.let { x -> put("part", kotlinx.serialization.json.JsonPrimitive(x)) }; s.next?.let { x -> put("next", kotlinx.serialization.json.JsonPrimitive(x)) }
+                    })
+                }
+                put("actions", kotlinx.serialization.json.JsonArray(it.actions.map { (id, label) ->
+                    kotlinx.serialization.json.buildJsonObject { put("id", kotlinx.serialization.json.JsonPrimitive(id)); put("label", kotlinx.serialization.json.JsonPrimitive(label)) }
+                }))
+            }
+        }
+        happen(CodeStep(on = "workout", data = data)) { session.onWorkout(w) }
+        run(100)
+    }
+    fun installApp(forMs: Long = 60_000) { happen(CodeStep(on = "installApp")) { session.onInstallApp() }; run(forMs) }
     fun settings(changed: Map<String, String>) { happen(CodeStep(on = "settings")) { session.onSettings(plugin.spec.ui.numbers(changed)) }; run(100) }
 
     companion object {

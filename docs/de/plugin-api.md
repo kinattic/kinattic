@@ -637,7 +637,7 @@ vom Standard-Bluetooth-Dienst Weight Scale kommen:
 
 | Feld | Nötig | Bedeutung |
 | --- | --- | --- |
-| `api` | ja | `3`, die Version, die `colors` gebracht hat, `6` für alles, was unten mit **(6)** markiert ist, `7` für alles mit **(7)**, `8` für alles mit **(8)**, `9` für alles mit **(9)**, `10` für alles mit **(10)**, `11` für alles mit **(11)**, `12` für alles mit **(12)**, `13` für alles mit **(13)**, `14` für alles mit **(14)** oder `15` für alles mit **(15)**. Nimm `15` für ein neues Plugin |
+| `api` | ja | `3`, die Version, die `colors` gebracht hat, `6` für alles, was unten mit **(6)** markiert ist, `7` für alles mit **(7)**, `8` für alles mit **(8)**, `9` für alles mit **(9)**, `10` für alles mit **(10)**, `11` für alles mit **(11)**, `12` für alles mit **(12)**, `13` für alles mit **(13)**, `14` für alles mit **(14)**, `15` für alles mit **(15)** oder `16` für alles mit **(16)**. Nimm `16` für ein neues Plugin |
 | `name`, `models` | `name` | Das Gerät, und welche Modelle funktionieren |
 | `marker` | ja, außer bei einem Controller **(7)** oder einer Uhr **(9)** | Was es misst, siehe unten. Ein Gerät, dessen Code `controls` hat, kommt ohne aus und hat dann weder `effect` und `prompt` noch eine Karte auf Start oder einen Tab |
 | `bluetooth` | eines davon | Wie es über Bluetooth gelesen wird |
@@ -733,6 +733,8 @@ in Daten übersetzt, die jedes Plugin versteht**:
 | `freshSeconds` **(6)** | nein | Wie lange ein Live-Wert zählt, 1 bis 600, für ein Gerät, das seltener als alle 5 Sekunden meldet |
 | `mtu` | nein | Für Pakete über 20 Bytes: das längste plus 3 |
 | `notifications` **(15)** | nein | `true` für ein [Band oder eine Uhr](#bänder-und-uhren), die die Benachrichtigungen des Handys zeigt |
+| `workouts` **(16)** | nein | `true` für eine [Uhr](#bänder-und-uhren), die die Trainings des Handys zeigt und Tipps auf ihre Aktionen annimmt |
+| `app` **(16)** | nein | Eine App für die Uhr selbst, die das Skript installiert: `name`, `version` und `file` (base64, bis zu 1 MB) |
 | `script` | ja | Das Programm, eine Zeile je Eintrag, bis zu 40.000 Zeichen (100.000 bei einer [Uhr](#bänder-und-uhren)). Einfaches JavaScript mit `let`, `const` und Pfeilfunktionen, ohne Klassen oder Promises |
 | `tests` | ja | Gespräche mit einem vorgetäuschten Gerät |
 
@@ -933,7 +935,32 @@ verbunden, auch wenn KinAttic geschlossen ist, und ruft auf:
 bis zu 200 Zeichen, Texte bis zu 1000. Nur das Gerät sieht sie: Der Code kann sie weder behalten noch woandershin schicken.
 Benachrichtigungen von KinAttic selbst, dauerhafte (Musik, Navigation, Downloads) und stumme Zusammenfassungen kommen nie.
 
-**In Tests** kann `on` auch `sync` (mit `value` als `since`), `settings`, `notification` (mit der Benachrichtigung in `data`; was fehlt, wird erfunden) und `notificationGone` (`value`: die `id`) sein, und `expect` auch `ready` (`text`: das Modell),
+**Trainings und eine App auf der Uhr (16).** Eine Uhr, die den Trainings des Handys folgt, sagt das mit
+`"workouts": true` in ihrem `code`. Während auf dem Handy ein Training läuft, egal welcher Sportart, ruft die App:
+
+| Funktion | Aufgerufen, wenn |
+| --- | --- |
+| `onWorkout(w)` | Das Training zeigt etwas anderes, etwa jede Sekunde, und `onWorkout(null)`, wenn es vorbei ist |
+| `onInstallApp()` | Die Person auf der Seite der Uhr auf **Uhren-App neu installieren** getippt hat |
+
+`w` hat `sport` (die id des Plugins), `title`, `paused`, `seconds` (Zeit bisher), `values` (bis zu 12, jeweils mit `label`,
+`value`, `unit` und `target`, das `null` sein kann), `step` (oder `null`: der Schritt eines geplanten Trainings, mit `label`,
+`secondsLeft`, `part` von 0 bis 1 und `next`) und `actions` (bis zu 12 `{ id, label }`: was die Sportart jetzt tun kann).
+Die Texte sind schon in der Sprache der Person. Tippt die Person auf der Uhr auf eine der Aktionen, ruft das Skript
+`watch.act(id)`; die Sportart führt sie aus, als wäre eine damit verknüpfte Controller-Taste gedrückt worden, und verwirft
+sie, wenn kein Training dieser Sportart läuft.
+
+Eine Datei kann auch eine App für die Uhr selbst mitbringen, in `code.app`: `{ "name": "...", "version": 1, "file": "<base64>" }`,
+bis zu 1 MB. Das Skript liest sie als Datei `"app"` und schickt sie auf die Art der Uhr. Erhöhe `version` bei jeder Änderung
+der App: das Skript merkt sich, welche die Uhr hat.
+
+| Das Skript kann auch aufrufen | Was es tut |
+| --- | --- |
+| `watch.act(id)` | Die Person hat auf der Uhr auf die Aktion `id` des Trainings getippt |
+| `watch.app()` | `name`, `version` und `size` der App in der Datei, oder `null` ohne |
+| `watch.appProgress(part)`, `watch.appInstalled(version)`, `watch.appFailed(reason)` | Wie das Senden der App läuft; die Seite der Uhr zeigt es |
+
+**In Tests** kann `on` auch `sync` (mit `value` als `since`), `settings`, `notification` (mit der Benachrichtigung in `data`; was fehlt, wird erfunden) `notificationGone` (`value`: die `id`), `workout` **(16)** (was es zeigt in `data`, nichts, wenn es vorbei ist) und `installApp` sein, und `expect` auch `act` (`text`: die id), `app` (`value`: der gesendete Teil oder die installierte Version, `text`: warum es fehlschlug), `ready` (`text`: das Modell),
 `battery` (`value`), `news`, `progress`, `synced`, `syncFailed`, `reconnect`, `copied` (`text`: der Schlüssel), `fit` (`hex`: die Datei, `text`: der Schlüssel) und
 `minutes`, `sleep`, `day` oder `workout` mit dem Übergebenen in `data`. Mindestens ein Test muss mit etwas enden, was die Uhr
 gespeichert hat. Klingelt ein Timer, geht die Uhr des Tests um seine Zeit weiter. Die Adresse ist `AA:BB:CC:DD:EE:FF`, in ein Paket passen 100
@@ -982,7 +1009,7 @@ aufzeichnet. Eine Sportart aus einer Datei mit `"controls": ["PAUSE"]` **(8)** i
 
 | Sportart | Ihre Aktionen |
 | --- | --- |
-| Fahrten auf dem Rollentrainer | `power_up`, `power_down` (um den Leistungsschritt der Rad-Einstellungen, anfangs 10 W; im Training die FTP), `pause` |
+| Fahrten auf dem Rollentrainer | `power_up`, `power_down` (um den Leistungsschritt der Rad-Einstellungen, anfangs 10 W; im Training die FTP), `pause`, `next_step` (springt zum nächsten Intervall eines Trainings) |
 | Läufe und Spaziergänge | `pause`, `lap`, `skip_step` |
 | Fahrten draußen | `pause` |
 | Gym | `tick_set`, `untick_set`, `reps_up`, `reps_down`, `weight_up`, `weight_down` und `rest_longer` (um den Gewichts- und Pausenschritt der Gym-Einstellungen), `skip_rest`. Sie ändern den nächsten offenen Satz |

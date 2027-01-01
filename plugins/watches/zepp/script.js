@@ -4,7 +4,7 @@
 // both sides work out from the auth key and an elliptic curve key exchange. What the watch saved is fetched on two
 // other characteristics, one kind at a time, from a time on.
 
-const SERVICES = 0x0000, CONNECTION = 0x0015, HEART = 0x001D, NOTIFY = 0x001E, BATTERY = 0x0029, AUTH = 0x0082;
+const SERVICES = 0x0000, CONNECTION = 0x0015, HEART = 0x001D, NOTIFY = 0x001E, BATTERY = 0x0029, AUTH = 0x0082, APPS = 0x00A0;
 const ANSWER_MS = 10000, FETCH_MS = 20000;
 const DAY_S = 86400, FIRST_DAYS = 7;
 
@@ -241,6 +241,7 @@ function arrived(endpoint, b) {
   } else if (endpoint === CONNECTION && b[0] === 2 && b.length >= 3) watchMtu = Math.max(23, le(b, 1, 2) + 3);
   else if (endpoint === CONNECTION && b[0] === 3) send(CONNECTION, [4]);
   else if (endpoint === NOTIFY) notifyArrived(b);
+  else if (endpoint === APPS) appsArrived(b);
   else if (endpoint === BATTERY && b[0] === 4 && b.length >= 3 && b[2] <= 100) {
     battery = b[2];
     if (!tell("battery", battery) && ready) watch.battery(battery);
@@ -270,7 +271,7 @@ let ready = false, syncing = false, fetching = null;
 function onConnect() {
   if (!["write", "read", "fetch", "data"].every(c => device.has(c))) { device.fail(NOT_ZEPP); return; }
   if (cleanKey(device.recall("authKey")) === null) { device.fail(NO_KEY); return; }
-  ready = false; syncing = false; fetching = null; noteVersion = -1; notePictures = false; noteKey = false; ringing = null; session = null; secured = {}; handle = 0; watchMtu = 23; incoming = null; battery = null; beating = false;
+  ready = false; syncing = false; fetching = null; noteVersion = -1; notePictures = false; noteKey = false; ringing = null; appPort = 0; installing = false; session = null; secured = {}; handle = 0; watchMtu = 23; incoming = null; battery = null; beating = false;
   ["read", "fetch", "data", "heart"].forEach(c => { if (device.has(c)) device.subscribe(c); });
   start(connect());
 }
@@ -324,6 +325,7 @@ function* connect() {
     ready = true;
     watch.ready({ model: model || "Amazfit", software: software, battery: charge });
     if (wantBeat) startBeating();
+    if (watch.app() !== null) start(checkApp(false));
   } catch (e) { device.log("connect: " + reason(e)); device.reconnect(UNKNOWN); }
 }
 
@@ -419,6 +421,7 @@ function onNotify(from, p) {
     else if (from === "fetch") { if (p.length >= 2 && p[0] === 0x10) tell("fetch", p); }
     else if (from === "data") fetched(p);
     else if (from === "heart") beat(p);
+    else if (from === "fwctl") { if (p.length >= 2 && p[0] === 0x10) tell("fw", p); }
   } catch (e) { device.log("packet on " + from + ": " + reason(e)); }
 }
 
@@ -746,10 +749,140 @@ function* sync(since) {
     watch.syncFailed(SYNC_FAILED);
   }
   syncing = false;
+  tell("synced", true);
 }
 
 function onSync(since) {
   if (syncing || !ready) return;
   syncing = true;
   start(sync(since));
+}
+
+// ---- the watch app: KinAttic's own training screen on the watch (user, Jan 1 2027) ----
+// It is sent like an app from the Zepp store, on the firmware characteristics (Gadgetbridge's ZeppOsFirmwareUpdateOperation),
+// and talks over the apps endpoint with the 16-byte header of every Zepp OS mini program: flag 1, version 1, type,
+// device port, side port, app id, 0. See app/README.md.
+
+const APP_ID = 9100001, SIDE_PORT = 1, APP_SHAKE = 1, APP_CLOSE = 2, APP_DATA = 4;
+const FW_ASK = 0xD0, FW_INFO = 0xD2, FW_START = 0xD3, FW_PROGRESS = 0xD4, FW_DONE = 0xD5, FW_FINISH = 0xD6, FW_APP = 0x08;
+const INSTALL_MS = 60000, WRITES_AT_ONCE = 150;
+const APP_LOW_BATTERY = "The watch's battery is too low to install the KinAttic app. Charge it and tap Install the watch app again.";
+const APP_NO_ROOM = "The watch has no room for the KinAttic app. Remove an app or watch face on the watch and tap Install the watch app again.";
+const APP_NOT_SENT = "The KinAttic app couldn't be sent to the watch. Keep it near the phone and tap Install the watch app again.";
+const APP_CANT = "This watch can't take apps from KinAttic.";
+
+let appPort = 0, installing = false, shownWorkout = null;
+
+function appHeader(type, port) {
+  return [1, 1].concat(le16(type), le16(port), le16(SIDE_PORT), le32(APP_ID), le32(0));
+}
+
+function toApp(message) {
+  if (appPort === 0 || !ready) return;
+  send(APPS, appHeader(APP_DATA, appPort).concat(bytes.text(JSON.stringify(message))));
+}
+
+function appsArrived(b) {
+  if (b.length < 16) return;
+  // 02 00 01: the apps on the watch, as "id-version;" in hex.
+  if (b[0] === 2) { if (b[1] === 0 && b[2] === 1) tell("apps", plainText(b.slice(16, b.indexOf(0, 16) < 0 ? b.length : b.indexOf(0, 16)))); return; }
+  if (b[0] !== 1 || le(b, 8, 4) !== APP_ID) return;
+  let type = le(b, 2, 2);
+  if (type === APP_SHAKE) {
+    appPort = le(b, 4, 2) || 20;
+    send(APPS, appHeader(APP_SHAKE, appPort).concat([APP_ID & 255]));
+    device.log("watch app opened");
+  } else if (type === APP_CLOSE) { appPort = 0; device.log("watch app closed"); }
+  else if (type === APP_DATA) {
+    let m = null;
+    try { m = JSON.parse(plainText(b.slice(16))); } catch (e) { return; }
+    if (!m || typeof m !== "object") return;
+    if (m.m === "hello") toApp({ m: "workout", w: shownWorkout });
+    else if (m.m === "act" && typeof m.id === "string" && shownWorkout !== null) watch.act(m.id);
+  }
+}
+
+// What the phone's workout shows, kept small: the watch gets it about once a second.
+function onWorkout(w) {
+  shownWorkout = w === null ? null : {
+    t: w.title, p: w.paused, s: w.seconds,
+    v: w.values.map(v => [v.label, v.value, v.unit, v.target]),
+    st: w.step === null ? null : { l: w.step.label, r: w.step.secondsLeft, f: w.step.part, n: w.step.next },
+    a: w.actions.map(a => [a.id, a.label]),
+  };
+  toApp({ m: "workout", w: shownWorkout });
+}
+
+function onInstallApp() {
+  if (!ready || installing || watch.app() === null) return;
+  start(checkApp(true));
+}
+
+// Installs the app unless the watch has this version already.
+function* checkApp(again) {
+  var app = watch.app();
+  if (installing) return;
+  if (!device.has("fwctl") || !device.has("fwdata")) { if (again) watch.appFailed(APP_CANT); return; }
+  var had = Number(device.recall("appVersion")) === app.version;
+  if (!again) {
+    send(APPS, [2, 1, 1, 0].concat(le32(0), le32(0), le32(0)));
+    var list = yield until("apps", 5000);
+    var there = list === null ? had : list.split(";").some(e => parseInt(e.split("-")[0], 16) === APP_ID);
+    if (had && there) { watch.appInstalled(app.version); return; }
+    if (syncing) { device.log("watch app: sent after the sync"); yield until("synced", 600000); }
+  }
+  yield install(app);
+}
+
+function fwAnswer(p, command) { return p !== null && p.length >= 3 && p[1] === command; }
+
+function* install(app) {
+  installing = true;
+  try {
+    device.log("watch app " + app.version + ": sending " + app.size + " bytes");
+    watch.appProgress(0);
+    device.subscribe("fwctl");
+    device.write("fwctl", [FW_ASK]);
+    var p = yield until("fw", 10000);
+    if (!fwAnswer(p, FW_ASK) || p[2] !== 1) throw problem(APP_CANT);
+    var chunk = p.length >= 6 ? le(p, 4, 2) : 0;
+    if (chunk <= 0) chunk = 2048;
+    var crc = 0;
+    for (var at = 0; at < app.size; at += 65536) crc = crc32(crc, files.part("app", at, 65536));
+    device.write("fwctl", [FW_INFO, FW_APP].concat(le32(app.size), le32(crc), le16(chunk), [0, 0xFF]));
+    p = yield until("fw", 10000);
+    if (fwAnswer(p, FW_INFO) && p[2] === 0x22) throw problem(APP_LOW_BATTERY);
+    if (!fwAnswer(p, FW_INFO) || p[2] !== 1) throw problem(APP_NOT_SENT);
+    device.write("fwctl", [FW_START, 1]);
+    p = yield until("fw", 10000);
+    if (fwAnswer(p, FW_START) && p[2] === 0x47) throw problem(APP_NO_ROOM);
+    if (!fwAnswer(p, FW_START) || p[2] !== 1) throw problem(APP_NOT_SENT);
+    var offset = 0;
+    while (offset < app.size) {
+      var part = files.part("app", offset, Math.min(chunk, app.size - offset));
+      var room = Math.min(device.packetSize(), 512);
+      for (var i = 0, n = 0; i < part.length; i += room, n++) {
+        if (n > 0 && n % WRITES_AT_ONCE === 0) yield sleep(100);
+        device.write("fwdata", part.slice(i, i + room), false);
+      }
+      watch.appProgress((offset + part.length) / app.size);
+      p = yield until("fw", 30000);
+      if (!fwAnswer(p, FW_PROGRESS) || p.length < 6) throw problem(APP_NOT_SENT);
+      var next = le(p, 2, 4);
+      if (next <= offset || next > app.size) throw problem(APP_NOT_SENT);
+      offset = next;
+    }
+    device.write("fwctl", [FW_DONE]);
+    p = yield until("fw", 30000);
+    if (!fwAnswer(p, FW_DONE) || p[2] !== 1) throw problem(APP_NOT_SENT);
+    device.write("fwctl", [FW_FINISH]);
+    p = yield until("fw", INSTALL_MS);
+    if (!fwAnswer(p, FW_FINISH) || p[2] !== 1) throw problem(APP_NOT_SENT);
+    device.remember("appVersion", String(app.version));
+    watch.appInstalled(app.version);
+  } catch (e) {
+    device.log("watch app: " + reason(e) + (p ? " (" + bytes.hex(p.slice(0, 8)) + ")" : ""));
+    watch.appFailed(e && e.why ? e.why : APP_NOT_SENT);
+  }
+  installing = false;
 }

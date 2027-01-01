@@ -43,6 +43,22 @@ KinAttic can show your phone's notifications on the watch: messages (WhatsApp an
 
 While this is on, the watch stays connected, also with KinAttic closed, so that notifications arrive right away. What you silenced on the phone stays silent. A call rings on the watch until you answer it or it ends, and so does a ringing alarm or timer until you stop it on the phone. Answering, declining or replying from the watch doesn't work yet, and the watch shows a general icon instead of the app's. Not yet tried on a real watch.
 
+## Training screen on the watch
+
+KinAttic puts a small app of its own on the watch, called **KinAttic**, the first time the watch connects. Its page in
+KinAttic shows this in the card **Watch app**, with a button to send it again.
+
+1. Start a workout on the phone, of any sport: a trainer ride, an outdoor ride, a run, a gym session or a sport from a
+   plugin.
+2. On the watch, open **KinAttic** from the app list.
+3. The watch shows the time, the main number with its target, two more numbers, the current step with its countdown and
+   the ring of how far it is, and what comes next. Scroll down for the buttons: the same actions the sport offers for
+   controller buttons, such as **Pause**, **Next interval**, power up and down, or ticking off a set.
+
+The watch stays connected while a workout runs, so that the screen keeps up. Sending the app takes a minute; keep the
+watch near the phone. Not yet tried on a real watch: if the app doesn't arrive or stays on "Waiting for KinAttic on the
+phone", send the connection log.
+
 ## Good to know
 
 - **Live heart rate** counts like a chest strap: it is recorded with the workout and used for zones and calories. If you

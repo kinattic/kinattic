@@ -108,7 +108,7 @@ fun CoverRideScreen(
 
                 HeroCard(FitColors.glow(accent), Modifier.fillMaxWidth().then(if (levels != null) Modifier.weight(1f) else Modifier), padding = 12.dp) {
                     levels?.let {
-                        WorkoutProfile(it, Modifier.fillMaxWidth().weight(1f).semantics { contentDescription = CoverRideView.LEVELS.label }, progressS = state.elapsedS, height = 56.dp)
+                        WorkoutProfile(it, Modifier.fillMaxWidth().weight(1f).semantics { contentDescription = CoverRideView.LEVELS.label }, progressS = state.workoutS, height = 56.dp)
                     }
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         RoundButton(FitIcons.Minus, tr("Lower target")) { onAdjust(false) }
@@ -184,4 +184,4 @@ private fun CoverMetric(icon: ImageVector, color: Color, value: String, unit: St
 
 /** Seconds until the level changes, or until the workout ends in its last level; null on a free ride. */
 internal fun RideState.secondsLeftInLevel(): Int? =
-    secondsToNextPhase ?: workout?.let { (it.duration - elapsedS).coerceAtLeast(0) }
+    secondsToNextPhase ?: workout?.let { (it.duration - workoutS).coerceAtLeast(0) }

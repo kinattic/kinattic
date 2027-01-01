@@ -19,6 +19,9 @@ import app.fittrack.bikeride.BikeStatus
 import app.fittrack.plugin.view
 import app.fittrack.plugin.SessionRecord
 import app.fittrack.plugin.OngoingActivity
+import app.fittrack.plugin.LiveValue
+import app.fittrack.plugin.I18n
+import app.fittrack.shared.Format
 import app.fittrack.plugin.Combined
 import app.fittrack.bikeride.BikeRides
 import app.fittrack.plugin.DeviceRecording
@@ -120,7 +123,19 @@ class BikeRidePlugin(private val appContext: Context) : SourcePlugin {
         )
     }
 
-    override val ongoing get() = controller.active.view { s -> s?.let { OngoingActivity(tr("Outdoor ride"), it.status != BikeStatus.RIDING, it.movingS) } }
+    override val ongoing get() = controller.active.view { s ->
+        s?.let {
+            // What a watch shows of the ride.
+            val values = listOfNotNull(
+                LiveValue(tr("Speed"), it.speedKmh?.let { v -> "%.1f".format(I18n.locale, it.unit.speed(v)) } ?: "–", it.unit.speedUnit),
+                LiveValue(tr("Distance"), Format.distance(it.distanceM, it.unit), it.unit.short),
+                it.heartRate?.let { bpm -> LiveValue(tr("Heart rate"), bpm.toString(), "bpm") },
+                it.powerW?.let { w -> LiveValue(tr("Power"), w.toString(), "W") },
+                it.cadence?.let { c -> LiveValue(tr("Cadence"), c.toString(), "rpm") },
+            )
+            OngoingActivity(tr("Outdoor ride"), it.status != BikeStatus.RIDING, it.movingS, values = values)
+        }
+    }
 
     override fun deleteSession(session: SessionRecord): Boolean { controller.deleteByRecordId(session.id); return true }
 

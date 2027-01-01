@@ -58,6 +58,22 @@ class RideTest {
         assertTrue(!r.tick(179).finished && r.tick(180).finished)
     }
 
+    @Test fun skippingGoesOnWithTheNextStep() {
+        // Three steps of a minute: 100 W, 200 W, 100 W at an FTP of 200 W.
+        val r = WorkoutRunner(Workout.listFromJson(bullwattJson).single().scaledTo(180), ftpW = 200)
+        assertEquals(100, r.tick(10).targetW)
+        assertTrue(r.skip(10))
+        assertEquals(50, r.skippedS)
+        val t = r.tick(11)
+        assertEquals(1, t.phaseIndex)
+        assertEquals(200, t.targetW)
+        assertEquals(59, t.secondsToNextPhase)
+        assertTrue(r.skip(11))
+        assertEquals(2, r.tick(12).phaseIndex)
+        // There is nothing after the last step.
+        assertTrue(!r.skip(12))
+    }
+
     @Test fun scalingKeepsWorkoutsValid() {
         // Rounding stays within a second per phase, however odd the factor.
         Workout.section.items.forEach { w ->

@@ -127,18 +127,18 @@
     },
     {
       "id": "language-de",
-      "version": 106,
+      "version": 107,
       "file": "packs/language-de.json",
-      "sha256": "54c9e43e634f566ff3ccc1d983eb879bbf442c5c2230e64a66b708a531dbbec4",
+      "sha256": "3a3994bcd655a4262bfd12d5b533b55f77f6cceaa0ece7d45c7c3ed18ee5e112",
       "contents": {
         "languages": 1
       }
     },
     {
       "id": "language-es-419",
-      "version": 106,
+      "version": 107,
       "file": "packs/language-es-419.json",
-      "sha256": "4d4982e5c27c34879b16ab64e548e896441a814038901692657baeb3b85a2c47",
+      "sha256": "a1813ca185802c636812ccb6232877b424485f046e0da85b8fbf3733b3f21d51",
       "contents": {
         "languages": 1
       }

@@ -6,6 +6,7 @@ import app.fittrack.plugin.tr
 import android.content.Context
 import app.fittrack.plugin.BandAddress
 import app.fittrack.plugin.ActionPress
+import app.fittrack.plugin.WorkoutNow
 import app.fittrack.plugin.ButtonEvent
 import app.fittrack.plugin.ButtonGestures
 import app.fittrack.plugin.ControlPress
@@ -86,6 +87,9 @@ class BleSensorHub(
 
     private val _buttons = MutableSharedFlow<ButtonEvent>(extraBufferCapacity = 16)
     override val buttons: SharedFlow<ButtonEvent> = _buttons.asSharedFlow()
+
+    /** The workout going on, for devices that show it (API 16). The host keeps it up to date. */
+    val liveWorkout = MutableStateFlow<WorkoutNow?>(null)
 
     /** What the person linked in a sport's settings: button event key to action id. Set by the host. */
     @Volatile var bindings: (sport: String) -> Map<String, String> = { emptyMap() }
@@ -181,6 +185,16 @@ class BleSensorHub(
             scope.launch { if (enabled && control in wantedControls.value) devices[address]?.let { _presses.tryEmit(ControlPress(it.address, it.name, control)) } }
             // A controller of API 7 to 10 names its buttons by their command.
             button(address, control.name, null)
+        }
+
+        override val workout: StateFlow<WorkoutNow?> get() = liveWorkout
+
+        override fun act(address: String, sport: String, action: String) {
+            scope.launch {
+                if (!enabled || sport !in listeners.values || liveWorkout.value?.sport != sport) return@launch
+                if (liveWorkout.value?.actions?.none { it.id == action } != false) return@launch
+                _actions.tryEmit(ActionPress(sport, action, devices[address]?.name ?: name))
+            }
         }
 
         private val gestures = HashMap<String, ButtonGestures>()

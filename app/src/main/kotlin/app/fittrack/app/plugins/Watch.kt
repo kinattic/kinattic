@@ -17,6 +17,8 @@ import app.fittrack.plugin.SensorPrecision
 import app.fittrack.plugin.SeriesRecord
 import app.fittrack.plugin.SessionRecord
 import app.fittrack.plugin.WorkoutControl
+import app.fittrack.plugin.WorkoutNow
+import app.fittrack.pluginkit.WorkoutShown
 import app.fittrack.plugin.tr
 import app.fittrack.pluginkit.CodeException
 import app.fittrack.pluginkit.ConnectedDevice
@@ -99,6 +101,10 @@ data class WatchState(
     val refused: Boolean = false,
     /** Something the plugin's code asks the person, such as the code on the watch. */
     val question: String? = null,
+    /** The watch's own app (api 16): the version it has, how far sending it is (0 to 1), or why that failed. */
+    val appVersion: Int? = null,
+    val appPart: Float? = null,
+    val appError: String? = null,
 ) {
     enum class Link { OFF, CONNECTING, CONNECTED }
 }
@@ -141,6 +147,7 @@ class Watch(
         WatchState(
             paired = settings.getString(KEY_PAIRED)?.split('|', limit = 2)?.takeIf { it.size == 2 }?.let { PairedWatch(it[0], it[1]) },
             lastSyncEpochMs = settings.getString(KEY_LAST_SYNC)?.toLongOrNull(),
+            appVersion = settings.getString(KEY_APP)?.toIntOrNull(),
         ),
     )
     val state: StateFlow<WatchState> = _state.asStateFlow()
@@ -210,12 +217,17 @@ class Watch(
 
     private fun shown(s: WatchState) = WearableShown(s.paired?.name ?: device.label, s.paired != null, (s.heartRate?.toDouble() ?: s.latest[Metric.HEART_RATE]?.second))
 
+    /** The workout on the phone, for a watch that follows workouts ([DevicePlugin.workouts]). */
+    private var phoneWorkout: WorkoutNow? = null
+    private val following get() = device.workouts && phoneWorkout != null
+
     init {
         scope.launch { showLatest() }
         scope.launch { PhoneNotifications.listening.collect { act { refresh() } } }
         scope.launch { PhoneNotifications.events.collect { e -> act { heard(e) } } }
         sensors?.let { r ->
             scope.launch { r.wanted.collect(::setWanted) }
+            scope.launch { r.workout.collect { w -> act { followed(w) } } }
             scope.launch {
                 combine(_state.map { it.paired to (it.link == WatchState.Link.CONNECTED) }.distinctUntilChanged(), enabled, r.wanted) { (watch, up), on, wanted -> Triple(watch.takeIf { on }, up, wanted) }
                     .collect { (watch, up, wanted) -> announce(r, watch, up, wanted) }
@@ -285,7 +297,7 @@ class Watch(
         if (link != null && !possible) stopLink()
         conversation?.wanted(wantedNow())
         if (!possible) return
-        if (visible || workout || notifying) { if (link == null) startLink(paired!!) }
+        if (visible || workout || notifying || following) { if (link == null) startLink(paired!!) }
         // Switching to another app for a moment should not cost the connection.
         else if (link != null) linger = scope.launch { delay(LINGER_MS); withTimeoutOrNull(MAX_SYNC_MS) { _state.first { !it.syncing } }; lock.withLock { stopLink() } }
     }
@@ -587,7 +599,8 @@ class Watch(
         _state.update { it.copy(link = WatchState.Link.CONNECTED, error = null) }
         showWaiting()
         val last = _state.value.lastSyncEpochMs ?: 0
-        if (!workout && (syncWanted || System.currentTimeMillis() - last > MIN_INTERVAL_MS)) startSync()
+        phoneWorkout?.takeIf { device.workouts }?.let { conversation?.workout(toWatch(it)) }
+        if (!workout && !following && (syncWanted || System.currentTimeMillis() - last > MIN_INTERVAL_MS)) startSync()
     }
 
     private fun disconnected() {
@@ -595,7 +608,7 @@ class Watch(
         newsJob?.cancel()
         quiet?.cancel()
         conversation = null
-        _state.update { it.copy(heartRate = null, syncing = false, progress = null, question = null) }
+        _state.update { it.copy(heartRate = null, syncing = false, progress = null, question = null, appPart = null) }
     }
 
     /** What the plugin's code reports, one thing after the other. */
@@ -618,6 +631,12 @@ class Watch(
                 a.key?.let { copied(it) }
             }
             is DeviceAction.Copied -> copied(a.key)
+            is DeviceAction.Act -> {
+                val w = phoneWorkout
+                log("tapped on the watch: ${a.id}")
+                if (w != null && device.workouts) _state.value.paired?.let { sensors?.act(it.address, w.sport, a.id) }
+            }
+            is DeviceAction.App -> app(a)
             // Finished also when the watch is gone by then.
             DeviceAction.Synced -> withContext(NonCancellable) { import(whole = true) }
             is DeviceAction.SyncFailed -> {
@@ -628,6 +647,46 @@ class Watch(
             else -> Unit
         }
         if (_state.value.syncing) waitForMore()
+    }
+
+    // ---- the phone's workout on the watch, and the watch's own app (user, Jan 1: "implement the entire thing") ----
+
+    private suspend fun followed(w: WorkoutNow?) {
+        val was = following
+        phoneWorkout = w
+        if (!device.workouts) return
+        conversation?.takeIf { it.isReady }?.workout(w?.let(::toWatch))
+        if (was != following) refresh()
+    }
+
+    private fun toWatch(w: WorkoutNow) = WorkoutShown(
+        w.sport, w.activity.title, w.activity.paused, w.activity.seconds,
+        w.activity.values.map { WorkoutShown.Value(it.label, it.value, it.unit, it.target) },
+        w.activity.step?.let { WorkoutShown.Step(it.label, it.secondsLeft, it.part, it.next) },
+        w.actions.map { it.id to it.label },
+    )
+
+    private fun app(a: DeviceAction.App) {
+        val installed = a.installed
+        val failed = a.failed
+        when {
+            installed != null -> {
+                log("watch app $installed installed")
+                settings.putString(KEY_APP, installed.toString())
+                _state.update { it.copy(appVersion = installed, appPart = null, appError = null) }
+            }
+            failed != null -> {
+                log("watch app not installed: $failed")
+                _state.update { it.copy(appPart = null, appError = device.pack.text(failed)) }
+            }
+            else -> _state.update { it.copy(appPart = a.part?.toFloat(), appError = null) }
+        }
+    }
+
+    /** The button on its page: sends the watch's own app again, connecting first when needed. */
+    fun installApp() = act {
+        val c = conversation
+        if (c != null && c.isReady) c.installApp() else { _state.update { it.copy(appError = tr("Connect the watch first.")) }; refresh() }
     }
 
     // ---- live values ----
@@ -812,6 +871,7 @@ class Watch(
         private const val KEY_LAST_SYNC = "lastSync"
         private const val KEY_SINCE = "pairedSince"
         const val KEY_MEMORY = "device.memory"
+        private const val KEY_APP = "watchApp"
         /** Set once the pairing steps of the plugin's code are done. */
         private const val KEY_LET_IN = "device.paired"
         private const val KEY_OLDEST = "oldestNew"

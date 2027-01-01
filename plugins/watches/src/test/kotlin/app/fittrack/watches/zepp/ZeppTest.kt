@@ -93,6 +93,47 @@ class ZeppTest {
         assertEquals(expected.toList(), b.toList())
     }
 
+    @Test fun `installs its own app, then shows the workout and takes taps`() {
+        val watch = FakeZepp(hasApp = false, appChunk = 2048)
+        val memory = HashMap<String, String>()
+        val phone = pair(watch, memory = memory)
+        assertEquals(phone.log.toString(), plugin.spec.code!!.app!!.bytes().toList(), watch.installed?.toList())
+        assertEquals(1, phone.appActions.last().installed)
+        assertEquals("1", memory["appVersion"])
+        assertTrue(phone.appActions.any { it.part != null && it.part!! > 0.4 && it.part!! < 1 })
+
+        // The app opens before a workout runs, then the workout starts.
+        watch.openApp()
+        phone.run(100)
+        assertEquals("""{"m":"workout","w":null}""", watch.appHeard.single())
+        phone.workout(Samples.workout)
+        val w = watch.appHeard.last()
+        assertTrue(w, w.contains(""""t":"Trainer ride"""") && w.contains(""""v":[["Power","212","W","210"],["Heart rate","141","bpm",null]]""") && w.contains(""""a":[["pause","Pause"],["next_step","Next interval"]]"""))
+        assertTrue(w, w.contains(""""st":{"l":"Threshold: 210 W","r":95,"f":0.4,"n":"Next: 120 W"}"""))
+        watch.tap("next_step")
+        phone.run(100)
+        assertEquals(listOf("next_step"), phone.acts)
+        // Once it is over, a tap does nothing.
+        phone.workout(null)
+        watch.tap("pause")
+        phone.run(100)
+        assertEquals(listOf("next_step"), phone.acts)
+        assertEquals(emptyList<String>(), watch.rejected)
+
+        // Next time the watch has it, and nothing is sent again.
+        val again = FakeZepp()
+        val next = phone(again, memory).apply { connect(paired = true); run(30_000) }
+        assertNull(again.installed)
+        assertEquals(listOf(1), next.appActions.map { it.installed })
+    }
+
+    @Test fun `says when the watch has no room for its app`() {
+        val phone = pair(FakeZepp(hasApp = false, installError = 0x47))
+        assertTrue(phone.appActions.toString(), phone.appActions.last().failed!!.contains("no room"))
+        phone.installApp()
+        assertTrue(phone.appActions.last().failed!!.contains("no room"))
+    }
+
     @Test fun `a key the watch does not know is refused`() {
         val watch = FakeZepp(authKey = "ffeeddccbbaa99887766554433221100".unhex())
         val phone = pair(watch)

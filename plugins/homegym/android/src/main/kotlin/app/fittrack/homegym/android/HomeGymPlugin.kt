@@ -38,6 +38,10 @@ import app.fittrack.plugin.trData
 import app.fittrack.plugin.view
 import app.fittrack.plugin.SessionRecord
 import app.fittrack.plugin.OngoingActivity
+import app.fittrack.plugin.LiveValue
+import app.fittrack.plugin.LiveStep
+import app.fittrack.plugin.I18n
+import kotlin.math.roundToInt
 import app.fittrack.plugin.Combined
 import app.fittrack.plugin.DeviceRecording
 import app.fittrack.plugin.BodyLog
@@ -155,7 +159,27 @@ class HomeGymPlugin(private val appContext: Context) : SourcePlugin, BringsConte
 
     private fun controllerWeight(): Double? = runCatching { controller.bodyWeightKg() }.getOrNull()
 
-    override val ongoing get() = controller.active.view { w -> w?.let { OngoingActivity(trData(it.name), paused = false, sinceEpochMs = it.startMs) } }
+    override val ongoing get() = controller.active.view { w -> w?.let(::ongoingOf) }
+
+    /** The workout as a watch shows it: sets done, and the rest or the next set. */
+    private fun ongoingOf(w: app.fittrack.homegym.workout.LiveWorkout): OngoingActivity {
+        val now = System.currentTimeMillis()
+        val kg = w.volumeKg
+        val values = listOfNotNull(
+            LiveValue(tr("Sets"), "${w.doneSets} / ${w.totalSets}"),
+            w.heartRate.lastOrNull()?.takeIf { now - it.timeEpochMs < 60_000 }?.let { LiveValue(tr("Heart rate"), it.bpm.toString(), "bpm") },
+            LiveValue(tr("Volume"), kg.roundToInt().toString(), "kg"),
+        )
+        val rest = w.rest?.takeIf { !it.isOver(now) }
+        val step = if (rest != null) LiveStep(tr("Rest"), rest.remainingS(now), (1.0 - rest.remainingS(now).toDouble() / rest.durationS.coerceAtLeast(1)).coerceIn(0.0, 1.0))
+        else w.exercises.firstOrNull { !it.allDone }?.let { e ->
+            val set = e.sets.indexOfFirst { !it.done }
+            val s = e.sets[set]
+            val what = listOfNotNull(s.reps?.let { "$it ${tr("reps")}" }, s.weightKg?.let { (if (it % 1.0 == 0.0) it.toInt().toString() else "%.1f".format(I18n.locale, it)) + " kg" }, s.durationS?.let { app.fittrack.shared.Format.clock(it.toLong()) }).joinToString(" · ")
+            LiveStep(trData(controller.catalog.value[e.exerciseId]?.name ?: e.exerciseId), next = listOf(tr("Set {0} of {1}", set + 1, e.sets.size), what).filter { it.isNotEmpty() }.joinToString(" · "))
+        }
+        return OngoingActivity(trData(w.name), paused = false, sinceEpochMs = w.startMs, values = values, step = step)
+    }
 
     override fun deleteSession(session: SessionRecord): Boolean { controller.deleteWorkout(session.id); return true }
 

@@ -1,0 +1,11 @@
+msgid "waiting"
+msgstr "Waiting for KinAttic on the phone"
+
+msgid "idle"
+msgstr "Start a workout in KinAttic"
+
+msgid "paused"
+msgstr "Paused"
+
+msgid "more"
+msgstr "Buttons below"

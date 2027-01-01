@@ -24,6 +24,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
@@ -161,6 +162,7 @@ internal fun WatchScreen(app: FitTrackApp, plugin: InstalledPlugin, watch: Watch
                     card("status") { StatusCard(state, onSync = watch::syncNow, onRetry = { withBluetooth(watch::retry) }) }
                     card("live", tr("Live")) { LiveCard(state) }
                     if (plugin.device?.notifications == true) card("notifications", tr("Phone notifications")) { NotificationsCard(watch) }
+                    plugin.device?.spec?.code?.app?.let { app -> card("watchApp", tr("Watch app")) { WatchAppCard(state, app.name, app.version, watch::installApp) } }
                     card("settings", tr("Settings")) { SettingsCard(app, plugin) { confirmForget = true } }
                 }
                 if (days.isNotEmpty()) section("days", tr("Days")) {
@@ -347,6 +349,27 @@ private fun NotificationsCard(watch: Watch) {
                 n.apps.forEach { (app, name) -> FilterChip(selected = app in n.chosen, onClick = { watch.notifyToggle(app) }, label = { Text(name, maxLines = 1) }) }
             }
         }
+    }
+}
+
+/** The app the plugin installs on the watch itself: which version it has, how far sending it is, and a button to send it again. */
+@Composable
+private fun WatchAppCard(state: WatchState, name: String, version: Int, onInstall: () -> Unit) {
+    FitCard {
+        Text(tr("Watch app"), style = MaterialTheme.typography.titleMedium)
+        val part = state.appPart
+        Text(
+            when {
+                part != null -> tr("Installing {0} on the watch: {1} %", name, (part * 100).toInt())
+                state.appVersion == version -> tr("{0} is on the watch. Open it from the watch's app list during a workout.", name)
+                state.appVersion != null -> tr("The watch has an older {0}. It gets the new one when it connects next.", name)
+                else -> tr("{0} goes on the watch when it connects. Open it from the watch's app list during a workout.", name)
+            },
+            style = MaterialTheme.typography.bodyMedium,
+        )
+        if (part != null) LinearProgressIndicator(progress = { part }, modifier = Modifier.fillMaxWidth())
+        state.appError?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = FitColors.Warning) }
+        OutlinedButton(onClick = onInstall, enabled = part == null) { Text(tr("Install the watch app again")) }
     }
 }
 

@@ -44,6 +44,22 @@ KinAttic puede mostrar las notificaciones del teléfono en el reloj: mensajes (W
 
 Mientras esto está activo, el reloj sigue conectado, también con KinAttic cerrada, para que las notificaciones lleguen enseguida. Lo que silenciaste en el teléfono sigue en silencio. Una llamada suena en el reloj hasta que la contestas o termina, y lo mismo una alarma o un temporizador hasta que lo detienes en el teléfono. Contestar, rechazar o responder desde el reloj aún no funciona, y el reloj muestra un ícono general en vez del de la app. Aún no se probó en un reloj real.
 
+## Pantalla de entrenamiento en el reloj
+
+KinAttic pone en el reloj una pequeña app propia, llamada **KinAttic**, la primera vez que el reloj se conecta. Su página en
+KinAttic lo muestra en la tarjeta **App del reloj**, con un botón para enviarla de nuevo.
+
+1. Empieza un entrenamiento en el teléfono, de cualquier deporte: una rodada en el rodillo, una rodada al aire libre, una
+   carrera, una sesión de gimnasio o un deporte de un plugin.
+2. En el reloj, abre **KinAttic** desde la lista de apps.
+3. El reloj muestra el tiempo, el número principal con su objetivo, dos números más, el paso actual con su cuenta atrás y
+   el anillo de cuánto falta, y lo que sigue. Desliza hacia abajo para ver los botones: las mismas acciones que el deporte
+   ofrece para los botones de control, como **Pausa**, **Siguiente intervalo**, subir y bajar la potencia o marcar una serie.
+
+El reloj se queda conectado mientras corre un entrenamiento, para que la pantalla se mantenga al día. Enviar la app tarda
+un minuto; deja el reloj cerca del teléfono. Todavía no probado en un reloj real: si la app no llega o se queda en
+"Esperando a KinAttic en el teléfono", envía el registro de conexión.
+
 ## Bueno saber
 
 - La **frecuencia cardiaca en vivo** cuenta como la de una banda de pecho: se registra con el entrenamiento y se usa

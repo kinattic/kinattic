@@ -129,7 +129,20 @@ class WorkoutRunner(val workout: Workout, ftpW: Int) {
 
     fun targetFor(phaseIndex: Int): Int = (workout.phases[phaseIndex].ftpRatio * ftpW).roundToInt()
 
-    fun tick(elapsedS: Int): WorkoutTick {
+    /** Seconds of the workout skipped with [skip]: where in it the rider is runs this far ahead of the ride's clock. */
+    var skippedS: Int = 0
+        private set
+
+    /** Goes on with the next step right away. False on the last one. */
+    fun skip(elapsedS: Int): Boolean {
+        val at = elapsedS + skippedS
+        val next = workout.phases.firstOrNull { it.start > at }?.start ?: return false
+        skippedS += next - at
+        return true
+    }
+
+    fun tick(rideS: Int): WorkoutTick {
+        val elapsedS = rideS + skippedS
         val phaseIndex = workout.phases.indexOfLast { it.start <= elapsedS }.coerceAtLeast(0)
         val changed = phaseIndex != currentPhase
         currentPhase = phaseIndex

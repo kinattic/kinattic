@@ -28,6 +28,12 @@ class FakeZepp(
     private val notifyCapabilities: ByteArray = byteArrayOf(2, 5, 0x64, 0, 1, 0, 1, 1, 1),
     /** Says nothing at all to the key exchange. */
     private val silent: Boolean = false,
+    /** Has KinAttic's watch app already, as "id-version". */
+    hasApp: Boolean = true,
+    /** Bytes of the app it takes in one go, as it says when asked. */
+    private val appChunk: Int = 1024,
+    /** The error it gives when the app is to be installed: 0x47 no room, 0 none. */
+    private val installError: Int = 0,
 ) : PretendDevice {
     override val outbox = ArrayDeque<ByteArray>()
     override val sent = ArrayDeque<Pair<String, ByteArray>>()
@@ -53,6 +59,20 @@ class FakeZepp(
     /** What came for its notifications, after the question what it can show. */
     val notifications = ArrayList<ByteArray>()
 
+    /** The apps on it, as the apps endpoint lists them. */
+    val apps = if (hasApp) mutableListOf("%x-1.0.0".format(APP_ID)) else mutableListOf()
+    /** The app that was installed, as it arrived. */
+    var installed: ByteArray? = null
+        private set
+    private var appSize = 0
+    private var appCrc = 0L
+    private val appData = java.io.ByteArrayOutputStream()
+    private var appAsked = 0
+    /** What KinAttic's app on it heard from the phone, as JSON; and whether the phone answered its handshake. */
+    val appHeard = ArrayList<String>()
+    var appOpen = false
+        private set
+
     /** What it has, by kind: blocks of data and when each begins. */
     val stored = HashMap<Int, MutableList<Pair<Long, ByteArray>>>()
 
@@ -70,6 +90,8 @@ class FakeZepp(
             "read" -> if (p.size == 5 && p[0] == 4.toByte()) chunkAcks += p[4].toInt()
             "fetch" -> fetch(p)
             "time" -> time = p
+            "fwctl" -> install(p)
+            "fwdata" -> { appData.write(p); if (appData.size() >= appAsked) progress() }
         }
     }
 
@@ -124,6 +146,7 @@ class FakeZepp(
             }
             HEART -> if (b[0] == 4.toByte()) { heartModes += b[1].toInt(); send(HEART, byteArrayOf(5, 0)) }
             NOTIFY -> if (b[0] == 1.toByte()) send(NOTIFY, notifyCapabilities) else notifications += b
+            APPS -> apps(b)
         }
     }
 
@@ -195,6 +218,54 @@ class FakeZepp(
         }
     }
 
+    // ---- apps ----
+
+    private fun apps(b: ByteArray) {
+        if (b[0] == 2.toByte() && b[2] == 1.toByte()) send(APPS, byteArrayOf(2, 0, 1) + ByteArray(13) + apps.joinToString("") { "$it;" }.toByteArray() + byteArrayOf(0))
+        if (b[0] != 1.toByte() || b.size < 16 || le(b, 8, 4) != APP_ID.toLong()) return
+        when (le(b, 2, 2).toInt()) {
+            1 -> if (!appOpen) { appOpen = true; app(4, """{"m":"hello"}""".toByteArray()) }
+            4 -> appHeard += String(b, 16, b.size - 16)
+        }
+    }
+
+    /** A message of KinAttic's app on it, with the header of every Zepp OS mini program. */
+    private fun app(type: Int, payload: ByteArray) =
+        send(APPS, byteArrayOf(1, 1) + le16(type) + le16(20) + le16(if (type == 1) 0 else 1) + le32(APP_ID.toLong()) + le32(0) + payload)
+
+    /** The person opens KinAttic's app: it says hello once the phone answered. */
+    fun openApp() { appOpen = false; app(1, byteArrayOf(APP_ID.toByte())) }
+    fun closeApp() { appOpen = false; app(2, byteArrayOf(APP_ID.toByte())) }
+    /** The person taps a button of the app. */
+    fun tap(id: String) = app(4, """{"m":"act","id":"$id"}""".toByteArray())
+
+    private fun control(vararg b: Int) { sent += "fwctl" to b.map { it.toByte() }.toByteArray() }
+
+    private fun install(p: ByteArray) {
+        when (p[0].toInt() and 255) {
+            0xD0 -> control(0x10, 0xD0, 1, 0, appChunk and 255, appChunk shr 8)
+            0xD2 -> {
+                check(p[1] == 8.toByte()) { "not an app" }
+                appSize = le(p, 2, 4).toInt(); appCrc = le(p, 6, 4); appData.reset()
+                control(0x10, 0xD2, 1)
+            }
+            0xD3 -> if (installError != 0) control(0x10, 0xD3, installError) else { appAsked = minOf(appChunk, appSize); control(0x10, 0xD3, 1) }
+            0xD5 -> control(0x10, 0xD5, 1)
+            0xD6 -> {
+                val all = appData.toByteArray()
+                val ok = all.size == appSize && CRC32().apply { update(all) }.value == appCrc
+                if (ok) { installed = all; apps.removeAll { it.startsWith("%x-".format(APP_ID)) }; apps += "%x-1.0.0".format(APP_ID) }
+                control(0x10, 0xD6, if (ok) 1 else 0x20)
+            }
+        }
+    }
+
+    private fun progress() {
+        val at = appData.size()
+        appAsked = minOf(at + appChunk, appSize)
+        sent += "fwctl" to byteArrayOf(0x10, 0xD4.toByte()) + le32(at.toLong())
+    }
+
     private fun key(handle: Int) = ByteArray(16) { (session!![it].toInt() xor handle).toByte() }
 
     companion object {
@@ -204,6 +275,8 @@ class FakeZepp(
         const val NOTIFY = 0x001E
         const val BATTERY = 0x0029
         const val AUTH = 0x0082
+        const val APPS = 0x00A0
+        const val APP_ID = 9100001
         const val AUTH_KEY = "0123456789abcdef0123456789abcdef"
 
         fun aes(mode: Int, key: ByteArray, data: ByteArray): ByteArray =
