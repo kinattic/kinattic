@@ -107,6 +107,22 @@ class WatchTest {
     private val hc = Provenance(HealthConnectPlugin.ID, "1", deviceKind = Provenance.KIND_AGGREGATOR)
     private fun bandCards() = cardChoices(InstalledPlugin.list(), emptySet(), app::hasBand) { it.hasCard(app) }.map { it.id }.filter { it == BAND || it == HealthConnectPlugin.ID }
 
+    @Test fun `phone notifications are off at first, and the choice is kept`() {
+        pair()
+        assertFalse(controller.notify.value.on)
+        controller.setNotify(true)
+        controller.notifyToggle("com.whatsapp")
+        waitFor("notifications on") { controller.notify.value.on && controller.notify.value.chosen == setOf("com.whatsapp") }
+        // What was chosen is there again after the app started anew.
+        ContentLibrary.delete("huawei-band")
+        waitFor("no plugins") { app.watches.all.value.isEmpty() }
+        install("huawei-band")
+        assertTrue(controller.notify.value.on)
+        assertEquals(setOf("com.whatsapp"), controller.notify.value.chosen)
+        controller.notifyEveryApp()
+        waitFor("every app") { controller.notify.value.chosen.isEmpty() }
+    }
+
     @Test fun `a band has a card while its device is connected`() {
         runBlocking { app.records.awaitLoaded() }
         assertEquals(emptyList<String>(), bandCards())

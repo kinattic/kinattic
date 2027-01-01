@@ -13,6 +13,14 @@
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-feature android:name="android.hardware.microphone" android:required="false" />
 
+    <!-- The names of the apps whose notifications a band or watch shows. -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+    </queries>
+
     <application
         android:name=".FitTrackApp"
         android:allowBackup="true"
@@ -94,6 +102,17 @@
             <property
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
                 android:value="Sport tracker: shows elapsed time, calories and heart rate of a session in progress." />
+        </service>
+
+        <!-- Phone notifications for a band or watch that shows them, once the person gives notification access. -->
+        <service
+            android:name=".plugins.PhoneNotifications"
+            android:exported="true"
+            android:label="@string/app_name"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
         </service>
 
         <receiver

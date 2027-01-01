@@ -2,15 +2,15 @@
   "format": "fittrack-pack",
   "formatVersion": 1,
   "id": "amazfit-watch",
-  "version": 3,
+  "version": 4,
   "name": "Amazfit watch",
-  "description": "Live heart rate for every workout, and the steps, heart rate, sleep, stress, blood oxygen and workouts with their GPS routes, straight from an Amazfit watch with Zepp OS over Bluetooth. Needs the watch's auth key from your Zepp account once.",
+  "description": "Live heart rate for every workout, and the steps, heart rate, sleep, stress, blood oxygen and workouts with their GPS routes, straight from an Amazfit watch with Zepp OS over Bluetooth. Needs the watch's auth key from your Zepp account once. It can also show your phone's notifications (messages, e-mails, calls).",
   "author": "KinAttic",
   "attribution": "Based on Gadgetbridge (gadgetbridge.org), Copyright (C) 2022-2026 Andreas Shimokawa, José Rebelo and others; key exchange after tiny-ECDH-c by kokke. License: AGPL-3.0-or-later, https://www.gnu.org/licenses/agpl-3.0.html; source in plugins/watches of KinAttic. Not made or supported by Zepp Health or Amazfit.",
   "content": {
     "devices": [
       {
-        "api": 13,
+        "api": 15,
         "name": "Amazfit watch",
         "models": [
           "Amazfit Active Max",
@@ -71,6 +71,7 @@
             "HEART_RATE"
           ],
           "wrist": true,
+          "notifications": true,
           "freshSeconds": 15,
           "mtu": 247
         },
@@ -88,7 +89,7 @@
   },
   "translations": {
     "es-419": {
-      "Live heart rate for every workout, and the steps, heart rate, sleep, stress, blood oxygen and workouts with their GPS routes, straight from an Amazfit watch with Zepp OS over Bluetooth. Needs the watch's auth key from your Zepp account once.": "Frecuencia cardiaca en vivo para cada entrenamiento, y pasos, frecuencia cardiaca, sueño, estrés, oxígeno en sangre y entrenamientos con sus rutas GPS, directo por Bluetooth desde un reloj Amazfit con Zepp OS. Necesita una vez la clave de autenticación del reloj de tu cuenta Zepp.",
+      "Live heart rate for every workout, and the steps, heart rate, sleep, stress, blood oxygen and workouts with their GPS routes, straight from an Amazfit watch with Zepp OS over Bluetooth. Needs the watch's auth key from your Zepp account once. It can also show your phone's notifications (messages, e-mails, calls).": "Frecuencia cardiaca en vivo para cada entrenamiento, y pasos, frecuencia cardiaca, sueño, estrés, oxígeno en sangre y entrenamientos con sus rutas GPS, directo por Bluetooth desde un reloj Amazfit con Zepp OS. Necesita una vez la clave de autenticación del reloj de tu cuenta Zepp. También puede mostrar las notificaciones del teléfono (mensajes, correos, llamadas).",
       "Amazfit watch": "Reloj Amazfit",
       "Amazfit Active Max": "Amazfit Active Max",
       "Amazfit Balance 2 and Balance 2 XT": "Amazfit Balance 2 y Balance 2 XT",
@@ -140,7 +141,7 @@
       "Soccer": "Fútbol"
     },
     "de": {
-      "Live heart rate for every workout, and the steps, heart rate, sleep, stress, blood oxygen and workouts with their GPS routes, straight from an Amazfit watch with Zepp OS over Bluetooth. Needs the watch's auth key from your Zepp account once.": "Live-Herzfrequenz für jedes Training, dazu Schritte, Herzfrequenz, Schlaf, Stress, Blutsauerstoff und Trainings mit ihren GPS-Routen, direkt per Bluetooth von einer Amazfit-Uhr mit Zepp OS. Braucht einmal den Authentifizierungsschlüssel der Uhr aus deinem Zepp-Konto.",
+      "Live heart rate for every workout, and the steps, heart rate, sleep, stress, blood oxygen and workouts with their GPS routes, straight from an Amazfit watch with Zepp OS over Bluetooth. Needs the watch's auth key from your Zepp account once. It can also show your phone's notifications (messages, e-mails, calls).": "Live-Herzfrequenz für jedes Training, dazu Schritte, Herzfrequenz, Schlaf, Stress, Blutsauerstoff und Trainings mit ihren GPS-Routen, direkt per Bluetooth von einer Amazfit-Uhr mit Zepp OS. Braucht einmal den Authentifizierungsschlüssel der Uhr aus deinem Zepp-Konto. Auf Wunsch zeigt sie auch die Benachrichtigungen des Handys (Nachrichten, E-Mails, Anrufe).",
       "Amazfit watch": "Amazfit-Uhr",
       "Amazfit Active Max": "Amazfit Active Max",
       "Amazfit Balance 2 and Balance 2 XT": "Amazfit Balance 2 und Balance 2 XT",

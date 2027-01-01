@@ -636,7 +636,7 @@ del servicio estándar Bluetooth Weight Scale:
 
 | Campo | ¿Obligatorio? | Significado |
 | --- | --- | --- |
-| `api` | sí | `3`, la versión que trajo `colors`, `6` para todo lo marcado con **(6)** abajo, `7` para todo lo marcado con **(7)**, `8` para todo lo marcado con **(8)**, `9` para todo lo marcado con **(9)**, `10` para todo lo marcado con **(10)**, `11` para todo lo marcado con **(11)**, `12` para todo lo marcado con **(12)**, `13` para todo lo marcado con **(13)**, o `14` para todo lo marcado con **(14)**. Usa `14` para un plugin nuevo |
+| `api` | sí | `3`, la versión que trajo `colors`, `6` para todo lo marcado con **(6)** abajo, `7` para todo lo marcado con **(7)**, `8` para todo lo marcado con **(8)**, `9` para todo lo marcado con **(9)**, `10` para todo lo marcado con **(10)**, `11` para todo lo marcado con **(11)**, `12` para todo lo marcado con **(12)**, `13` para todo lo marcado con **(13)**, `14` para todo lo marcado con **(14)**, o `15` para todo lo marcado con **(15)**. Usa `15` para un plugin nuevo |
 | `name`, `models` | `name` | El dispositivo, y qué modelos funcionan |
 | `marker` | sí, salvo en un control **(7)** o un reloj **(9)** | Qué mide, ver abajo. Un dispositivo cuyo código tiene `controls` puede ir sin él, y entonces no tiene `effect`, `prompt`, tarjeta de Inicio ni pestaña |
 | `bluetooth` | uno de estos | Cómo leerlo por Bluetooth |
@@ -732,6 +732,7 @@ la conversación y **traduce lo que averigua a datos que todos los plugins entie
 | `wrist` **(6)** | no | `true` para una pulsera o un reloj. Su frecuencia cardíaca solo cuenta mientras ninguna banda de pecho la tenga |
 | `freshSeconds` **(6)** | no | Cuánto tiempo cuenta un valor en vivo, de 1 a 600, para un dispositivo que informa con menos frecuencia que cada 5 segundos |
 | `mtu` | no | Para paquetes de más de 20 bytes: el más largo más 3 |
+| `notifications` **(15)** | no | `true` para una [pulsera o un reloj](#pulseras-y-relojes) que muestra las notificaciones del teléfono |
 | `script` | sí | El programa, una línea por entrada, hasta 40,000 caracteres (100,000 para un [reloj](#pulseras-y-relojes)). JavaScript sencillo con `let`, `const` y funciones flecha, sin clases ni promesas |
 | `tests` | sí | Conversaciones con un dispositivo simulado |
 
@@ -915,7 +916,24 @@ completa el anterior; en la duda, pide un poco más que solo lo nuevo.
 4. `onSync` cuando se abre la app, después de un entrenamiento, después de `watch.news()` y cuando la persona lo pide. La app sigue
    conectada hasta que termina la sincronización. Si el programa no hace nada más durante un rato, la app la da por terminada.
 
-**En las pruebas**, `on` también puede ser `sync` (con `value` como `since`) y `settings`, y `expect` puede ser `ready` (`text`: el modelo),
+**Notificaciones del teléfono (15).** Una pulsera o un reloj que puede mostrar las notificaciones del teléfono lo dice con
+`"notifications": true` en su `code`. Su página tiene entonces una tarjeta **Notificaciones del teléfono**: la persona la
+activa, le da a KinAttic el acceso a las notificaciones de Android y elige las apps. Mientras está activa, la app mantiene el
+dispositivo conectado, también con KinAttic cerrada, y llama a:
+
+| Función | Se llama cuando |
+| --- | --- |
+| `onNotification(n)` | El teléfono muestra una notificación de una de las apps elegidas, o la app la cambió (otra vez el mismo `id`) |
+| `onNotificationGone(id)` | Ya no está en el teléfono: se leyó, se descartó o, en una llamada, se contestó o terminó |
+
+`n` tiene `id` (un número que no cambia mientras exista la notificación), `app` (el nombre del paquete de la app, como
+`com.whatsapp`), `appName`, `title` (a menudo quien la envía), `text`, `time` (cuándo se publicó, en segundos desde 1970) y
+`kind`: `call` (alguien está llamando), `missedCall`, `message`, `email`, `event` (un recordatorio o una alarma) u `other`. Los
+títulos tienen hasta 200 caracteres y los textos hasta 1000. Solo los ve el dispositivo: el código no puede guardarlos ni
+enviarlos a otro lugar. Nunca llegan las notificaciones de KinAttic, las permanentes (música, navegación, descargas) ni los
+resúmenes silenciosos.
+
+**En las pruebas**, `on` también puede ser `sync` (con `value` como `since`), `settings`, `notification` (con la notificación en `data`; lo que falta se inventa) y `notificationGone` (`value`: el `id`), y `expect` puede ser `ready` (`text`: el modelo),
 `battery` (`value`), `news`, `progress`, `synced`, `syncFailed`, `reconnect`, `copied` (`text`: la clave), `fit` (`hex`: el archivo, `text`: la clave), y
 `minutes`, `sleep`, `day` o `workout` con lo que se entregó en `data`. Al menos una prueba tiene que terminar en algo que el reloj
 guardó. Cuando suena un temporizador, el reloj de la prueba avanza ese tiempo. La dirección es `AA:BB:CC:DD:EE:FF`, en un paquete caben 100

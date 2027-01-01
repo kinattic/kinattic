@@ -12,6 +12,7 @@ import app.fittrack.watches.huawei.Bands
 import app.fittrack.watches.huawei.FakeBand
 import app.fittrack.watches.xiaomi.FakeXiaomi
 import app.fittrack.watches.zepp.FakeZepp
+import app.fittrack.pluginkit.PhoneNotification
 import app.fittrack.watches.xiaomi.Samples as XiaomiSamples
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
@@ -45,11 +46,20 @@ class RecordTest {
 
     private fun huawei(p: DevicePlugin) = listOf(
         talk(p, "Copies a day, a night and a run", Bands.full()) { sync(Bands.T0 - 86_400) },
+        talk(p, "Shows a message and a call", FakeBand()) { notifications() },
         talk(p, "Newer login", FakeBand(version = 3, support = 2)),
         talk(p, "Not this way", FakeBand(version = 3, support = 4, loginType = 6)),
     )
 
     private var zepp: FakeZepp? = null
+
+    /** A message that is read on the phone, and a call that is answered. */
+    private fun Phone.notifications() {
+        notification(PhoneNotification(4, "com.whatsapp", "WhatsApp", "Ana", "Hola", "message", Phone.T0 / 1000))
+        notificationGone(4)
+        notification(PhoneNotification(5, "com.android.dialer", "Phone", "Ana", "Incoming call", "call", Phone.T0 / 1000))
+        notificationGone(5)
+    }
 
     /**
      * Each starts from an earlier pairing: making the phone's own key takes long in a script, and the app plays
@@ -64,6 +74,7 @@ class RecordTest {
             talk(p, "Copies a night, a day and a match, then live heart rate", app.fittrack.watches.zepp.Samples.full().also { zepp = it }, remembered = paired) {
                 run(30_000); sync(forMs = 120_000); wanted(Metric.HEART_RATE); zepp!!.beat(141); zepp!!.beat(255); run(25_000); wanted()
             },
+            talk(p, "Shows a message and a call", FakeZepp(), remembered = paired) { run(30_000); notifications() },
             talk(p, "A key the watch does not know", FakeZepp(authKey = ByteArray(16)), remembered = paired) { run(30_000) },
         )
     }

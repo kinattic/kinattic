@@ -33,6 +33,16 @@ Die erste Synchronisierung liest bis zu den letzten 7 Tagen, soweit die Uhr sie 
 dauern. Danach synchronisiert KinAttic beim Verbinden, nach jedem Training und mit **Jetzt synchronisieren**. Was
 kopiert wurde, ist auf der Uhr als gespeichert markiert, wie bei Gadgetbridge.
 
+## Benachrichtigungen des Handys
+
+KinAttic kann die Benachrichtigungen des Handys auf der Uhr zeigen: Nachrichten (WhatsApp und andere), E-Mails und Anrufe.
+
+1. Schalte auf der Seite der Uhr in KinAttic in der Karte **Benachrichtigungen des Handys** den Schalter **Benachrichtigungen des Handys zeigen** ein.
+2. Tippe auf **Benachrichtigungszugriff erlauben** und schalte KinAttic in der Liste von Android ein. Sagt Android, dass die Einstellung eingeschränkt ist (so bei Apps, die aus einer Datei installiert wurden), öffne Android-Einstellungen › Apps › KinAttic, tippe oben rechts auf ⋮, wähle **Eingeschränkte Einstellungen zulassen** und versuche es noch einmal.
+3. Apps erscheinen in der Karte nach ihrer ersten Benachrichtigung. Tippe die an, die du willst; mit **Alle** kommen die Benachrichtigungen aller Apps an.
+
+Solange das an ist, bleibt die Uhr verbunden, auch wenn KinAttic geschlossen ist, damit Benachrichtigungen sofort ankommen. Was du auf dem Handy stumm geschaltet hast, bleibt stumm. Ein Anruf klingelt auf der Uhr, bis du ihn annimmst oder er endet. Annehmen, ablehnen oder antworten an der Uhr geht noch nicht, und die Uhr zeigt ein allgemeines Symbol statt dem der App. Noch nicht an einer echten Uhr ausprobiert.
+
 ## Gut zu wissen
 
 - **Live-Herzfrequenz** zählt wie ein Brustgurt: Sie wird mit dem Training aufgezeichnet und für Zonen und Kalorien
@@ -46,7 +56,7 @@ kopiert wurde, ist auf der Uhr als gespeichert markiert, wie bei Gadgetbridge.
   Der Schlafwert der Zepp-App ist nicht verfügbar.
 - **Firmware-Updates** kommen weiter über die Zepp-App. Gib ihr für ein Update die Berechtigung zurück, ohne die Uhr
   dort zu entfernen, und nimm sie danach wieder weg.
-- **Benachrichtigungen**, Wetter und Zifferblätter werden nicht an die Uhr geschickt.
+- Wetter und Zifferblätter werden nicht an die Uhr geschickt.
 - **Balance 2 und neue Firmware:** Laut Gadgetbridge verbindet sich eine Balance 2 mit Firmware 3.30.2.1 oder neuer
   manchmal nur über klassisches Bluetooth, das Plugins nicht nutzen können. Verbindet sich deine nicht, schick das Verbindungsprotokoll.
 - **Verbindungsprotokoll kopieren** unten auf der Seite hilft herauszufinden, warum etwas nicht klappt.

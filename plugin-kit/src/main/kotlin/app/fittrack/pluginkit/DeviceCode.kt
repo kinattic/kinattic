@@ -70,6 +70,8 @@ data class CodeSpec(
     val freshSeconds: Int? = null,
     /** Set when the device sends packets of more than 20 bytes: the longest one plus 3. */
     val mtu: Int? = null,
+    /** True for a band or watch that shows the phone's notifications (api 15): its code gets `onNotification` and `onNotificationGone`. */
+    val notifications: Boolean = false,
     /** The JavaScript, one line per entry. */
     val script: List<String>,
     /** Conversations with a pretend device. */
@@ -204,6 +206,21 @@ interface ConnectedDevice {
     }
 }
 
+/**
+ * A notification of another app on the phone, for a band or watch that shows them (api 15). [id] stays the same while
+ * the app changes the notification, and is what `onNotificationGone` names. [kind] is one of [KINDS]. [timeS] is when the
+ * app posted it, in seconds since 1970.
+ */
+data class PhoneNotification(val id: Int, val app: String, val appName: String, val title: String, val text: String, val kind: String, val timeS: Long) {
+    companion object {
+        /** What the notification is about, as the app says it: an incoming call, a missed one, a message, an e-mail, an event (reminder, alarm) or anything else. */
+        val KINDS = listOf("call", "missedCall", "message", "email", "event", "other")
+        /** Longer texts are cut: no watch shows more. */
+        const val MAX_TEXT = 1000
+        const val MAX_TITLE = 200
+    }
+}
+
 /** The code broke, ran too long or asked for something it may not. */
 class CodeException(message: String) : Exception(message)
 
@@ -259,6 +276,24 @@ class DeviceSession(
 
     /** Copy what is new since [sinceSeconds] (1970). */
     fun onSync(sinceSeconds: Long): List<DeviceAction> = call("onSync", sinceSeconds.toDouble())
+
+    /** The phone shows [n], or shows it changed: a band or watch with [CodeSpec.notifications] can show it too. */
+    fun onNotification(n: PhoneNotification): List<DeviceAction> {
+        out.clear()
+        run { cx ->
+            val f = ScriptableObject.getProperty(scope, "onNotification") as? Function ?: return@run
+            val o = cx.newObject(scope)
+            listOf(
+                "id" to n.id.toDouble(), "app" to n.app.take(PhoneNotification.MAX_TITLE), "appName" to n.appName.take(PhoneNotification.MAX_TITLE),
+                "title" to n.title.take(PhoneNotification.MAX_TITLE), "text" to n.text.take(PhoneNotification.MAX_TEXT), "kind" to n.kind, "time" to n.timeS.toDouble(),
+            ).forEach { (k, v) -> ScriptableObject.putProperty(o, k, v) }
+            f.call(cx, scope, scope, arrayOf<Any>(o))
+        }
+        return out.toList()
+    }
+
+    /** The notification [id] is gone from the phone: read, dismissed, or for a call answered or over. */
+    fun onNotificationGone(id: Int): List<DeviceAction> = call("onNotificationGone", id.toDouble())
 
     /** The person changed a setting while the device is connected. */
     fun onSettings(now: Map<String, Double>): List<DeviceAction> {
@@ -638,6 +673,6 @@ class DeviceSession(
         val sensorLimits: Map<Metric, ClosedFloatingPointRange<Double>> = Measurements.live.associateWith { Measurements[it].limits!! }
 
         /** Functions the script can define, and what they are for. */
-        val events = listOf("onPair", "onConnect", "onNotify", "onRead", "onTimer", "onAnswer", "onBonded", "onWanted", "onSync", "onSettings")
+        val events = listOf("onPair", "onConnect", "onNotify", "onRead", "onTimer", "onAnswer", "onBonded", "onWanted", "onSync", "onSettings", "onNotification", "onNotificationGone")
     }
 }

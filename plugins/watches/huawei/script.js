@@ -2,7 +2,7 @@
 // Every message has a service, a command and a list of tagged values, goes out in frames with a checksum, and is
 // encrypted once the two know each other.
 
-const DEVICE = 0x01, FITNESS = 0x07, FILES = 0x0A, WORKOUT = 0x17, PHONE_GPS = 0x18, HEART = 0x19, SATELLITES = 0x1F;
+const DEVICE = 0x01, NOTIFY = 0x02, FITNESS = 0x07, FILES = 0x0A, WORKOUT = 0x17, PHONE_GPS = 0x18, HEART = 0x19, SATELLITES = 0x1F;
 const RESULT = 0x7F, OK = 100000, NO_NETWORK = 100007;
 const ANSWER_MS = 8000, CONFIRM_MS = 45000;
 
@@ -354,6 +354,7 @@ function* connect() {
       var gps = yield askOrNull(PHONE_GPS, 0x01, put(0x81));
       if (gps && gps.list(0x81)) { gpsBits = gps.list(0x81).number(2) || 0; device.log("the band takes positions from the phone: " + String(gps.list(0x81)).slice(0, 40)); }
     }
+    yield setUpNotifications();
     ready = true;
     watch.ready({ model: info.text(0x0A), software: info.text(0x07), battery: charge });
   } catch (e) { device.log("setup: " + reason(e)); device.reconnect(UNKNOWN); }
@@ -362,7 +363,50 @@ function* connect() {
 function onConnect() {
   if (!device.has("write") || !device.has("notify")) { device.fail("This device doesn't speak the Huawei band protocol."); return; }
   device.subscribe("notify");
+  ringing = null;
   start(connect());
+}
+
+// ---- the phone's notifications (Notifications.java and SendNotificationRequest.java in Gadgetbridge) ----
+
+const NOTE_CALL = 0x01, NOTE_STOP = 0x0C, NOTE_EMAIL = 0x0F, NOTE_GENERIC = 0x7F;
+const TEXT = 0x01, SENDER = 0x02, TITLE = 0x03;
+let noteFormat = 2, noteLength = 0, noteNumber = 0, ringing = null;
+
+// How long a text may be and how it is written, then notifications on, as Gadgetbridge does while connecting.
+function* setUpNotifications() {
+  if (services.length && services.indexOf(NOTIFY) < 0) return;
+  var a = yield askOrNull(NOTIFY, 0x02, put(1));
+  var box = a && a.list(0x81), inner = box && box.list(0x82), all = inner && inner.list(0x90);
+  (all ? all.lists(0x91) : []).forEach(c => { if (c.number(0x12) === 1) { noteLength = c.number(0x14) || noteLength; } });
+  yield askOrNull(NOTIFY, 0x04, put(0x81, list(flag(2, true), flag(3, true))));
+  device.log("notifications: texts up to " + (noteLength || "?") + " characters");
+}
+
+// One text of a notification: what it is, how it is written and, unless empty, the words.
+function textOf(type, words) {
+  let t = String(words || "").replace(/\u0000/g, "");
+  return put(0x8D, list(put(0x0E, [type]), put(0x0F, [noteFormat]), t ? put(0x10, bytes.text(t)) : []));
+}
+
+function notify(type, texts, app) {
+  noteNumber = noteNumber >= 255 ? 1 : noteNumber + 1;
+  send(NOTIFY, 0x01, list(put(1, short(noteNumber)), put(2, [type]), flag(3, true), put(0x84, put(0x8C, list.apply(null, texts))), app ? put(0x11, bytes.text(app.slice(0, 127))) : []));
+}
+
+function onNotification(n) {
+  if (!ready) return;
+  if (n.kind === "call") { ringing = n.id; notify(NOTE_CALL, [textOf(TEXT, n.title || n.appName)], null); return; }
+  // The band cuts nothing itself: as Gadgetbridge, leave room and end with three dots.
+  let most = noteLength > 20 ? noteLength - 13 : 200, body = n.text.length > most ? n.text.slice(0, most) + "..." : n.text;
+  notify(n.kind === "email" ? NOTE_EMAIL : NOTE_GENERIC, [textOf(TITLE, n.title || n.appName), textOf(SENDER, ""), textOf(TEXT, body)], n.app);
+}
+
+function onNotificationGone(id) {
+  // The band takes away a call that stopped ringing; other notifications stay until read on it.
+  if (!ready || id !== ringing) return;
+  ringing = null;
+  notify(NOTE_STOP, [textOf(TEXT, "")], null);
 }
 
 // ---- live heart rate and steps ----
@@ -466,6 +510,7 @@ let satellites = 0;
 let block = null; // Of a file that is arriving.
 
 function said(m) {
+  if (m.service === NOTIFY && m.command === 0x01) { let r = opened(m).number(RESULT); if (r !== null && r !== OK) device.log("the band refused a notification: " + r); return; }
   if (m.service === FILES && m.command === 0x05) { fileData(m); return; }
   if (m.service === SATELLITES && m.command === 0x01) {
     // The band asks while it looks for its position: right after a workout starts (02: 2 on the user's Band 4 Pro,

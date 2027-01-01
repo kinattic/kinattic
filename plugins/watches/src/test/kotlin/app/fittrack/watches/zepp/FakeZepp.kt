@@ -23,7 +23,9 @@ class FakeZepp(
     /** Bytes of a notification. */
     private val packet: Int = 100,
     /** Endpoints the watch wants encrypted. */
-    private val encrypted: Set<Int> = setOf(HEART, BATTERY),
+    private val encrypted: Set<Int> = setOf(HEART, BATTERY, NOTIFY),
+    /** What it answers about its notifications, as an Active 2 does: version 5, no list, pictures and keys. */
+    private val notifyCapabilities: ByteArray = byteArrayOf(2, 5, 0x64, 0, 1, 0, 1, 1, 1),
     /** Says nothing at all to the key exchange. */
     private val silent: Boolean = false,
 ) : PretendDevice {
@@ -48,6 +50,8 @@ class FakeZepp(
     /** Kind to 1 (copied, may forget) or 9 (keep). */
     val acks = ArrayList<Pair<Int, Int>>()
     val chunkAcks = ArrayList<Int>()
+    /** What came for its notifications, after the question what it can show. */
+    val notifications = ArrayList<ByteArray>()
 
     /** What it has, by kind: blocks of data and when each begins. */
     val stored = HashMap<Int, MutableList<Pair<Long, ByteArray>>>()
@@ -115,10 +119,11 @@ class FakeZepp(
             CONNECTION -> if (b[0] == 1.toByte()) send(CONNECTION, byteArrayOf(2) + le16(244))
             BATTERY -> if (b[0] == 3.toByte()) send(BATTERY, byteArrayOf(4, 0, battery.toByte()) + ByteArray(18))
             SERVICES -> if (b[0] == 3.toByte()) {
-                val list = listOf(CONNECTION, HEART, BATTERY, AUTH)
+                val list = listOf(CONNECTION, HEART, NOTIFY, BATTERY, AUTH)
                 send(SERVICES, byteArrayOf(4) + le16(list.size) + list.flatMap { le16(it).toList() + (if (it in encrypted) 1 else 0).toByte() }.toByteArray())
             }
             HEART -> if (b[0] == 4.toByte()) { heartModes += b[1].toInt(); send(HEART, byteArrayOf(5, 0)) }
+            NOTIFY -> if (b[0] == 1.toByte()) send(NOTIFY, notifyCapabilities) else notifications += b
         }
     }
 
@@ -196,6 +201,7 @@ class FakeZepp(
         const val SERVICES = 0x0000
         const val CONNECTION = 0x0015
         const val HEART = 0x001D
+        const val NOTIFY = 0x001E
         const val BATTERY = 0x0029
         const val AUTH = 0x0082
         const val AUTH_KEY = "0123456789abcdef0123456789abcdef"

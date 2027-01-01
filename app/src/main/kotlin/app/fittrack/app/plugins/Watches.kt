@@ -79,7 +79,10 @@ class WatchPlugin(private val appContext: Context, private var device: DevicePlu
     fun update(newer: DevicePlugin) { device = newer; watch.update(newer) }
 
     /** Its own settings are in the plugin's file; these are the app's part of the page. */
-    override val options get() = PluginOptions(manifest.name, listOf(PluginOption(tr("Forget this device"), words = tr("unpair disconnect remove")))).takeIf { watch.connected }
+    override val options get() = PluginOptions(manifest.name, listOfNotNull(
+        PluginOption(tr("Show phone notifications"), words = tr("notifications messages calls mail WhatsApp")).takeIf { device.notifications },
+        PluginOption(tr("Forget this device"), words = tr("unpair disconnect remove")),
+    )).takeIf { watch.connected }
 
     override val promptInfo: List<PromptInfo>
         get() = if (!watch.connected) emptyList() else PromptTexts().let { t ->

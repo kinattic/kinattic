@@ -637,7 +637,7 @@ vom Standard-Bluetooth-Dienst Weight Scale kommen:
 
 | Feld | Nötig | Bedeutung |
 | --- | --- | --- |
-| `api` | ja | `3`, die Version, die `colors` gebracht hat, `6` für alles, was unten mit **(6)** markiert ist, `7` für alles mit **(7)**, `8` für alles mit **(8)**, `9` für alles mit **(9)**, `10` für alles mit **(10)**, `11` für alles mit **(11)**, `12` für alles mit **(12)**, `13` für alles mit **(13)** oder `14` für alles mit **(14)**. Nimm `14` für ein neues Plugin |
+| `api` | ja | `3`, die Version, die `colors` gebracht hat, `6` für alles, was unten mit **(6)** markiert ist, `7` für alles mit **(7)**, `8` für alles mit **(8)**, `9` für alles mit **(9)**, `10` für alles mit **(10)**, `11` für alles mit **(11)**, `12` für alles mit **(12)**, `13` für alles mit **(13)**, `14` für alles mit **(14)** oder `15` für alles mit **(15)**. Nimm `15` für ein neues Plugin |
 | `name`, `models` | `name` | Das Gerät, und welche Modelle funktionieren |
 | `marker` | ja, außer bei einem Controller **(7)** oder einer Uhr **(9)** | Was es misst, siehe unten. Ein Gerät, dessen Code `controls` hat, kommt ohne aus und hat dann weder `effect` und `prompt` noch eine Karte auf Start oder einen Tab |
 | `bluetooth` | eines davon | Wie es über Bluetooth gelesen wird |
@@ -732,6 +732,7 @@ in Daten übersetzt, die jedes Plugin versteht**:
 | `wrist` **(6)** | nein | `true` für ein Band oder eine Uhr. Die Herzfrequenz zählt dann nur, solange kein Gurt eine hat |
 | `freshSeconds` **(6)** | nein | Wie lange ein Live-Wert zählt, 1 bis 600, für ein Gerät, das seltener als alle 5 Sekunden meldet |
 | `mtu` | nein | Für Pakete über 20 Bytes: das längste plus 3 |
+| `notifications` **(15)** | nein | `true` für ein [Band oder eine Uhr](#bänder-und-uhren), die die Benachrichtigungen des Handys zeigt |
 | `script` | ja | Das Programm, eine Zeile je Eintrag, bis zu 40.000 Zeichen (100.000 bei einer [Uhr](#bänder-und-uhren)). Einfaches JavaScript mit `let`, `const` und Pfeilfunktionen, ohne Klassen oder Promises |
 | `tests` | ja | Gespräche mit einem vorgetäuschten Gerät |
 
@@ -916,7 +917,23 @@ neuerer Bericht ergänzt den älteren. Frag also im Zweifel nach etwas mehr als 
 4. `onSync`, wenn die App geöffnet wird, nach einem Training, nach `watch.news()` und auf Wunsch. Die App bleibt verbunden, bis die
    Synchronisierung zu Ende ist. Tut das Skript eine Weile nichts mehr, beendet die App sie.
 
-**In Tests** kann `on` auch `sync` (mit `value` als `since`) und `settings` sein, und `expect` auch `ready` (`text`: das Modell),
+**Benachrichtigungen des Handys (15).** Ein Band oder eine Uhr, die die Benachrichtigungen des Handys zeigen kann, sagt
+das mit `"notifications": true` in ihrem `code`. Ihre Seite hat dann eine Karte **Benachrichtigungen des Handys**: Man schaltet
+sie ein, gibt KinAttic den Benachrichtigungszugriff von Android und wählt die Apps. Solange sie an ist, hält die App das Gerät
+verbunden, auch wenn KinAttic geschlossen ist, und ruft auf:
+
+| Funktion | Aufgerufen, wenn |
+| --- | --- |
+| `onNotification(n)` | Das Handy eine Benachrichtigung einer der gewählten Apps zeigt oder die App sie geändert hat (wieder dieselbe `id`) |
+| `onNotificationGone(id)` | Sie vom Handy verschwunden ist: gelesen, weggewischt oder bei einem Anruf angenommen oder beendet |
+
+`n` hat `id` (eine Zahl, die gleich bleibt, solange es die Benachrichtigung gibt), `app` (der Paketname der App, etwa
+`com.whatsapp`), `appName`, `title` (oft der Absender), `text`, `time` (wann sie kam, in Sekunden seit 1970) und `kind`:
+`call` (jemand ruft an), `missedCall`, `message`, `email`, `event` (eine Erinnerung oder ein Wecker) oder `other`. Titel haben
+bis zu 200 Zeichen, Texte bis zu 1000. Nur das Gerät sieht sie: Der Code kann sie weder behalten noch woandershin schicken.
+Benachrichtigungen von KinAttic selbst, dauerhafte (Musik, Navigation, Downloads) und stumme Zusammenfassungen kommen nie.
+
+**In Tests** kann `on` auch `sync` (mit `value` als `since`), `settings`, `notification` (mit der Benachrichtigung in `data`; was fehlt, wird erfunden) und `notificationGone` (`value`: die `id`) sein, und `expect` auch `ready` (`text`: das Modell),
 `battery` (`value`), `news`, `progress`, `synced`, `syncFailed`, `reconnect`, `copied` (`text`: der Schlüssel), `fit` (`hex`: die Datei, `text`: der Schlüssel) und
 `minutes`, `sleep`, `day` oder `workout` mit dem Übergebenen in `data`. Mindestens ein Test muss mit etwas enden, was die Uhr
 gespeichert hat. Klingelt ein Timer, geht die Uhr des Tests um seine Zeit weiter. Die Adresse ist `AA:BB:CC:DD:EE:FF`, in ein Paket passen 100

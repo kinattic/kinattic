@@ -23,6 +23,7 @@ import app.fittrack.pluginkit.ConnectedDevice
 import app.fittrack.pluginkit.DeviceAction
 import app.fittrack.pluginkit.DevicePlugin
 import app.fittrack.pluginkit.InstalledPlugins
+import app.fittrack.pluginkit.PhoneNotification
 import app.fittrack.pluginkit.numbers
 import app.fittrack.plugin.WearableShown
 import app.fittrack.plugin.RecordingSource
@@ -101,6 +102,12 @@ data class WatchState(
 ) {
     enum class Link { OFF, CONNECTING, CONNECTED }
 }
+
+/**
+ * What a band or watch that shows the phone's notifications is told. [chosen]: the packages of the apps whose
+ * notifications it shows, empty for all. [apps]: the apps that sent one since, as package and name, to choose from.
+ */
+data class NotifySettings(val on: Boolean = false, val chosen: Set<String> = emptySet(), val apps: List<Pair<String, String>> = emptyList())
 
 /**
  * Keeps the band or watch of an installed plugin connected while the app is open or a workout runs, copies what it
@@ -190,6 +197,14 @@ class Watch(
     @Volatile private var lastLiveMs = 0L
     private val liveMs = (device.spec.code?.freshSeconds ?: LIVE_FRESH_S) * 1_000L
 
+    private val _notify = MutableStateFlow(readNotify())
+    /** Whether it shows the phone's notifications, and of which apps. Only for a plugin that can ([DevicePlugin.notifications]). */
+    val notify: StateFlow<NotifySettings> = _notify.asStateFlow()
+    /** Notifications that came while it was not connected, shown once it is. Only recent ones. */
+    private val waiting = ArrayList<Pair<Long, PhoneNotification>>()
+    /** Notifications it was given, to tell it when they are gone. */
+    private val given = LinkedHashSet<Int>()
+
     /** As its card on Home shows it. */
     val shown: StateFlow<WearableShown> = _state.map(::shown).stateIn(scope, SharingStarted.Eagerly, shown(_state.value))
 
@@ -197,6 +212,8 @@ class Watch(
 
     init {
         scope.launch { showLatest() }
+        scope.launch { PhoneNotifications.listening.collect { act { refresh() } } }
+        scope.launch { PhoneNotifications.events.collect { e -> act { heard(e) } } }
         sensors?.let { r ->
             scope.launch { r.wanted.collect(::setWanted) }
             scope.launch {
@@ -255,6 +272,9 @@ class Watch(
         refresh()
     }
 
+    /** It shows the phone's notifications now, so it stays connected also while the app is closed. */
+    private val notifying get() = device.notifications && _notify.value.on && PhoneNotifications.listening.value
+
     private fun wantedNow(): Set<Metric> = (if (screenOpen && visible) wanted + Metric.HEART_RATE else wanted) intersect device.gives
 
     private suspend fun refresh() {
@@ -265,7 +285,7 @@ class Watch(
         if (link != null && !possible) stopLink()
         conversation?.wanted(wantedNow())
         if (!possible) return
-        if (visible || workout) { if (link == null) startLink(paired!!) }
+        if (visible || workout || notifying) { if (link == null) startLink(paired!!) }
         // Switching to another app for a moment should not cost the connection.
         else if (link != null) linger = scope.launch { delay(LINGER_MS); withTimeoutOrNull(MAX_SYNC_MS) { _state.first { !it.syncing } }; lock.withLock { stopLink() } }
     }
@@ -462,6 +482,73 @@ class Watch(
         override fun position(forMs: Long) = phonePosition(forMs)
     }
 
+    // ---- the phone's notifications on the wrist (user, Jan 1: "would the other notifications like WhatsApp and mail work") ----
+
+    private fun readNotify() = NotifySettings(
+        on = settings.getString(KEY_NOTIFY) == "1",
+        chosen = settings.getString(KEY_NOTIFY_CHOSEN).orEmpty().split('\n').filter { it.isNotBlank() }.toSet(),
+        apps = settings.getString(KEY_NOTIFY_APPS).orEmpty().split('\n').mapNotNull { l -> l.split('\t', limit = 2).takeIf { it.size == 2 }?.let { it[0] to it[1] } },
+    )
+
+    private fun saveNotify(n: NotifySettings) {
+        _notify.value = n
+        settings.putString(KEY_NOTIFY, if (n.on) "1" else null)
+        settings.putString(KEY_NOTIFY_CHOSEN, n.chosen.sorted().joinToString("\n").ifEmpty { null })
+        settings.putString(KEY_NOTIFY_APPS, n.apps.joinToString("\n") { (p, name) -> "$p\t${name.replace('\t', ' ').replace('\n', ' ')}" }.ifEmpty { null })
+    }
+
+    /** Shows the phone's notifications on it, or stops. Also needs Android's notification access. */
+    fun setNotify(on: Boolean) = act {
+        saveNotify(_notify.value.copy(on = on))
+        if (!on) { waiting.clear(); given.clear() }
+        refresh()
+    }
+
+    /** Shows the notifications of all apps, as at first. */
+    fun notifyEveryApp() = act { saveNotify(_notify.value.copy(chosen = emptySet())) }
+
+    /** Adds the app with the package [app] to those it shows the notifications of, or takes it away. */
+    fun notifyToggle(app: String) = act { _notify.value.let { n -> saveNotify(n.copy(chosen = if (app in n.chosen) n.chosen - app else n.chosen + app)) } }
+
+    private fun heard(e: PhoneNotifications.Event) {
+        if (!notifying) return
+        when (e) {
+            is PhoneNotifications.Event.Shown -> {
+                val n = e.notification
+                _notify.value.let { s -> if (s.apps.none { it.first == n.app }) saveNotify(s.copy(apps = (s.apps + (n.app to n.appName)).sortedBy { it.second.lowercase() }.takeLast(MAX_APPS))) }
+                val chosen = _notify.value.chosen
+                if (chosen.isNotEmpty() && n.app !in chosen) return
+                val c = conversation
+                if (c != null && c.isReady) give(c, n)
+                else {
+                    waiting.removeAll { it.second.id == n.id }
+                    waiting += System.currentTimeMillis() to n
+                    while (waiting.size > MAX_WAITING) waiting.removeAt(0)
+                }
+            }
+            is PhoneNotifications.Event.Gone -> {
+                waiting.removeAll { it.second.id == e.id }
+                if (given.remove(e.id)) conversation?.takeIf { it.isReady }?.notificationGone(e.id)
+            }
+        }
+    }
+
+    private fun give(c: DeviceConversation, n: PhoneNotification) {
+        // What it says stays out of the log: only who sent it.
+        log("notification ${n.id} (${n.kind}) from ${n.app}")
+        given += n.id
+        while (given.size > MAX_GIVEN) given.remove(given.first())
+        c.notification(n)
+    }
+
+    private fun showWaiting() {
+        val c = conversation ?: return
+        val fresh = System.currentTimeMillis() - WAITING_MS
+        val now = waiting.filter { it.first >= fresh }.map { it.second }
+        waiting.clear()
+        if (notifying) now.forEach { give(c, it) }
+    }
+
     // ---- the phone's position, as a head start for the device's GPS (user, Dec 29) ----
 
     @Volatile private var lastFix: GpsFix? = null
@@ -496,6 +583,7 @@ class Watch(
         // Said by the code already, unless the connection ended right then.
         if (conversation == null) return
         _state.update { it.copy(link = WatchState.Link.CONNECTED, error = null) }
+        showWaiting()
         val last = _state.value.lastSyncEpochMs ?: 0
         if (!workout && (syncWanted || System.currentTimeMillis() - last > MIN_INTERVAL_MS)) startSync()
     }
@@ -725,6 +813,14 @@ class Watch(
         /** Set once the pairing steps of the plugin's code are done. */
         private const val KEY_LET_IN = "device.paired"
         private const val KEY_OLDEST = "oldestNew"
+        private const val KEY_NOTIFY = "notify"
+        private const val KEY_NOTIFY_CHOSEN = "notifyApps"
+        private const val KEY_NOTIFY_APPS = "notifySeen"
+        /** Apps to choose from at most, and notifications kept for when it is connected again, and for how long. */
+        private const val MAX_APPS = 60
+        private const val MAX_WAITING = 10
+        private const val WAITING_MS = 3 * 60_000L
+        private const val MAX_GIVEN = 200
 
         private val SERIAL = Regex("-[0-9A-Fa-f]{2,4}$")
         /** What the code may write at once on classic Bluetooth, which has no packets of its own size. */

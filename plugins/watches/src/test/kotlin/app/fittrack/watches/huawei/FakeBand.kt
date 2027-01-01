@@ -46,6 +46,12 @@ class FakeBand(
     val refuses = HashSet<Pair<Int, Int>>()
     val silent = HashSet<Pair<Int, Int>>()
     var always = false
+    /** The notifications it was sent, and whether it was told to show them. */
+    val notes = ArrayList<Tlv>()
+    var notesOn = false
+    /** The longest text it shows, as it says when asked. */
+    var noteLength = 250
+
     /** What it says to each position of the phone. */
     var gpsAnswer = 100000
 
@@ -112,6 +118,9 @@ class FakeBand(
         7 to 0x17 -> { intervals = t.int(1) == 1; Tlv().int(0x7F, 100000) }
         7 to 0x1C -> { always = t.int(1) == 1; Tlv().int(0x7F, 100000) }
         0x19 to 0x01 -> { live = t.int(1) == 1; null }
+        2 to 0x01 -> { notes += t; Tlv().int(0x7F, 100000) }
+        2 to 0x02 -> Tlv().list(0x81, Tlv().list(0x82, Tlv().list(0x90, Tlv().list(0x91, Tlv().byte(0x12, 1).byte(0x13, 2).short(0x14, noteLength)).list(0x91, Tlv().byte(0x12, 5).byte(0x13, 2).short(0x14, 20)))))
+        2 to 0x04 -> { notesOn = t.list(0x81)?.int(2) == 1; Tlv().int(0x7F, 100000) }
         // Takes speed, altitude, latitude and longitude, and accuracy; one position per message (Band 4 Pro: unknown).
         0x18 to 0x01 -> Tlv().list(0x81, Tlv().byte(2, 0x95).byte(3, 1).byte(4, 1).byte(5, 1))
         0x18 to 0x02 -> null

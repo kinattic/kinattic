@@ -164,7 +164,9 @@ class PluginKitTest {
 
     @Test fun `watch rules refuse`() {
         val band = examples.getValue("huawei-band")
-        fails("readable", band, "\"api\": 13" to "\"api\": 8")
+        fails("readable", band, "\"api\": 15" to "\"api\": 8")
+        // Phone notifications came with api 15.
+        fails("readable", band, "\"api\": 15" to "\"api\": 14")
         fails("readable", band, "\"watch\": {" to "\"marker\": { \"key\": \"x\", \"name\": \"X\", \"unit\": \"bpm\", \"min\": 1, \"max\": 2, \"normal\": 1 }, \"watch\": {")
         fails("device-description", band, "\"pairing\": [" to "\"pairing\": [\"\",")
         // Only a watch has these.

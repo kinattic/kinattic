@@ -4,7 +4,7 @@
 // both sides work out from the auth key and an elliptic curve key exchange. What the watch saved is fetched on two
 // other characteristics, one kind at a time, from a time on.
 
-const SERVICES = 0x0000, CONNECTION = 0x0015, HEART = 0x001D, BATTERY = 0x0029, AUTH = 0x0082;
+const SERVICES = 0x0000, CONNECTION = 0x0015, HEART = 0x001D, NOTIFY = 0x001E, BATTERY = 0x0029, AUTH = 0x0082;
 const ANSWER_MS = 10000, FETCH_MS = 20000;
 const DAY_S = 86400, FIRST_DAYS = 7;
 
@@ -240,6 +240,7 @@ function arrived(endpoint, b) {
     tell("services", list);
   } else if (endpoint === CONNECTION && b[0] === 2 && b.length >= 3) watchMtu = Math.max(23, le(b, 1, 2) + 3);
   else if (endpoint === CONNECTION && b[0] === 3) send(CONNECTION, [4]);
+  else if (endpoint === NOTIFY) notifyArrived(b);
   else if (endpoint === BATTERY && b[0] === 4 && b.length >= 3 && b[2] <= 100) {
     battery = b[2];
     if (!tell("battery", battery) && ready) watch.battery(battery);
@@ -269,7 +270,7 @@ let ready = false, syncing = false, fetching = null;
 function onConnect() {
   if (!["write", "read", "fetch", "data"].every(c => device.has(c))) { device.fail(NOT_ZEPP); return; }
   if (cleanKey(device.recall("authKey")) === null) { device.fail(NO_KEY); return; }
-  ready = false; syncing = false; fetching = null; session = null; secured = {}; handle = 0; watchMtu = 23; incoming = null; battery = null; beating = false;
+  ready = false; syncing = false; fetching = null; noteVersion = -1; notePictures = false; noteKey = false; ringing = null; session = null; secured = {}; handle = 0; watchMtu = 23; incoming = null; battery = null; beating = false;
   ["read", "fetch", "data", "heart"].forEach(c => { if (device.has(c)) device.subscribe(c); });
   start(connect());
 }
@@ -313,6 +314,8 @@ function* connect() {
     send(SERVICES, [3]);
     var list = yield until("services", ANSWER_MS);
     (list || []).forEach(s => { secured[s[0]] = s[1]; });
+    // What its notifications can show; the answer comes by itself.
+    if ((list || []).some(s => s[0] === NOTIFY)) send(NOTIFY, [1]);
     send(BATTERY, [3]);
     var charge = battery;
     if (charge === null) charge = yield until("battery", 3000);
@@ -353,6 +356,58 @@ function beat(p) {
   if (!beating || p.length < 2) return;
   let bpm = sensible(p[0] & 1 ? (p.length >= 3 ? le(p, 1, 2) : 0) : p[1]);
   if (bpm !== null) device.sensor("HEART_RATE", bpm);
+}
+
+// ---- the phone's notifications (ZeppOsNotificationService in Gadgetbridge) ----
+// 03, the number, the type, 00 to show or 02 to take away, then texts that each end in a zero byte.
+
+const NOTE_NORMAL = 0xFA, NOTE_CALL = 0x03, NOTE_SHOW = 0x00, NOTE_REMOVE = 0x02;
+const NOTE_TEXT = 512; // Gadgetbridge's longest text.
+let noteVersion = -1, notePictures = false, noteKey = false;
+let ringing = null; // The number of the call that rings on the wrist.
+
+// A text as the watch takes it: UTF-8 and a zero byte, with no zero inside.
+function zero(text, most) {
+  let t = String(text || "").replace(/\u0000/g, "");
+  if (most && t.length > most) t = t.slice(0, most - 1) + "\u2026";
+  return bytes.text(t).concat([0]);
+}
+
+function notifyArrived(b) {
+  if (b[0] === 2 && b.length >= 2) {
+    // 02 version [unknown(2) unknown(1) hasList [count(2) list]] [pictures key ...]: which fields a notification has.
+    noteVersion = b[1];
+    let at = 2;
+    if (noteVersion >= 4 && b.length >= at + 4) { let list = b[at + 3]; at += 4; if (list !== 0 && b.length >= at + 2) at += 2 + le(b, at, 2); }
+    if (noteVersion >= 5 && b.length >= at + 2) { notePictures = b[at] !== 0; noteKey = b[at + 1] !== 0; }
+    device.log("notifications: version " + noteVersion + (notePictures ? ", pictures" : "") + (noteKey ? ", keys" : ""));
+  }
+  // 05 is the person dismissing it on the wrist (03), muting (02) or rejecting a call (01); 10 asks for the app's icon,
+  // which it then leaves out. Neither can be done from here yet.
+  else if (b[0] === 5 && b.length >= 2) device.log("notifications: dismissed on the watch (" + b[1] + ")");
+  else if (b[0] === 0x10) device.log("notifications: the watch asks for an icon");
+}
+
+function call(n, rings) {
+  // The number of a call is always 0: there is one at a time. Then the caller, two zero bytes, the phone number (none
+  // here) and whether it can be answered with a message (not without a number).
+  send(NOTIFY, [3].concat(le32(0), [NOTE_CALL, rings ? 0 : 2, 0], zero(n ? n.title || n.appName : "", 100), [0, 0], zero(""), [0]));
+}
+
+function onNotification(n) {
+  if (!ready) return;
+  if (n.kind === "call") { ringing = n.id; call(n, true); return; }
+  let b = [3].concat(le32(n.id), [NOTE_NORMAL, NOTE_SHOW], zero(n.app, 100), zero(n.title || n.appName, 100), zero(n.text, NOTE_TEXT), zero(n.appName, 100), [0]);
+  if (noteVersion >= 5) b.push(0); // 1 would be silent.
+  if (notePictures) b.push(0);
+  if (noteKey) b = b.concat(zero(String(n.id)));
+  send(NOTIFY, b);
+}
+
+function onNotificationGone(id) {
+  if (!ready) return;
+  if (id === ringing) { ringing = null; call(null, false); return; }
+  send(NOTIFY, [3].concat(le32(id), [NOTE_NORMAL, NOTE_REMOVE, 0, 0, 0, 0, 0]));
 }
 
 // ---- what arrives ----

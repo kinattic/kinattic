@@ -34,6 +34,16 @@ La primera sincronización lee hasta los últimos 7 días, hasta donde el reloj 
 minutos. Después, KinAttic sincroniza al conectarse, después de cada entrenamiento y con **Sincronizar ahora**. Lo que
 se copió queda marcado en el reloj como guardado, como hace Gadgetbridge.
 
+## Notificaciones del teléfono
+
+KinAttic puede mostrar las notificaciones del teléfono en el reloj: mensajes (WhatsApp y otros), correos y llamadas.
+
+1. En la página del reloj en KinAttic, activa **Mostrar notificaciones del teléfono** en la tarjeta **Notificaciones del teléfono**.
+2. Toca **Permitir acceso a las notificaciones** y activa KinAttic en la lista de Android. Si Android dice que el ajuste está restringido (lo hace con las apps instaladas desde un archivo), abre Ajustes de Android › Apps › KinAttic, toca ⋮ arriba a la derecha, elige **Permitir ajustes restringidos** y vuelve a intentarlo.
+3. Las apps aparecen en la tarjeta después de su primera notificación. Toca las que quieras; con **Todo**, le llegan las notificaciones de todas las apps.
+
+Mientras esto está activo, el reloj sigue conectado, también con KinAttic cerrada, para que las notificaciones lleguen enseguida. Lo que silenciaste en el teléfono sigue en silencio. Una llamada suena en el reloj hasta que la contestas o termina. Contestar, rechazar o responder desde el reloj aún no funciona, y el reloj muestra un ícono general en vez del de la app. Aún no se probó en un reloj real.
+
 ## Bueno saber
 
 - La **frecuencia cardiaca en vivo** cuenta como la de una banda de pecho: se registra con el entrenamiento y se usa
@@ -47,7 +57,7 @@ se copió queda marcado en el reloj como guardado, como hace Gadgetbridge.
   Gadgetbridge. La puntuación de sueño de la app Zepp no está disponible.
 - Las **actualizaciones del reloj** siguen llegando por la app Zepp. Vuelve a darle el permiso para una actualización,
   sin quitar el reloj ahí, y luego quítaselo otra vez.
-- Las **notificaciones**, el clima y las esferas no se envían al reloj.
+- El clima y las esferas no se envían al reloj.
 - **Balance 2 y firmware nuevo:** Gadgetbridge cuenta que un Balance 2 con firmware 3.30.2.1 o más nuevo a veces solo
   se conecta por Bluetooth clásico, que los plugins no pueden usar. Si el tuyo no se conecta, envía el registro de conexión.
 - **Copiar registro de conexión**, al final de la página, ayuda a encontrar por qué algo no funciona.

@@ -16,7 +16,7 @@ internal object CodeTests {
     /** 1 January 2026, 00:00 UTC: what device.now() says in tests. */
     private const val NOW = 1_767_225_600_000L
 
-    private val eventNames = setOf("pair", "connect", "notify", "read", "timer", "answer", "bonded", "wanted", "sync", "settings")
+    private val eventNames = setOf("pair", "connect", "notify", "read", "timer", "answer", "bonded", "wanted", "sync", "settings", "notification", "notificationGone")
     private val actionNames = setOf("subscribe", "write", "read", "timer", "reading", "sensor", "press", "button", "bond", "ask", "paired", "fail", "reconnect", "ready", "battery", "news", "progress", "synced", "syncFailed", "copied", "fit", "minutes", "sleep", "day", "workout")
 
     /** For a watch the time moves on by what a timer was set to when it rings. Any other plugin's stands still. */
@@ -80,9 +80,22 @@ internal object CodeTests {
         "answer" -> s.onAnswer(step.text.orEmpty())
         "settings" -> s.onSettings(emptyMap())
         "sync" -> s.onSync(step.value?.toLong() ?: 0)
+        "notification" -> s.onNotification(notification(step))
+        "notificationGone" -> s.onNotificationGone(step.value?.toInt() ?: 1)
         "wanted" -> wanted(step).let { w -> s.onWanted(DeviceSession.sensorLimits.keys.filter { it.name in w }.toSet(), WorkoutControl.entries.filter { it.name in w }.toSet()) }
         else -> s.onBonded()
     }.also(clock::heed)
+
+    /** A notification of the phone, from "data": { "id", "app", "appName", "title", "text", "kind", "time" }, each of which can be left out. */
+    private fun notification(step: CodeStep): PhoneNotification {
+        val o = step.data as? JsonObject ?: JsonObject(emptyMap())
+        fun text(k: String, or: String) = (o[k] as? JsonPrimitive)?.takeIf { it.isString }?.content ?: or
+        fun number(k: String) = (o[k] as? JsonPrimitive)?.doubleOrNull
+        return PhoneNotification(
+            number("id")?.toInt() ?: 1, text("app", "com.example.chat"), text("appName", "Chat"), text("title", ""), text("text", ""),
+            text("kind", "message"), number("time")?.toLong() ?: (NOW / 1000),
+        )
+    }
 
     /** "HEART_RATE, STEPS", or nothing when the workout is over. */
     private fun wanted(step: CodeStep) = step.text.orEmpty().split(',').map { it.trim() }.filter { it.isNotEmpty() }
@@ -173,6 +186,10 @@ internal object CodeTests {
         }
         attempt("onWanted before the device said anything") { s.onWanted(p.gives, p.controls); s.onWanted(emptySet()) }?.let { return it }
         if (p.isWatch) attempt("onSync before the watch said anything") { s.onSync(0); s.onTimer() }?.let { return it }
+        if (p.notifications) attempt("a notification before the watch said anything") {
+            PhoneNotification.KINDS.forEachIndexed { i, k -> s.onNotification(PhoneNotification(i + 1, "", "", "\u0000\uD83D\uDE00", "x".repeat(PhoneNotification.MAX_TEXT + 5), k, 0)) }
+            s.onNotificationGone(1); s.onNotificationGone(-5)
+        }?.let { return it }
         return attempt("a wrong answer from the person") { s.onAnswer(""); s.onAnswer("not a number") }
     }
 }

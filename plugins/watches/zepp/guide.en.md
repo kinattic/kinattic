@@ -33,6 +33,16 @@ The first sync reads up to the last 7 days, as far as the watch still has them, 
 KinAttic syncs when it connects, after each workout and with **Sync now**. What was copied is marked on the watch as
 saved, as Gadgetbridge does.
 
+## Phone notifications
+
+KinAttic can show your phone's notifications on the watch: messages (WhatsApp and others), e-mails and calls.
+
+1. On the watch's page in KinAttic, turn on **Show phone notifications** in the card **Phone notifications**.
+2. Tap **Allow notification access** and turn KinAttic on in Android's list. If Android says the setting is restricted (it does for apps installed from a file), open Android settings › Apps › KinAttic, tap ⋮ at the top right, choose **Allow restricted settings**, and try again.
+3. Apps show up in the card after their first notification. Tap the ones you want; with **All**, every app's notifications go to the watch.
+
+While this is on, the watch stays connected, also with KinAttic closed, so that notifications arrive right away. What you silenced on the phone stays silent. A call rings on the watch until you answer it or it ends. Answering, declining or replying from the watch doesn't work yet, and the watch shows a general icon instead of the app's. Not yet tried on a real watch.
+
 ## Good to know
 
 - **Live heart rate** counts like a chest strap: it is recorded with the workout and used for zones and calories. If you
@@ -46,7 +56,7 @@ saved, as Gadgetbridge does.
   app's sleep score is not available.
 - **Firmware updates** still come through the Zepp app. Allow it again for an update, without removing the watch there,
   then take the permission away again.
-- **Notifications**, weather and watch faces are not sent to the watch.
+- Weather and watch faces are not sent to the watch.
 - **Balance 2 and newer firmware:** Gadgetbridge reports that a Balance 2 with firmware 3.30.2.1 or newer sometimes only
   connects over classic Bluetooth, which plugins can't use. If yours doesn't connect, send the connection log.
 - **Copy connection log** at the bottom of the page helps to find out why something doesn't work.

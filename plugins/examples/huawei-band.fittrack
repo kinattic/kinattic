@@ -2,15 +2,15 @@
  "format": "fittrack-pack",
  "formatVersion": 1,
  "id": "huawei-band",
- "version": 10,
+ "version": 11,
  "name": "Huawei band",
- "description": "Live heart rate for every workout, and the steps, heart rate, sleep, blood oxygen and workouts with their routes, straight from a Huawei or Honor band over Bluetooth. No Huawei app needed.",
+ "description": "Live heart rate for every workout, and the steps, heart rate, sleep, blood oxygen and workouts with their routes, straight from a Huawei or Honor band over Bluetooth. No Huawei app needed. It can also show your phone's notifications (messages, e-mails, calls).",
  "author": "KinAttic",
  "attribution": "Based on Gadgetbridge (gadgetbridge.org), Copyright (C) 2022-2026 Damien Gaignon, Martin.JM, Me7c7, Vitalii Tomin and others, and on JoyoFit by Dzulfikar Ats Tsauri. License: AGPL-3.0-or-later, https://www.gnu.org/licenses/agpl-3.0.html; source in plugins/watches of KinAttic. Not made or supported by Huawei.",
  "content": {
   "devices": [
    {
-    "api": 13,
+    "api": 15,
     "name": "Huawei band",
     "models": [
      "Huawei Band 4 Pro",
@@ -23,7 +23,7 @@
       "Tap your band in the list. If the band shows a question, confirm it on its screen.",
       "If the band refuses, reset it (on the band: Settings › System › Reset) and pair again. A reset deletes what is stored on the band."
      ],
-     "note": "Made for the Huawei Band 4 Pro; similar bands that use the same pairing may work too. Notifications from your phone don't reach the band through KinAttic."
+     "note": "Made for the Huawei Band 4 Pro; similar bands that use the same pairing may work too. It can show your phone's notifications: turn them on on its page."
     },
     "code": {
      "find": {
@@ -50,6 +50,7 @@
       "STEPS"
      ],
      "wrist": true,
+     "notifications": true,
      "freshSeconds": 20,
      "mtu": 247,
      "script": [
@@ -57,7 +58,7 @@
       "// Every message has a service, a command and a list of tagged values, goes out in frames with a checksum, and is",
       "// encrypted once the two know each other.",
       "",
-      "const DEVICE = 0x01, FITNESS = 0x07, FILES = 0x0A, WORKOUT = 0x17, PHONE_GPS = 0x18, HEART = 0x19, SATELLITES = 0x1F;",
+      "const DEVICE = 0x01, NOTIFY = 0x02, FITNESS = 0x07, FILES = 0x0A, WORKOUT = 0x17, PHONE_GPS = 0x18, HEART = 0x19, SATELLITES = 0x1F;",
       "const RESULT = 0x7F, OK = 100000, NO_NETWORK = 100007;",
       "const ANSWER_MS = 8000, CONFIRM_MS = 45000;",
       "",
@@ -409,6 +410,7 @@
       "      var gps = yield askOrNull(PHONE_GPS, 0x01, put(0x81));",
       "      if (gps && gps.list(0x81)) { gpsBits = gps.list(0x81).number(2) || 0; device.log(\"the band takes positions from the phone: \" + String(gps.list(0x81)).slice(0, 40)); }",
       "    }",
+      "    yield setUpNotifications();",
       "    ready = true;",
       "    watch.ready({ model: info.text(0x0A), software: info.text(0x07), battery: charge });",
       "  } catch (e) { device.log(\"setup: \" + reason(e)); device.reconnect(UNKNOWN); }",
@@ -417,7 +419,50 @@
       "function onConnect() {",
       "  if (!device.has(\"write\") || !device.has(\"notify\")) { device.fail(\"This device doesn't speak the Huawei band protocol.\"); return; }",
       "  device.subscribe(\"notify\");",
+      "  ringing = null;",
       "  start(connect());",
+      "}",
+      "",
+      "// ---- the phone's notifications (Notifications.java and SendNotificationRequest.java in Gadgetbridge) ----",
+      "",
+      "const NOTE_CALL = 0x01, NOTE_STOP = 0x0C, NOTE_EMAIL = 0x0F, NOTE_GENERIC = 0x7F;",
+      "const TEXT = 0x01, SENDER = 0x02, TITLE = 0x03;",
+      "let noteFormat = 2, noteLength = 0, noteNumber = 0, ringing = null;",
+      "",
+      "// How long a text may be and how it is written, then notifications on, as Gadgetbridge does while connecting.",
+      "function* setUpNotifications() {",
+      "  if (services.length && services.indexOf(NOTIFY) < 0) return;",
+      "  var a = yield askOrNull(NOTIFY, 0x02, put(1));",
+      "  var box = a && a.list(0x81), inner = box && box.list(0x82), all = inner && inner.list(0x90);",
+      "  (all ? all.lists(0x91) : []).forEach(c => { if (c.number(0x12) === 1) { noteLength = c.number(0x14) || noteLength; } });",
+      "  yield askOrNull(NOTIFY, 0x04, put(0x81, list(flag(2, true), flag(3, true))));",
+      "  device.log(\"notifications: texts up to \" + (noteLength || \"?\") + \" characters\");",
+      "}",
+      "",
+      "// One text of a notification: what it is, how it is written and, unless empty, the words.",
+      "function textOf(type, words) {",
+      "  let t = String(words || \"\").replace(/\\u0000/g, \"\");",
+      "  return put(0x8D, list(put(0x0E, [type]), put(0x0F, [noteFormat]), t ? put(0x10, bytes.text(t)) : []));",
+      "}",
+      "",
+      "function notify(type, texts, app) {",
+      "  noteNumber = noteNumber >= 255 ? 1 : noteNumber + 1;",
+      "  send(NOTIFY, 0x01, list(put(1, short(noteNumber)), put(2, [type]), flag(3, true), put(0x84, put(0x8C, list.apply(null, texts))), app ? put(0x11, bytes.text(app.slice(0, 127))) : []));",
+      "}",
+      "",
+      "function onNotification(n) {",
+      "  if (!ready) return;",
+      "  if (n.kind === \"call\") { ringing = n.id; notify(NOTE_CALL, [textOf(TEXT, n.title || n.appName)], null); return; }",
+      "  // The band cuts nothing itself: as Gadgetbridge, leave room and end with three dots.",
+      "  let most = noteLength > 20 ? noteLength - 13 : 200, body = n.text.length > most ? n.text.slice(0, most) + \"...\" : n.text;",
+      "  notify(n.kind === \"email\" ? NOTE_EMAIL : NOTE_GENERIC, [textOf(TITLE, n.title || n.appName), textOf(SENDER, \"\"), textOf(TEXT, body)], n.app);",
+      "}",
+      "",
+      "function onNotificationGone(id) {",
+      "  // The band takes away a call that stopped ringing; other notifications stay until read on it.",
+      "  if (!ready || id !== ringing) return;",
+      "  ringing = null;",
+      "  notify(NOTE_STOP, [textOf(TEXT, \"\")], null);",
       "}",
       "",
       "// ---- live heart rate and steps ----",
@@ -521,6 +566,7 @@
       "let block = null; // Of a file that is arriving.",
       "",
       "function said(m) {",
+      "  if (m.service === NOTIFY && m.command === 0x01) { let r = opened(m).number(RESULT); if (r !== null && r !== OK) device.log(\"the band refused a notification: \" + r); return; }",
       "  if (m.service === FILES && m.command === 0x05) { fileData(m); return; }",
       "  if (m.service === SATELLITES && m.command === 0x01) {",
       "    // The band asks while it looks for its position: right after a workout starts (02: 2 on the user's Band 4 Pro,",
@@ -949,32 +995,32 @@
         {
          "on": "notify",
          "at": "notify",
-         "hex": "0A0512000147056463F0F603A874D3251D775D64"
+         "hex": "0A05120001F7BACBDF4DFD202B0818EF91D8FDBF"
         },
         {
          "on": "notify",
          "at": "notify",
-         "hex": "350701000801000901002145"
+         "hex": "7D070100080100090100C723"
         },
         {
          "expect": "write",
          "at": "write",
-         "hex": "5A003900011301209D2AA89F72FB548C44423734D847F02BFF4D0EA0E0D623FDCA633F0E2DDCA1EC021200010102030405060708090A0B0C0D0E0F10970E"
+         "hex": "5A00390001130120EB1F1EF702EC060B95E24CCD947BC9A19AAF563AEE23C7A0EE90291BEFC8E6F1021200010102030405060708090A0B0C0D0E0F1088F7"
         },
         {
          "on": "notify",
          "at": "notify",
-         "hex": "5A002500011301204AD67983D43DF0C4E37AA7DC"
+         "hex": "5A002500011301205A2DFB565EB2B1AC2F4E2CCC"
         },
         {
          "on": "notify",
          "at": "notify",
-         "hex": "535954A69E890440E1CE92B769FFDFA397D949FB"
+         "hex": "E9D4DAFBF4EBCE19CF695FD972F2EBC209E69728"
         },
         {
          "on": "notify",
          "at": "notify",
-         "hex": "6747"
+         "hex": "8156"
         },
         {
          "expect": "write",
@@ -1004,22 +1050,22 @@
         {
          "on": "notify",
          "at": "notify",
-         "hex": "5A003A0001077C01017D10A15E4F013EE6757689"
+         "hex": "5A003A0001077C01017D101527FB2C301ADB5F8D"
         },
         {
          "on": "notify",
          "at": "notify",
-         "hex": "A16389FE251E5A7E20167CE13E98268002BA11C8"
+         "hex": "ED63E415F00F257E2044F79B389718B61A320735"
         },
         {
          "on": "notify",
          "at": "notify",
-         "hex": "B9DBFBFF6763FBD102814916D53EE42D5EEDC2CE"
+         "hex": "BB5863342D4F3548019393934A8B4D98CD3B7F55"
         },
         {
          "on": "notify",
          "at": "notify",
-         "hex": "CB1EED"
+         "hex": "BF961F"
         },
         {
          "expect": "write",
@@ -1029,17 +1075,17 @@
         {
          "on": "notify",
          "at": "notify",
-         "hex": "5A002A0001057C01017D10949788347666C12462"
+         "hex": "5A002A0001057C01017D1062E5D1F6B4746D1086"
         },
         {
          "on": "notify",
          "at": "notify",
-         "hex": "764B80634A31747E10169425F71B90B27B18B570"
+         "hex": "376BC4DA0BF85F7E10D67C6DB9935CA7D77F9CB5"
         },
         {
          "on": "notify",
          "at": "notify",
-         "hex": "C9CCF3F056B963"
+         "hex": "49489FD364AE15"
         },
         {
          "expect": "write",
@@ -1049,17 +1095,17 @@
         {
          "on": "notify",
          "at": "notify",
-         "hex": "5A002A0001087C01017D1092802A15A24663D415"
+         "hex": "5A002A0001087C01017D10157D75BD2984AB519D"
         },
         {
          "on": "notify",
          "at": "notify",
-         "hex": "82C2B1353526477E10E13A49B97103D4B8D8AEE6"
+         "hex": "AC7C09A9EE6F1A7E1071D07CBBEBC97CD687A83B"
         },
         {
          "on": "notify",
          "at": "notify",
-         "hex": "DED634FF0E3CCF"
+         "hex": "DCD38664227EB4"
         },
         {
          "expect": "write",
@@ -1069,22 +1115,22 @@
         {
          "on": "notify",
          "at": "notify",
-         "hex": "5A004A0001027C01017D10952BDAD8E8AD4FB41E"
+         "hex": "5A004A0001027C01017D109AFDE3840BA28922D8"
         },
         {
          "on": "notify",
          "at": "notify",
-         "hex": "9A99FB26F77C7E7E307F7D552D5D8F3568569644"
+         "hex": "9BB070636570567E30E17B2C78E58C659FEA407A"
         },
         {
          "on": "notify",
          "at": "notify",
-         "hex": "B76AB3086C0703163EDBA5F6A4080E56ED90F9AF"
+         "hex": "D4DFC644B5F069513D6F88772B1714CA706BA331"
         },
         {
          "on": "notify",
          "at": "notify",
-         "hex": "475C340EEBF7C1811105CE1B1E6E45181FD69D"
+         "hex": "1A34BF294DF52590922996A6E1A40F9B7A4480"
         },
         {
          "expect": "write",
@@ -1094,22 +1140,22 @@
         {
          "on": "notify",
          "at": "notify",
-         "hex": "5A004A0001037C01017D10EBC5E5E45D02293372"
+         "hex": "5A004A0001037C01017D10AD2DBC20B2EFB5B51D"
         },
         {
          "on": "notify",
          "at": "notify",
-         "hex": "99CDFD25156AA77E305CE02DA635ABC2FDE99BFC"
+         "hex": "B28C3375F6A8F17E30D1E31066E406EAA0E68D9C"
         },
         {
          "on": "notify",
          "at": "notify",
-         "hex": "EB32E5AD813281C93EA4E80DAA396D306027B505"
+         "hex": "C9727059BF01E7EC6D12F9B46E95F497463F8780"
         },
         {
          "on": "notify",
          "at": "notify",
-         "hex": "96F82471A9889D7290DABF0168E7A071464063"
+         "hex": "D76F36249E7DB00B57C334B793A4146E66C287"
         },
         {
          "expect": "write",
@@ -1119,17 +1165,17 @@
         {
          "on": "notify",
          "at": "notify",
-         "hex": "5A002A0001037C01017D103A38536E66ACAD5B9C"
+         "hex": "5A002A0001037C01017D1094D45FBF4C030B7973"
         },
         {
          "on": "notify",
          "at": "notify",
-         "hex": "13ABEBE80465C97E10203B9ECFF4E2FA9B070A67"
+         "hex": "3A39935C2042297E10BEE38E65A55D31A70286BE"
         },
         {
          "on": "notify",
          "at": "notify",
-         "hex": "5706864328F5C9"
+         "hex": "6E16EB20DCF412"
         },
         {
          "expect": "write",
@@ -1139,22 +1185,22 @@
         {
          "on": "notify",
          "at": "notify",
-         "hex": "5A003A0001037C01017D1065EBD0AF16DA4B06FB"
+         "hex": "5A003A0001037C01017D107C88CD8939B0D334E3"
         },
         {
          "on": "notify",
          "at": "notify",
-         "hex": "1E3A636A325C4B7E2007991DD47B865899621466"
+         "hex": "100FC61ED959C67E20C5C51AB2CFCC7B041EB48D"
         },
         {
          "on": "notify",
          "at": "notify",
-         "hex": "1D3E9B3D8ECC3539FFA003C3F904B9C8C60D7ABE"
+         "hex": "AB1523F10EB53E1390A8B45915278009ED32660D"
         },
         {
          "on": "notify",
          "at": "notify",
-         "hex": "A5F9EA"
+         "hex": "6C8994"
         },
         {
          "expect": "write",
@@ -1164,17 +1210,17 @@
         {
          "on": "notify",
          "at": "notify",
-         "hex": "5A002A0001037C01017D100F95C4F5D55CF08A20"
+         "hex": "5A002A0001037C01017D10E6E26DDFAEB30DACCC"
         },
         {
          "on": "notify",
          "at": "notify",
-         "hex": "FC7FD66120B85E7E10B6A0FE3AF8F4EEBABA07DC"
+         "hex": "4091A2965D63FA7E10261F579389EA7E68839C48"
         },
         {
          "on": "notify",
          "at": "notify",
-         "hex": "4CF40BC963085F"
+         "hex": "F19BB9FCF35BFC"
         },
         {
          "expect": "write",
@@ -1184,17 +1230,17 @@
         {
          "on": "notify",
          "at": "notify",
-         "hex": "5A002A0007167C01017D10BD693F1D1CE615F96E"
+         "hex": "5A002A0007167C01017D1090F3C977913703FCBD"
         },
         {
          "on": "notify",
          "at": "notify",
-         "hex": "6BAF18472555397E105DB9A272ED9A7205530E72"
+         "hex": "51754EC91EED357E10C87F5EBEBA07BE1BD63A00"
         },
         {
          "on": "notify",
          "at": "notify",
-         "hex": "5920697A31894E"
+         "hex": "7690E25FB13CD6"
         },
         {
          "expect": "write",
@@ -1204,17 +1250,17 @@
         {
          "on": "notify",
          "at": "notify",
-         "hex": "5A002A0007237C01017D10D639C2DEBB8758A6A6"
+         "hex": "5A002A0007237C01017D107C38040670B1062EEC"
         },
         {
          "on": "notify",
          "at": "notify",
-         "hex": "D823D4A0A773617E1003984B9AE07E7B8E12D7AC"
+         "hex": "9AF5E40D78CA997E10E030FA266C218128307BF2"
         },
         {
          "on": "notify",
          "at": "notify",
-         "hex": "647255ECE89D95"
+         "hex": "A2F71EAA97FB3D"
         },
         {
          "expect": "write",
@@ -1224,17 +1270,17 @@
         {
          "on": "notify",
          "at": "notify",
-         "hex": "5A002A0017177C01017D104A45C98592AA576062"
+         "hex": "5A002A0017177C01017D10D7FCD3A37BA1F197AB"
         },
         {
          "on": "notify",
          "at": "notify",
-         "hex": "CE3D0C89873FBD7E10831296880DBD7F42344D72"
+         "hex": "4AAED4A667CDD57E10D8E2CE030365CE2F718DB4"
         },
         {
          "on": "notify",
          "at": "notify",
-         "hex": "AEC11235FC7419"
+         "hex": "86396FAF73ACAE"
         },
         {
          "expect": "write",
@@ -1249,17 +1295,17 @@
         {
          "on": "notify",
          "at": "notify",
-         "hex": "5A002A00071C7C01017D10D4B2D25DF356B2B8DB"
+         "hex": "5A002A00071C7C01017D107AD81CB06EA931C712"
         },
         {
          "on": "notify",
          "at": "notify",
-         "hex": "F2558DBE0F6A887E100869CCA7F83FB9D39813D3"
+         "hex": "9CA59AE9975CB37E101FA273E824FEBF78D74576"
         },
         {
          "on": "notify",
          "at": "notify",
-         "hex": "98098C41242F76"
+         "hex": "35ADCEB702D312"
         },
         {
          "expect": "write",
@@ -1269,17 +1315,17 @@
         {
          "on": "notify",
          "at": "notify",
-         "hex": "5A002A0007177C01017D10E9980AE2C8E1B056EA"
+         "hex": "5A002A0007177C01017D10641A8E8339520B1801"
         },
         {
          "on": "notify",
          "at": "notify",
-         "hex": "016907E5F0AC4E7E10FA80191F188D38769D147E"
+         "hex": "3FDACCD914422F7E102A31F28F9FA9639AA3BB3A"
         },
         {
          "on": "notify",
          "at": "notify",
-         "hex": "03A155162FB9AE"
+         "hex": "54913D9BC22E29"
         },
         {
          "expect": "write",
@@ -1289,17 +1335,17 @@
         {
          "on": "notify",
          "at": "notify",
-         "hex": "5A002A0007247C01017D10D5EA06448BAA81FF82"
+         "hex": "5A002A0007247C01017D10CD8BCB9A4BAC0C46E0"
         },
         {
          "on": "notify",
          "at": "notify",
-         "hex": "212D6334BDBB6B7E101CDACA882BEE3869C598B9"
+         "hex": "A8C6C0D8DFC5A67E1097433F463EC96A931EFCC1"
         },
         {
          "on": "notify",
          "at": "notify",
-         "hex": "0B2856CED55989"
+         "hex": "952535DEC9D34E"
         },
         {
          "expect": "write",
@@ -1309,17 +1355,17 @@
         {
          "on": "notify",
          "at": "notify",
-         "hex": "5A002A0007027C01017D1045F7E346E2B50E65DE"
+         "hex": "5A002A0007027C01017D10B51D4B1CF518269D94"
         },
         {
          "on": "notify",
          "at": "notify",
-         "hex": "AE770D797742977E1036AAE3F518F166E8530AE0"
+         "hex": "066F94DEB1F9527E10BF0C253363E221B029CA0E"
         },
         {
          "on": "notify",
          "at": "notify",
-         "hex": "466F27FAEEA415"
+         "hex": "AE8D1333D32090"
         },
         {
          "expect": "write",
@@ -1329,17 +1375,62 @@
         {
          "on": "notify",
          "at": "notify",
-         "hex": "5A002A0018017C01017D10ECABD8483927F8E2FC"
+         "hex": "5A002A0018017C01017D10C9F1035F422CD1D00A"
         },
         {
          "on": "notify",
          "at": "notify",
-         "hex": "9C3B0B780528677E10024DAF26052D6998DE4A8D"
+         "hex": "B5BA81B1C3A7A87E10888D09A58704BA7A20789E"
         },
         {
          "on": "notify",
          "at": "notify",
-         "hex": "21A4645741B296"
+         "hex": "BD5967D2EF001F"
+        },
+        {
+         "expect": "write",
+         "at": "write",
+         "hex": "5A002A0002027C01017D100102030405060708090A0B0C0000003C7E10928221E17579B3156B4A6AC349144FF27F4F"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "5A003A0002027C01017D1078F66AD8362FBC9D93"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "2D87AC584A6E297E20CC03C535A7D0AAEDAADA5E"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "9E2346698BBE1C4701F2E8C17635175C4F0D063F"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "17D0DC"
+        },
+        {
+         "expect": "write",
+         "at": "write",
+         "hex": "5A002A0002047C01017D100102030405060708090A0B0C0000003D7E10382B9EB912B2D4FD3FC03AC9427C106C066B"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "5A002A0002047C01017D10947896EC981B67DAF1"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "55D3C1FAF147E97E109B0FE2A56422E07E0DFAE5"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "16C0B271A39C03"
         },
         {
          "expect": "ready",
@@ -1352,47 +1443,47 @@
         {
          "expect": "write",
          "at": "write",
-         "hex": "5A002A00070A7C01017D100102030405060708090A0B0C0000003C7E10DEA37250B7A57E6B89617AC5ABCDB4FDF9E4"
+         "hex": "5A002A00070A7C01017D100102030405060708090A0B0C0000003E7E10003C1098C4EF5BC6D9B9650ACFAE8A402916"
         },
         {
          "on": "notify",
          "at": "notify",
-         "hex": "5A002A00070A7C01017D10C46CC75B25F1554202"
+         "hex": "5A002A00070A7C01017D1066999DD97FFD22EEF7"
         },
         {
          "on": "notify",
          "at": "notify",
-         "hex": "672BBBCC05B79F7E106F2CA432766E0D17970384"
+         "hex": "060896BAB29BE77E105AA8D3B26D7F0831375487"
         },
         {
          "on": "notify",
          "at": "notify",
-         "hex": "88300A0389A2BC"
+         "hex": "0008070A4D2506"
         },
         {
          "expect": "write",
          "at": "write",
-         "hex": "5A002A00070B7C01017D100102030405060708090A0B0C0000003D7E10AA1BB2E77618B04C0A7E4D532EB397E10E6B"
+         "hex": "5A002A00070B7C01017D100102030405060708090A0B0C0000003F7E104255071290E67191A23E2520A85D686C3511"
         },
         {
          "on": "notify",
          "at": "notify",
-         "hex": "5A004A00070B7C01017D10633C69D333AC89864D"
+         "hex": "5A004A00070B7C01017D10E8112DF77877C81F1C"
         },
         {
          "on": "notify",
          "at": "notify",
-         "hex": "620A2ACFB107577E3018D37DEA2A175858857C3A"
+         "hex": "1DA4D2183A8D8A7E30442D996251716015039D50"
         },
         {
          "on": "notify",
          "at": "notify",
-         "hex": "D24914D33E46CCF67A572E15AE023D320090C4D3"
+         "hex": "F930C88DA3010D036D2B213F0D31D41F0A99D895"
         },
         {
          "on": "notify",
          "at": "notify",
-         "hex": "1CA1531BF445643E94F98875C6C13992D3A97A"
+         "hex": "7353B490819F2272EDD82A40089A6C8BA519E6"
         },
         {
          "expect": "progress"
@@ -1400,27 +1491,27 @@
         {
          "expect": "write",
          "at": "write",
-         "hex": "5A002A00070B7C01017D100102030405060708090A0B0C0000003E7E106D94C713917625E789CA29584ADCCA2A396A"
+         "hex": "5A002A00070B7C01017D100102030405060708090A0B0C000000407E1048A261D47E18BB51E18C8C79DAC18BE492D2"
         },
         {
          "on": "notify",
          "at": "notify",
-         "hex": "5A003A00070B7C01017D10289E2472F1BC906C78"
+         "hex": "5A003A00070B7C01017D1000792BC917C7487E5E"
         },
         {
          "on": "notify",
          "at": "notify",
-         "hex": "0ED9852AB0C7407E20E08B1FE02FDFACF0C31D6B"
+         "hex": "A028CF10D0C5EB7E20AB8AA4C437F24ECD8BD242"
         },
         {
          "on": "notify",
          "at": "notify",
-         "hex": "B0D804DE19BF23CAA521E08D936ACA4939E5D4C2"
+         "hex": "1EF42195D38EA66C14AFE4D25826E81AE2FE6B5F"
         },
         {
          "on": "notify",
          "at": "notify",
-         "hex": "01E15E"
+         "hex": "EB1E2E"
         },
         {
          "expect": "progress"
@@ -1449,47 +1540,47 @@
         {
          "expect": "write",
          "at": "write",
-         "hex": "5A002A00070C7C01017D100102030405060708090A0B0C0000003F7E100056C21B55B08C7BBB46DEAED80361B96F47"
+         "hex": "5A002A00070C7C01017D100102030405060708090A0B0C000000417E1077E65D70FD541FE7A3BD3FD0A31EAECD7AF8"
         },
         {
          "on": "notify",
          "at": "notify",
-         "hex": "5A002A00070C7C01017D10F3C005DE99E95897CA"
+         "hex": "5A002A00070C7C01017D101C9931A622CE2FAED6"
         },
         {
          "on": "notify",
          "at": "notify",
-         "hex": "34C237DB3315597E10EB2F75EB9035D959879D8A"
+         "hex": "ADA121EBB09E397E109DD63A4AE7B6FE855119C9"
         },
         {
          "on": "notify",
          "at": "notify",
-         "hex": "52B2AE91D656EC"
+         "hex": "94E2D05D6F7962"
         },
         {
          "expect": "write",
          "at": "write",
-         "hex": "5A002A00070D7C01017D100102030405060708090A0B0C000000407E10E8EEEB9CF261C489D0FD78AC15ABFF0A2566"
+         "hex": "5A002A00070D7C01017D100102030405060708090A0B0C000000427E10B6B7EB4ACB52B32540BD10FFBE99F8FA5902"
         },
         {
          "on": "notify",
          "at": "notify",
-         "hex": "5A004A00070D7C01017D10D5E03CA0B70B8D0628"
+         "hex": "5A004A00070D7C01017D100A7CB6D3D65DBCDE08"
         },
         {
          "on": "notify",
          "at": "notify",
-         "hex": "4A68DE80BD9AF97E305A5AEA3EA1D52FC810B085"
+         "hex": "348FB9F1BF379E7E30C209D53658FC1BC6A35BA3"
         },
         {
          "on": "notify",
          "at": "notify",
-         "hex": "0489C9BE1E7F9C740DA382D05E7AD00043E7C073"
+         "hex": "C7588DF087DA2B8DC92CE0F890AC8221CF1206F3"
         },
         {
          "on": "notify",
          "at": "notify",
-         "hex": "8B975F7E7EE51CB3EF1A4F763FED2FEDC2008E"
+         "hex": "B29BB38450816A99C779AD0BACCDF3215635D7"
         },
         {
          "expect": "sleep",
@@ -1509,487 +1600,487 @@
         {
          "expect": "write",
          "at": "write",
-         "hex": "5A002A0017077C01017D100102030405060708090A0B0C000000417E1041FEC79D1C6B9E42D93ABBA09F7657AA982F"
+         "hex": "5A002A0017077C01017D100102030405060708090A0B0C000000437E107C5E476C93D3806F697F4BFEF6B65D19FE77"
         },
         {
          "on": "notify",
          "at": "notify",
-         "hex": "5A003A0017077C01017D1041EFED4BA020F4C7D0"
+         "hex": "5A003A0017077C01017D10F815A519E090604B34"
         },
         {
          "on": "notify",
          "at": "notify",
-         "hex": "B15DAD314A3F7B7E20AE51A6F873C1775D2406CC"
+         "hex": "ED752A82E70C547E209F460FB037590BF0C41AA6"
         },
         {
          "on": "notify",
          "at": "notify",
-         "hex": "F8B1B7449C7307CF986AA8B2F3B6B463E83AE7D2"
+         "hex": "80F35490C5E8E7C47AF5DD5F95E5275BEAB195A8"
         },
         {
          "on": "notify",
          "at": "notify",
-         "hex": "32451C"
-        },
-        {
-         "expect": "write",
-         "at": "write",
-         "hex": "5A002A0017087C01017D100102030405060708090A0B0C000000427E10EFBC75052237BBDB0A43C2965EE1D3BD8226"
-        },
-        {
-         "on": "notify",
-         "at": "notify",
-         "hex": "5A005A0017087C01017D105E0E5FB832F692C779"
-        },
-        {
-         "on": "notify",
-         "at": "notify",
-         "hex": "5EFE117D3EEBF97E40BF1905BEB3AF45BB9FA1F1"
-        },
-        {
-         "on": "notify",
-         "at": "notify",
-         "hex": "092A2C2BA2D03FA5909E2F5BB130A0A9D03A13FD"
-        },
-        {
-         "on": "notify",
-         "at": "notify",
-         "hex": "7679C948B20B5FE8F2DD42C4B44079E6BCA92A07"
-        },
-        {
-         "on": "notify",
-         "at": "notify",
-         "hex": "5DFCD7474CAC5E019D4ACDDB509B3A"
+         "hex": "5DBC78"
         },
         {
          "expect": "write",
          "at": "write",
-         "hex": "5A002A00170A7C01017D100102030405060708090A0B0C000000437E107D5FDADB498D3ECA4988A0DA810FD6F07D1A"
+         "hex": "5A002A0017087C01017D100102030405060708090A0B0C000000447E104E0B32B07CF0E52BD32D5AD54F5E5E6135E8"
         },
         {
          "on": "notify",
          "at": "notify",
-         "hex": "5A004A00170A7C01017D10243B04E1A0D87FA078"
+         "hex": "5A005A0017087C01017D106E07D0770B60498577"
         },
         {
          "on": "notify",
          "at": "notify",
-         "hex": "0B314D73AB51CD7E301FCB8EA696DDB15F16FAE8"
+         "hex": "B22AF15A3EE5297E40A184E632DFEF7D2DAD931F"
         },
         {
          "on": "notify",
          "at": "notify",
-         "hex": "943FFD9B840DDE94FBA9EAF476BF4BCD27EAD139"
+         "hex": "FB3104F80804FFE9470634988FC10219CCC46314"
         },
         {
          "on": "notify",
          "at": "notify",
-         "hex": "F3026F29207F2602331A9F2CC2E8FF3C873678"
-        },
-        {
-         "expect": "write",
-         "at": "write",
-         "hex": "5A002A000A017C01017D100102030405060708090A0B0C000000447E103CD76A1122E379F65A430CEFD673403727F2"
+         "hex": "D55F1D345553971C10A8C5DA1A866BA20482602A"
         },
         {
          "on": "notify",
          "at": "notify",
-         "hex": "5A003A000A017C01017D1072C2C7969511C61E7F"
-        },
-        {
-         "on": "notify",
-         "at": "notify",
-         "hex": "A53114EACA30B57E2015CF0E276B5E0AF84AD34F"
-        },
-        {
-         "on": "notify",
-         "at": "notify",
-         "hex": "2C03E88C515F8DBA7376132C845DCF9EADF613F5"
-        },
-        {
-         "on": "notify",
-         "at": "notify",
-         "hex": "3AB545"
+         "hex": "4A2993B4D5193337D4C81B64B1DB74"
         },
         {
          "expect": "write",
          "at": "write",
-         "hex": "5A002A000A027C01017D100102030405060708090A0B0C000000457E10581ED2A09341AAB1C4338C5A594C348904DA"
+         "hex": "5A002A00170A7C01017D100102030405060708090A0B0C000000457E10ECB31D27E7E34C49F72CC834707A2CC2DEFF"
         },
         {
          "on": "notify",
          "at": "notify",
-         "hex": "5A003A000A027C01017D109B468C91A5E05AC1B3"
+         "hex": "5A004A00170A7C01017D103066180500AE7CBBB8"
         },
         {
          "on": "notify",
          "at": "notify",
-         "hex": "A05667026C53FC7E20C7015240037F8666189435"
+         "hex": "DEB55E6C0F5A967E30BE5D0A8DCAA3C891F9B88B"
         },
         {
          "on": "notify",
          "at": "notify",
-         "hex": "BC0D1ACEEAA4BBA76F1C2E4BF3075E04CD20E755"
+         "hex": "C38D63C61D88E2B540F48D9DDCC03E1E8BEC6194"
         },
         {
          "on": "notify",
          "at": "notify",
-         "hex": "008DDF"
-        },
-        {
-         "expect": "write",
-         "at": "write",
-         "hex": "5A002A000A037C01017D100102030405060708090A0B0C000000467E10C04E444EA9E998ED91ACBC3066CF425903CE"
-        },
-        {
-         "on": "notify",
-         "at": "notify",
-         "hex": "5A002A000A037C01017D108F37E709E537635F88"
-        },
-        {
-         "on": "notify",
-         "at": "notify",
-         "hex": "1EF96341F8C7A97E108EE1388FAB197EC0714547"
-        },
-        {
-         "on": "notify",
-         "at": "notify",
-         "hex": "86B3054E6C039D"
+         "hex": "5FE716E6AD8E751AF85322589122C1A483B9DC"
         },
         {
          "expect": "write",
          "at": "write",
-         "hex": "5A003A000A047C01017D100102030405060708090A0B0C000000477E206362B7872B8AF03C7CE40B98059326A77B7CC6CD5B8BED885AFB0E18F9DC6A56D879"
+         "hex": "5A002A000A017C01017D100102030405060708090A0B0C000000467E104425C157684F43501850BF88A3012190E9C2"
         },
         {
          "on": "notify",
          "at": "notify",
-         "hex": "5A002A000A047C01017D1069314C2FB52BA83C7D"
+         "hex": "5A003A000A017C01017D1007F63E7D9F2449B123"
         },
         {
          "on": "notify",
          "at": "notify",
-         "hex": "CC1BFAE35194CE7E10490D086E172E9D762292F9"
+         "hex": "6378C307C2A6227E20A9901FED364D7D79BB5275"
         },
         {
          "on": "notify",
          "at": "notify",
-         "hex": "FD95B6F0066CC4"
+         "hex": "675A29156AB250712AE0DAB111E646D687C8F115"
         },
         {
          "on": "notify",
          "at": "notify",
-         "hex": "5A008A000A057C01017D10EB529DD1696C5E6465"
-        },
-        {
-         "on": "notify",
-         "at": "notify",
-         "hex": "C250B95DE51A2C7E70B92D35987F9D434CC8F57E"
-        },
-        {
-         "on": "notify",
-         "at": "notify",
-         "hex": "8253D9B047274F30419DC9174821FDEB121BB2E9"
-        },
-        {
-         "on": "notify",
-         "at": "notify",
-         "hex": "81C9F0025EECBAD0374798F7B1AA167ABC8CEA58"
-        },
-        {
-         "on": "notify",
-         "at": "notify",
-         "hex": "0E9B3035339022A60891A71A016D7B2E7F019044"
-        },
-        {
-         "on": "notify",
-         "at": "notify",
-         "hex": "DC010000C0C5534E1D36AEFFF8A2BC650A95F9E9"
-        },
-        {
-         "on": "notify",
-         "at": "notify",
-         "hex": "0F713AE1FA6BD0392FF20A151FC148710CD7F3DF"
-        },
-        {
-         "on": "notify",
-         "at": "notify",
-         "hex": "15C692"
-        },
-        {
-         "on": "notify",
-         "at": "notify",
-         "hex": "5A008A000A057C01017D1094DF7007B1889D6F69"
-        },
-        {
-         "on": "notify",
-         "at": "notify",
-         "hex": "5AC05AB6995EAF7E70F3A29E270C0F2A2A648ADD"
-        },
-        {
-         "on": "notify",
-         "at": "notify",
-         "hex": "D27B1FB22BB304DD4711E34BE5475DFBFC52A19D"
-        },
-        {
-         "on": "notify",
-         "at": "notify",
-         "hex": "46814B62173E6410EDF57BE63970663D8FDE4FFC"
-        },
-        {
-         "on": "notify",
-         "at": "notify",
-         "hex": "1AD3A6D536F60AC328ED522DBEB860936B41C603"
-        },
-        {
-         "on": "notify",
-         "at": "notify",
-         "hex": "26913DC2CAA43049F40AC101E1C172F643A0C1BE"
-        },
-        {
-         "on": "notify",
-         "at": "notify",
-         "hex": "518F12E9CD27B41A4662A96FFF9E352DB5096BB9"
-        },
-        {
-         "on": "notify",
-         "at": "notify",
-         "hex": "D37765"
-        },
-        {
-         "on": "notify",
-         "at": "notify",
-         "hex": "5A005A000A057C01017D107C379C1047D11BB812"
-        },
-        {
-         "on": "notify",
-         "at": "notify",
-         "hex": "81C861405F20E17E40779D2E3A2B135AE8045554"
-        },
-        {
-         "on": "notify",
-         "at": "notify",
-         "hex": "B4C5BCA49FA8EED389B18BBE0E70BC8029AA99B4"
-        },
-        {
-         "on": "notify",
-         "at": "notify",
-         "hex": "1756CE293430516F6C3B5DFAB15A2F02834E1F31"
-        },
-        {
-         "on": "notify",
-         "at": "notify",
-         "hex": "5E7952C0A3F65A8E16F4627C1CF8DE"
+         "hex": "CB7EB9"
         },
         {
          "expect": "write",
          "at": "write",
-         "hex": "5A003A000A047C01017D100102030405060708090A0B0C000000487E202BE52A2725A709E75EBD53A8CC7CB700B3E0919746506FA0C143799BF21ECF45DE48"
+         "hex": "5A002A000A027C01017D100102030405060708090A0B0C000000477E109E44FE54F216BB10599EB3622E4ED5CF13E7"
         },
         {
          "on": "notify",
          "at": "notify",
-         "hex": "5A002A000A047C01017D10C23F1E5D0BAFB2A399"
+         "hex": "5A003A000A027C01017D102064D9841A2A7E3F77"
         },
         {
          "on": "notify",
          "at": "notify",
-         "hex": "1FC1ED16E532827E1066B05E33DB865FF3FA67FE"
+         "hex": "340D0A133A828F7E20C2919A43972B3DB60AEF51"
         },
         {
          "on": "notify",
          "at": "notify",
-         "hex": "990808C8C7203D"
+         "hex": "C0AEB34DE7A060BC8A5E5E536C72AC9A2A496D63"
         },
         {
          "on": "notify",
          "at": "notify",
-         "hex": "5A008A000A057C01017D103B2390559BE2BFD189"
-        },
-        {
-         "on": "notify",
-         "at": "notify",
-         "hex": "0CAA0FB90354127E70FB4279B3070DD54F9C055C"
-        },
-        {
-         "on": "notify",
-         "at": "notify",
-         "hex": "B4EA6595D34E50159C4D2E8A66300B669A129A6A"
-        },
-        {
-         "on": "notify",
-         "at": "notify",
-         "hex": "67572EEA8B2AAD9C921939017C2DFC178EE3990B"
-        },
-        {
-         "on": "notify",
-         "at": "notify",
-         "hex": "862E133955C38C937789502F3AA20718E09FEB4D"
-        },
-        {
-         "on": "notify",
-         "at": "notify",
-         "hex": "5565DC4525489E6FE48996D50FCE45B7C18B855A"
-        },
-        {
-         "on": "notify",
-         "at": "notify",
-         "hex": "5298765D233A4A7323BEBC52CF91E0181D4CB82E"
-        },
-        {
-         "on": "notify",
-         "at": "notify",
-         "hex": "2663E8"
-        },
-        {
-         "on": "notify",
-         "at": "notify",
-         "hex": "5A008A000A057C01017D10D0F828CA5E5FE4B48E"
-        },
-        {
-         "on": "notify",
-         "at": "notify",
-         "hex": "D01B51B6684A8B7E70C9DECD5263810FFF723C12"
-        },
-        {
-         "on": "notify",
-         "at": "notify",
-         "hex": "8A8F8A2046D602B89C465D7E05BE5EA5AD1FFE83"
-        },
-        {
-         "on": "notify",
-         "at": "notify",
-         "hex": "56743A989327ED2EBE47CBCB99A9610CFE13D20B"
-        },
-        {
-         "on": "notify",
-         "at": "notify",
-         "hex": "B8F046FD674877537984ED916978F59707CD9456"
-        },
-        {
-         "on": "notify",
-         "at": "notify",
-         "hex": "38A2C50FC36C7C58D38C3E6B8068F0ED3C9F10D3"
-        },
-        {
-         "on": "notify",
-         "at": "notify",
-         "hex": "B81CDA677BB495394BD6EA422BE1E6AE20A3A3D5"
-        },
-        {
-         "on": "notify",
-         "at": "notify",
-         "hex": "384945"
-        },
-        {
-         "on": "notify",
-         "at": "notify",
-         "hex": "5A005A000A057C01017D104784D252F8C8BB2245"
-        },
-        {
-         "on": "notify",
-         "at": "notify",
-         "hex": "3949EF08DBFD307E40CAD09FEB04D35D1366A9C2"
-        },
-        {
-         "on": "notify",
-         "at": "notify",
-         "hex": "7720F61C750D6AA72BDFEFCC8409C2CC5CF2A624"
-        },
-        {
-         "on": "notify",
-         "at": "notify",
-         "hex": "60C8B4D4C3202944AAC835052D3E510E960E728D"
-        },
-        {
-         "on": "notify",
-         "at": "notify",
-         "hex": "70DB24A8DDC099F51450060FDC0E3A"
+         "hex": "A981ED"
         },
         {
          "expect": "write",
          "at": "write",
-         "hex": "5A003A000A047C01017D100102030405060708090A0B0C000000497E202BE52A2725A709E75EBD53A8CC7CB70057881AC07477578EEDB5F3DB6F3335C8136F"
+         "hex": "5A002A000A037C01017D100102030405060708090A0B0C000000487E108625C1E80FD21F8B0E1FA3692F121011749F"
         },
         {
          "on": "notify",
          "at": "notify",
-         "hex": "5A002A000A047C01017D10C5F06E79EDA2E8E10F"
+         "hex": "5A002A000A037C01017D10EC1601875745F3EE6D"
         },
         {
          "on": "notify",
          "at": "notify",
-         "hex": "41361BFBD839317E10DD6D9B2F4D25F4B8935CEF"
+         "hex": "E28D4CBEDA638F7E10B2E6C04E214539CC78D877"
         },
         {
          "on": "notify",
          "at": "notify",
-         "hex": "1E9BB67A7D1D58"
-        },
-        {
-         "on": "notify",
-         "at": "notify",
-         "hex": "5A008A000A057C01017D10E90A99ED326FD82B37"
-        },
-        {
-         "on": "notify",
-         "at": "notify",
-         "hex": "7FF56E81C923227E700C9C30163CDC49765CFAEB"
-        },
-        {
-         "on": "notify",
-         "at": "notify",
-         "hex": "CB8ACA64F7B441603675B2A7468DBFAC54AFBC4F"
-        },
-        {
-         "on": "notify",
-         "at": "notify",
-         "hex": "561161B5E3BECAD22DF45C6DBA748058BC174167"
-        },
-        {
-         "on": "notify",
-         "at": "notify",
-         "hex": "D22D05C625BDA86C2BD73882416A728CC3E69F25"
-        },
-        {
-         "on": "notify",
-         "at": "notify",
-         "hex": "42281327F3165E480382C7BE0D0A7932F9C8F842"
-        },
-        {
-         "on": "notify",
-         "at": "notify",
-         "hex": "3C4DDA7D939A3A3BC8B537A6C7A7FB2326D9B926"
-        },
-        {
-         "on": "notify",
-         "at": "notify",
-         "hex": "79FB54"
-        },
-        {
-         "on": "notify",
-         "at": "notify",
-         "hex": "5A004A000A057C01017D101B0FEC3DFB0103F95F"
-        },
-        {
-         "on": "notify",
-         "at": "notify",
-         "hex": "816F37C5C28ACA7E30EBFDCA73379E971097BFAF"
-        },
-        {
-         "on": "notify",
-         "at": "notify",
-         "hex": "7DC6B994E09C6C6EBAC282BD39B74013C9C63469"
-        },
-        {
-         "on": "notify",
-         "at": "notify",
-         "hex": "C3041E1420316182BC5273580453EB9DC8128B"
+         "hex": "4F9DBCC36DA25F"
         },
         {
          "expect": "write",
          "at": "write",
-         "hex": "5A002A000A067C01017D100102030405060708090A0B0C0000004A7E10449772382591B7FB1366836AD5CCB06AFDA1"
+         "hex": "5A003A000A047C01017D100102030405060708090A0B0C000000497E20533F17152563E03FAB6B8828B347F8561618372695B99F3AFB510B0C4CE4EAF069D5"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "5A002A000A047C01017D10A468053B1D5A3A8F96"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "9C7BD4F30AC8927E103A45FBAE676738C3378383"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "7119B95670B2DA"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "5A008A000A057C01017D1073EB3EDC33D5FD780E"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "3ED943417ED8D27E7026278771C1F50B4016BB20"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "1CB62DB48550F5432E230000E683E5C0BC655952"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "04B34C970CB0583E176A86ABC7E3A47DE568B59D"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "B3F5A0B1B9BF43CDD904C087D02276AC9D24E150"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "9CA162BB374C817562E5E68FDC99FB849895A7C1"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "586D179F589F7F59F47399B9749B627FE9EC6299"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "96C650"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "5A008A000A057C01017D100960EEF51197D54691"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "BA68165C63515A7E70F544E823753E4FB19C4E65"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "DF996260E4DF9FE1CF4057D45812F4406FF8107F"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "3462F592BD762D9B6ADEF1738A98297590D2B99C"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "62EEEAF851E3C007B682CA53555C558B9518662B"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "22EC0F9AAB2F4E2DA18947D1DED7D43652965079"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "4609301E5EF0CA66E6EEE4884846A43BE9C09CAD"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "0BF34B"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "5A005A000A057C01017D108232D98B1F5C13D5FD"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "23AB07FDBE79D07E40A013AE0AC70561C3F0C449"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "6026C664BAEEA9846870D71B29864CC870D57F80"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "9B074C8FBFB621724BC2A461DE1AE6AB8EBCA660"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "5A20ABC5C6361DB202FAA05967DDA8"
+        },
+        {
+         "expect": "write",
+         "at": "write",
+         "hex": "5A003A000A047C01017D100102030405060708090A0B0C0000004A7E20BC235E589E61514328AEC49D3BF760BAA2DD35C6B2AB9416AFE499B57B077AB47B4B"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "5A002A000A047C01017D10D1D4D5EA3F4921BB9F"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "388350D3C600107E102AE5C5ACB6BE4FBDEC69B3"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "4A493D565B67B0"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "5A008A000A057C01017D102EF0456B9E0F7180E4"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "1FB18F89547F407E705F560CAC2F240A66BB03A9"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "2DB6A121F9B59CB15C00C996A23257C9D1425C85"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "02412B22B347AA60602913159706E6829FB12EA9"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "3A820BA13F12E2F1C4E42ABB4F9F424543471E12"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "14167F896A34EA152824CBC3A20BE1C1CA704EC1"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "BC6A03EFF8D5D83BCB6F126373D0F0087F08876A"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "4DA7E5"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "5A008A000A057C01017D1059531E6EB7D41801BB"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "CD9B19AB9095E17E7020BEDF3599F335BB4019FE"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "3CF070C52D04FB8836B74FD1DEF7AF0DDFE8161F"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "82646E0A712A52E00D6CD465AD4D814F886E5937"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "52DE838FCBB000A81C0099DC4D767EFE799E0466"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "89601F69ECB3DB95D836D7D7A6814ADBD12A9F04"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "22DA67A3DA356C597791F5726813E583E64E06F8"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "EA82BF"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "5A005A000A057C01017D107C9FDAD3DE68DD87A0"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "F0C53DE67816EB7E403F8613071735F8D1BB35A5"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "D5B33145249CB9D67A5572467AAF90AF57C25695"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "0016555764131D35668A0EFDD59D5BF3DA97E909"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "251478CA1067DA49F8271704291043"
+        },
+        {
+         "expect": "write",
+         "at": "write",
+         "hex": "5A003A000A047C01017D100102030405060708090A0B0C0000004B7E20BC235E589E61514328AEC49D3BF760BA483447383A1F0CA08D2464E0AE6DAF27F466"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "5A002A000A047C01017D10E478B7D539983724B6"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "3496DD639F78007E106703F628DDBE43117A9831"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "E67BC3C45CA874"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "5A008A000A057C01017D1089DEA54F3EB80262D5"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "C5B5ADC51FCFC37E702027580E3FE7A20B55C801"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "C60B8FD9F809DA0B68AF63519E50966DE8D81A18"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "9E479EE9B78723F6585D932CB28A9DEB23911B83"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "62B6ED5801FC7D13A382D0F59337F4E69E03E7AE"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "014379902F993B79992C46C37AF65CE62747BA61"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "52CFF194C24DE56D4632BA8A1F33803D0629B08F"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "02A6EF"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "5A004A000A057C01017D1039014DB67D79A0CCAC"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "8421EF45ECAC0B7E302E074F03AAC9AED38302AB"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "C6085EBAE92DE6CFCA8DC5169A03536AB327C601"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "429F25BADE8C00A24F3B5AB54326723EAFA2C5"
+        },
+        {
+         "expect": "write",
+         "at": "write",
+         "hex": "5A002A000A067C01017D100102030405060708090A0B0C0000004C7E1045F3A4627D2A48A830BBC06BE9ACAD1F45B0"
         },
         {
          "expect": "timer",
@@ -1998,17 +2089,17 @@
         {
          "on": "notify",
          "at": "notify",
-         "hex": "5A002A000A067C01017D1003B15DBE3C5245013C"
+         "hex": "5A002A000A067C01017D105501AE3CCC1CC81CCD"
         },
         {
          "on": "notify",
          "at": "notify",
-         "hex": "21930822DA4E957E1004A76015C8D704D31F8458"
+         "hex": "5DF4451BAA3E227E104E2FF2E323D8A43C22E003"
         },
         {
          "on": "notify",
          "at": "notify",
-         "hex": "22EB2E9DDF4D05"
+         "hex": "080593D13E535F"
         },
         {
          "on": "timer"
@@ -2232,7 +2323,7 @@
         {
          "expect": "write",
          "at": "write",
-         "hex": "5A002A0001087C01017D100102030405060708090A0B0C0000004B7E10804081FB6C1E67067F7ACB0D86047C236D83"
+         "hex": "5A002A0001087C01017D100102030405060708090A0B0C0000004D7E1034D4484F302D6C982F629611E530EE83537C"
         },
         {
          "expect": "timer",
@@ -2241,17 +2332,17 @@
         {
          "on": "notify",
          "at": "notify",
-         "hex": "5A002A0001087C01017D10D592E24391983520E0"
+         "hex": "5A002A0001087C01017D106EEAF8FAE314253025"
         },
         {
          "on": "notify",
          "at": "notify",
-         "hex": "D150360F196E5B7E10876EFF9D6639AF21042732"
+         "hex": "A5EE20AFE6EF7A7E10F228A187E2E05C6AE1566E"
         },
         {
          "on": "notify",
          "at": "notify",
-         "hex": "D3F0119C2FE47B"
+         "hex": "BF6BDCF0F5AA34"
         },
         {
          "expect": "battery",
@@ -2262,6 +2353,568 @@
         },
         {
          "on": "timer"
+        }
+       ]
+      },
+      {
+       "name": "Shows a message and a call",
+       "steps": [
+        {
+         "on": "connect"
+        },
+        {
+         "expect": "subscribe",
+         "at": "notify"
+        },
+        {
+         "expect": "write",
+         "at": "write",
+         "hex": "5A000B0001010100020003000400F13B"
+        },
+        {
+         "expect": "timer",
+         "ms": 8000
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "5A002F000101010102020200F4030200F4040200"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "0A05120001BCE62F50DCAA6EDB514379AF51C230"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "3A0701000801000901009D82"
+        },
+        {
+         "expect": "write",
+         "at": "write",
+         "hex": "5A00390001130120E8764925D607A554E68C07614E6DD075471D021BF20C0A780DA1CC8E729652C7021200010102030405060708090A0B0C0D0E0F10B41D"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "5A00250001130120226C6AAD346A333E8637F50C"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "13299DF991E1B5360A3618B583018E3B876B1E99"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "4DD7"
+        },
+        {
+         "expect": "write",
+         "at": "write",
+         "hex": "5A002700010F010003063031303230330401020500071146463A46463A46463A30313A30323A30330900EDA0"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "5A000C00010F010100090400000029564F"
+        },
+        {
+         "expect": "write",
+         "at": "write",
+         "hex": "5A004400010E0100030100050630313032303306203061AD4521AC5D340E0FAE207562DD2C4FC33D81221FCCBF9732EC8326D6DC5707100102030405060708090A0B0C0000002A180D"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "5A000600010E02010017C0"
+        },
+        {
+         "expect": "write",
+         "at": "write",
+         "hex": "5A004A0001077C01017D100102030405060708090A0B0C0000002B7E301C655C95657C0AB9DD7423F2AF68A49E960E13126FE996270FF2A31361B457C124FBD1B1E9A64371CA351368B349E5CBBE42"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "5A003A0001077C01017D10F3C27083D90DA26776"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "3E431E7E7A3EBE7E20A1B3B2276630D4A820CAD0"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "EC35974DF8FE3E263EEF2C8AB7516F2DEA830A44"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "7C04A8"
+        },
+        {
+         "expect": "write",
+         "at": "write",
+         "hex": "5A002A0001057C01017D100102030405060708090A0B0C0000002C7E10901DFD13BCB96117B2CCF8CCF83CDC5C8439"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "5A002A0001057C01017D10CCFF93A8B90325CAF1"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "29C060E2D4486B7E10E00961535ED337CB52334C"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "96DF76617EC31D"
+        },
+        {
+         "expect": "write",
+         "at": "write",
+         "hex": "5A002A0001087C01017D100102030405060708090A0B0C0000002D7E10574D37BA7DF729DB807AA0FD00CE7BD3380B"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "5A002A0001087C01017D10E03009693BC4D63FF2"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "86908E280142287E10B5C645635CA7080998D66F"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "5BB00DE2F3F95A"
+        },
+        {
+         "expect": "write",
+         "at": "write",
+         "hex": "5A004A0001027C01017D100102030405060708090A0B0C0000002E7E301E8EFCAB9D5AE49809906DC6C09507001C640AF6CCB5E8A2CD67548689187E393285CEB6A74C514E2B7A8E7474926ADD0DA7"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "5A004A0001027C01017D10A03BD4FDBE751A3346"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "CE41FDB1B649767E304124B3C125788FCA11DFA2"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "CDF77013E5DD1AE96168F4C33FCE9EDEF2EBEE26"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "EEF4ECA887B0945CF7FFA2C58D11955A9DA85A"
+        },
+        {
+         "expect": "write",
+         "at": "write",
+         "hex": "5A004A0001037C01017D100102030405060708090A0B0C0000002F7E30304A4A7348CABAA0BBF7DF9A6FD855EC69B182563D43BE3F0DDC183C22898126A85F8F7FCB40E226ADA2C6E13CEC35AB15F8"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "5A004A0001037C01017D1026349A927873260B21"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "53B9E726D03CF87E30A4E1D76F42FCA558B671C8"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "CA1D240A8A193A624C322242E1A766EB558BB952"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "167CD7CE337E8A99DBC42AA79466FD06AE03FA"
+        },
+        {
+         "expect": "write",
+         "at": "write",
+         "hex": "5A002A0001037C01017D100102030405060708090A0B0C000000307E1087B4A95CFF49186712D24E08894F24B04C93"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "5A002A0001037C01017D10924175654F01EB6528"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "D9B79CAC8B1D727E10244A96CC402D4038C803AF"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "7795F980B3B807"
+        },
+        {
+         "expect": "write",
+         "at": "write",
+         "hex": "5A003A0001037C01017D100102030405060708090A0B0C000000317E20FA57586A20C060A4F637746204BBAF746ACEE4663C669D17C2A24252BD16FDA80B01"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "5A003A0001037C01017D1058A966C1DEE62DE1F2"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "1D3F299B5D5E9E7E205EE22524D0732A5B104AC0"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "5CAB5ADC8B5DF4F847CC04757CB168F30B02342B"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "B0EB96"
+        },
+        {
+         "expect": "write",
+         "at": "write",
+         "hex": "5A002A0001037C01017D100102030405060708090A0B0C000000327E10E2A2E33D7ED31CCADDA3A71F4A0B82C42C45"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "5A002A0001037C01017D10A3D59A89A5EAD003B2"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "1C6B67E93DA1217E1008EA2D3BD7944A3D8499A0"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "A7B27EA8281A77"
+        },
+        {
+         "expect": "write",
+         "at": "write",
+         "hex": "5A002A0007167C01017D100102030405060708090A0B0C000000337E103C85EC4DE4B05BBC44F262948FEADDAD5C40"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "5A002A0007167C01017D104CD393859463208D7F"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "3C9C5DBD929DDA7E10A922851A2BDE7EF0F8FF46"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "A3C8A2EAA481B8"
+        },
+        {
+         "expect": "write",
+         "at": "write",
+         "hex": "5A002A0007237C01017D100102030405060708090A0B0C000000347E10E5437ACED8CCFA993A02C9E51835DC19B3C9"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "5A002A0007237C01017D1068E7B512B655CAD391"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "DBB966C0D78F777E102D370F4CE6C7C0CDD24F49"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "194C0FE69D45AD"
+        },
+        {
+         "expect": "write",
+         "at": "write",
+         "hex": "5A002A0017177C01017D100102030405060708090A0B0C000000357E10B664785510054C284B79E8F93A192FF07237"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "5A002A0017177C01017D10DACDBA1400372BF02C"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "E6549196FBFE0C7E108ED039595257BB13A82334"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "DF871057FFFE5B"
+        },
+        {
+         "expect": "write",
+         "at": "write",
+         "hex": "5A002A0019017C01017D100102030405060708090A0B0C000000367E107CBA1783DA32953D653686ABBE64904D4063"
+        },
+        {
+         "expect": "write",
+         "at": "write",
+         "hex": "5A002A00071C7C01017D100102030405060708090A0B0C000000377E106CF10E97D404F074C3C83FF825765C643C22"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "5A002A00071C7C01017D10E6CF59A2B19361BBF8"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "90F67A5E67A4BD7E10DC7234523ECB6514D7B8C2"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "2408A15F62A0A2"
+        },
+        {
+         "expect": "write",
+         "at": "write",
+         "hex": "5A002A0007177C01017D100102030405060708090A0B0C000000387E1059E7DBBA3BD8B0440783D4D49D73BD706F11"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "5A002A0007177C01017D1095AA45628ACB5D035F"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "6966EF04F4F20E7E10EA6E2BD4B48D0B955D583D"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "1930F2727FCA0A"
+        },
+        {
+         "expect": "write",
+         "at": "write",
+         "hex": "5A002A0007247C01017D100102030405060708090A0B0C000000397E102C022831E4BBC128DA9F01F73E79824C2A7E"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "5A002A0007247C01017D103CF733A85E19771323"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "D00FFBE1716CCF7E10367970AA2594221AFE5C27"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "BD5CFF83704042"
+        },
+        {
+         "expect": "write",
+         "at": "write",
+         "hex": "5A003A0007027C01017D100102030405060708090A0B0C0000003A7E20A8A7FC96B00907FE715D6C1D526332D9EA2746B37B7C8D9BDB5B12649901E4BEF06C"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "5A002A0007027C01017D101CF723303E5E2BC296"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "80D947FB9354177E100090035611B2DA406567EC"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "10E60CF09E162D"
+        },
+        {
+         "expect": "write",
+         "at": "write",
+         "hex": "5A002A0018017C01017D100102030405060708090A0B0C0000003B7E10A4061098C13894BE2DCFA17CFDFE32ABEAD9"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "5A002A0018017C01017D10F54336FC29148664BD"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "0D3DD4B68F80177E102CDBF592B773B81DD80BB7"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "2087F8CB088EAA"
+        },
+        {
+         "expect": "write",
+         "at": "write",
+         "hex": "5A002A0002027C01017D100102030405060708090A0B0C0000003C7E10928221E17579B3156B4A6AC349144FF27F4F"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "5A003A0002027C01017D104A694601657BC96C58"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "4C303777931E457E20AA10F166CB8C7A2C74E760"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "D6ADC53F7CD7954019FC913B49C608ADF74221C2"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "17F009"
+        },
+        {
+         "expect": "write",
+         "at": "write",
+         "hex": "5A002A0002047C01017D100102030405060708090A0B0C0000003D7E10382B9EB912B2D4FD3FC03AC9427C106C066B"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "5A002A0002047C01017D1023F5D5FA3684F5EDDB"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "06C162ADF361FA7E10484DC544C38800CDF7BEDB"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "E69AC8B054EF46"
+        },
+        {
+         "expect": "ready",
+         "text": "TIA-B09"
+        },
+        {
+         "on": "notification",
+         "data": {
+          "id": 4,
+          "app": "com.whatsapp",
+          "appName": "WhatsApp",
+          "title": "Ana",
+          "text": "Hola",
+          "kind": "message",
+          "time": 1767225600
+         }
+        },
+        {
+         "expect": "write",
+         "at": "write",
+         "hex": "5A005A0002017C01017D100102030405060708090A0B0C0000003E7E4074E4F8EF2C7DC2477ADFCC55B35B09048614216CCCBC85C82943488E38E39E38F3764FC92E3F2881598E9281BEBF9DBEC1DAAC456A46D0FD2F24D323F1C0F352C1C6"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "5A002A0002017C01017D106300C0F7CF4D96C9B9"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "7F3446543390CC7E10C809F50E8D2FB9F26DC125"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "AE2703689F6729"
+        },
+        {
+         "on": "notificationGone",
+         "value": 4.0
+        },
+        {
+         "on": "notification",
+         "data": {
+          "id": 5,
+          "app": "com.android.dialer",
+          "appName": "Phone",
+          "title": "Ana",
+          "text": "Incoming call",
+          "kind": "call",
+          "time": 1767225600
+         }
+        },
+        {
+         "expect": "write",
+         "at": "write",
+         "hex": "5A003A0002017C01017D100102030405060708090A0B0C0000003F7E20F964AA243DB00F0710934F8F8A5F60D42A28332041595551F77F0AD8892F660FC38E"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "5A002A0002017C01017D10DD0F7A35EF7AEBFAFC"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "FC3C567690D7197E10D4661D8D51E4B6EEF4B125"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "A8AABB072C3300"
+        },
+        {
+         "on": "notificationGone",
+         "value": 5.0
+        },
+        {
+         "expect": "write",
+         "at": "write",
+         "hex": "5A003A0002017C01017D100102030405060708090A0B0C000000407E206BDA8658806E641A94BD3DA15CF03D5511579B4C4C44A99C653D05EFB3462FB9CC2E"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "5A002A0002017C01017D109A2FB1A90485E66243"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "BFB5DF561533607E100529EFE9AB47CB65BB4F69"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "E570779E1D0BA5"
         }
        ]
       },
@@ -2292,12 +2945,12 @@
         {
          "on": "notify",
          "at": "notify",
-         "hex": "0A05120003D78495B605906FA0BB71CA4B6067F2"
+         "hex": "0A05120003110B8A46DB8DEA24490F064990C6C1"
         },
         {
          "on": "notify",
          "at": "notify",
-         "hex": "CB0701020801000901007A90"
+         "hex": "550701020801000901003EC7"
         },
         {
          "expect": "write",
@@ -2317,37 +2970,37 @@
         {
          "on": "notify",
          "at": "notify",
-         "hex": "5A003700012C0120DFCF8944C2742D8681316499"
+         "hex": "5A003700012C0120E3CEFA3770DC92C60EE5186A"
         },
         {
          "on": "notify",
          "at": "notify",
-         "hex": "B589653B7A1E58BB1E1CFB5499B0C050F7FC232B"
+         "hex": "B1034D389468745FF22E41B16AB2C24C9CCFAD7C"
         },
         {
          "on": "notify",
          "at": "notify",
-         "hex": "0210B4159F06BC39C4602578AAA794625675C577"
+         "hex": "02100E6FDF5309930536041C9A32309D7FB0AB53"
         },
         {
          "expect": "write",
          "at": "write",
-         "hex": "5A003C0001130120CE742E0E845F85432A45A4908F8AFE25691E3BBDD985608319F71EA14FF6614B021200030102030405060708090A0B0C0D0E0F100301002A60"
+         "hex": "5A003C0001130120E67636FA318CF14FE83386943D1E0101514A7F3967CFF488284DB82B9B8F361A021200030102030405060708090A0B0C0D0E0F1003010042AA"
         },
         {
          "on": "notify",
          "at": "notify",
-         "hex": "5A00250001130120F428D76E894BEB02630277FB"
+         "hex": "5A00250001130120C0FA89ABDFB6F07499D9DBDA"
         },
         {
          "on": "notify",
          "at": "notify",
-         "hex": "E162C6FF817A029701764ADF95B31FB305C9D480"
+         "hex": "0EF54E4A348B7766367491071001C09C54211005"
         },
         {
          "on": "notify",
          "at": "notify",
-         "hex": "69B5"
+         "hex": "B444"
         },
         {
          "expect": "write",
@@ -2362,7 +3015,7 @@
         {
          "expect": "write",
          "at": "write",
-         "hex": "5A004400010E0100030100050630313032303306209C9F7EFC4E87B88FB15DF49BF31695E838205E8DCC6BCDE05A192BACECCEEAEB07100102030405060708090A0B0C0000002A4309"
+         "hex": "5A004400010E010003010005063031303230330620FAC74282D47ABF570430C0EBA584C3E72E1F4345601024513080FFFAA84EE3B007100102030405060708090A0B0C0000002AF258"
         },
         {
          "on": "notify",
@@ -2377,22 +3030,22 @@
         {
          "on": "notify",
          "at": "notify",
-         "hex": "5A003A0001077C01017D10084DBBCB41FD48B313"
+         "hex": "5A003A0001077C01017D100958CD57C0CD5D1BF6"
         },
         {
          "on": "notify",
          "at": "notify",
-         "hex": "7BCCB0B68E96A57E20DBF60595240AF048CBC817"
+         "hex": "5A6A804AE917837E206F327F998D61E4B5E47520"
         },
         {
          "on": "notify",
          "at": "notify",
-         "hex": "DFC6A70E5AF57D284BE5CA8836537AEE7E79B6E1"
+         "hex": "27A28201F7F0D8934D2AE7CA656A1CC2D07AFD4F"
         },
         {
          "on": "notify",
          "at": "notify",
-         "hex": "1587D7"
+         "hex": "8C2AFF"
         },
         {
          "expect": "write",
@@ -2402,17 +3055,17 @@
         {
          "on": "notify",
          "at": "notify",
-         "hex": "5A002A0001057C01017D10B283D24015F16D5EA2"
+         "hex": "5A002A0001057C01017D101AF19DC6CA0E5E0146"
         },
         {
          "on": "notify",
          "at": "notify",
-         "hex": "642CFCC1EA9E217E104BBB98F6867999E2CC89BB"
+         "hex": "C3FDB714DC84B47E103246E1D49B42E4DAD1090C"
         },
         {
          "on": "notify",
          "at": "notify",
-         "hex": "D2AE7930E94766"
+         "hex": "CEAF47C8F7C5D3"
         },
         {
          "expect": "write",
@@ -2422,17 +3075,17 @@
         {
          "on": "notify",
          "at": "notify",
-         "hex": "5A002A0001087C01017D10D1C6860A7D56377D67"
+         "hex": "5A002A0001087C01017D1012C6B6D42740464BF6"
         },
         {
          "on": "notify",
          "at": "notify",
-         "hex": "21BBE853CA0B8D7E10D8A962137B8CF64E0FE040"
+         "hex": "B06994CA0289D97E10D4B8DB9BD1D7C4537C27A7"
         },
         {
          "on": "notify",
          "at": "notify",
-         "hex": "3F0E636A3DBC0C"
+         "hex": "555A8EA27E39A7"
         },
         {
          "expect": "write",
@@ -2442,22 +3095,22 @@
         {
          "on": "notify",
          "at": "notify",
-         "hex": "5A004A0001027C01017D10F3BC08229E4E92AE16"
+         "hex": "5A004A0001027C01017D10959823C7439081D0C4"
         },
         {
          "on": "notify",
          "at": "notify",
-         "hex": "FEA0E143506D097E3011A372EE06595262D1BFB7"
+         "hex": "C6DE07F78B50707E301A33A588F3BFDEE5FF7557"
         },
         {
          "on": "notify",
          "at": "notify",
-         "hex": "32C46D6D57AFD7922B5D0978C052950A562F5789"
+         "hex": "5A64E24614544132206285F347E32C4948293D79"
         },
         {
          "on": "notify",
          "at": "notify",
-         "hex": "35D7477C4AD5B7400A7039B2798FAD1128A198"
+         "hex": "774ADE95718022BB6CE86B00603A98141581E6"
         },
         {
          "expect": "write",
@@ -2467,22 +3120,22 @@
         {
          "on": "notify",
          "at": "notify",
-         "hex": "5A004A0001037C01017D10941075F008F520CBCD"
+         "hex": "5A004A0001037C01017D10AAFD44A43ADFA32147"
         },
         {
          "on": "notify",
          "at": "notify",
-         "hex": "C4F097F874EF647E305C46B26CDCFC5398A9BA66"
+         "hex": "BFD84DB7F5B13D7E303A2CC3A9E5D09559280263"
         },
         {
          "on": "notify",
          "at": "notify",
-         "hex": "8FC64CD133179F8250735DB66215C5398F353052"
+         "hex": "CAEC7B40752C7FECDA0939CB468CC1E1EE9A6D9A"
         },
         {
          "on": "notify",
          "at": "notify",
-         "hex": "CBCF6AB8568CD97BFBFCE2F08D4C2C30A80096"
+         "hex": "128FE5903869AB5606BD103B6E9510F801E93F"
         },
         {
          "expect": "write",
@@ -2492,17 +3145,17 @@
         {
          "on": "notify",
          "at": "notify",
-         "hex": "5A002A0001037C01017D10E6EE6404DAA9B840BB"
+         "hex": "5A002A0001037C01017D10EFCBDD1EDD61867417"
         },
         {
          "on": "notify",
          "at": "notify",
-         "hex": "10793B382931C37E10F405A05573094709799615"
+         "hex": "65181C615F3A197E101CE547E5ADF46A24F643BC"
         },
         {
          "on": "notify",
          "at": "notify",
-         "hex": "F13356FF3B4546"
+         "hex": "42602F87AF75FB"
         },
         {
          "expect": "write",
@@ -2512,22 +3165,22 @@
         {
          "on": "notify",
          "at": "notify",
-         "hex": "5A003A0001037C01017D101A2643E1D8110FC317"
+         "hex": "5A003A0001037C01017D1061E1C424BDF8BCFEF0"
         },
         {
          "on": "notify",
          "at": "notify",
-         "hex": "463B066EFCEC447E20C6D2A7855F27B372D597F2"
+         "hex": "99E1C5B0B99D767E20F6DE8A6707DB253B953271"
         },
         {
          "on": "notify",
          "at": "notify",
-         "hex": "A293584D8AD229C2359C34721F43B9AB5CEC1D18"
+         "hex": "B5AE2BDCB395BFE7263319A075EAB18B9CF8420A"
         },
         {
          "on": "notify",
          "at": "notify",
-         "hex": "70C7FF"
+         "hex": "D99069"
         },
         {
          "expect": "write",
@@ -2537,17 +3190,17 @@
         {
          "on": "notify",
          "at": "notify",
-         "hex": "5A002A0001037C01017D10BE8A73A99EBB427F76"
+         "hex": "5A002A0001037C01017D103E58F8046703B73887"
         },
         {
          "on": "notify",
          "at": "notify",
-         "hex": "C9D6A6B731365E7E10C6B2F1F3942E35AE5FA347"
+         "hex": "0B25C7B7375FA07E106B65928B234E8478C78691"
         },
         {
          "on": "notify",
          "at": "notify",
-         "hex": "659F781E424182"
+         "hex": "5404130CFB0D47"
         },
         {
          "expect": "write",
@@ -2557,17 +3210,17 @@
         {
          "on": "notify",
          "at": "notify",
-         "hex": "5A002A0007167C01017D1035B4BB2C60493127B1"
+         "hex": "5A002A0007167C01017D10350FD62500DD562AC1"
         },
         {
          "on": "notify",
          "at": "notify",
-         "hex": "58BD50041489C77E100CE907B136EA19ABE0E0F2"
+         "hex": "8319C727DAABBF7E10A32888269C2DFAE9050EEA"
         },
         {
          "on": "notify",
          "at": "notify",
-         "hex": "B028FE598BE51E"
+         "hex": "A76D15AEB87EB1"
         },
         {
          "expect": "write",
@@ -2577,17 +3230,17 @@
         {
          "on": "notify",
          "at": "notify",
-         "hex": "5A002A0007237C01017D103A23C740DA0ED61F74"
+         "hex": "5A002A0007237C01017D10BF28CFAC8D46197635"
         },
         {
          "on": "notify",
          "at": "notify",
-         "hex": "2D5486FE1F894E7E105FFCCA6E78ACF924B07ECE"
+         "hex": "AD3B87F57454B47E10820C448BA1D288C87D9A99"
         },
         {
          "on": "notify",
          "at": "notify",
-         "hex": "1E119B99EBA7C4"
+         "hex": "77A0690C2BEB1A"
         },
         {
          "expect": "write",
@@ -2597,17 +3250,17 @@
         {
          "on": "notify",
          "at": "notify",
-         "hex": "5A002A0017177C01017D10D6F9E79E955C1ABC05"
+         "hex": "5A002A0017177C01017D10230A0D989099398BEB"
         },
         {
          "on": "notify",
          "at": "notify",
-         "hex": "A22E121E03F2A47E1022994390E902C166B095CA"
+         "hex": "FED343CA2031087E102060277B3521AE4FD439EA"
         },
         {
          "on": "notify",
          "at": "notify",
-         "hex": "F77EBA7D6B9B06"
+         "hex": "3789B8D9E09BFC"
         },
         {
          "expect": "write",
@@ -2622,17 +3275,17 @@
         {
          "on": "notify",
          "at": "notify",
-         "hex": "5A002A00071C7C01017D107D420641BC0907B985"
+         "hex": "5A002A00071C7C01017D108669CBA472F2B84E18"
         },
         {
          "on": "notify",
          "at": "notify",
-         "hex": "E3164F529D37107E101787E4E947961DDBFCA65F"
+         "hex": "CD8395ED45C3D07E10352352966F809042AAD4A6"
         },
         {
          "on": "notify",
          "at": "notify",
-         "hex": "0920649AD1BF1C"
+         "hex": "297D07F62154A6"
         },
         {
          "expect": "write",
@@ -2642,17 +3295,17 @@
         {
          "on": "notify",
          "at": "notify",
-         "hex": "5A002A0007177C01017D10A37FDB1DBEDDFD8571"
+         "hex": "5A002A0007177C01017D10D1661890FCEA1F03FC"
         },
         {
          "on": "notify",
          "at": "notify",
-         "hex": "03FE9861B35F5D7E10D16DF9F7BB0F49D5B2F7AF"
+         "hex": "38437662335BD77E10E74E16AD54E738E5DE7D49"
         },
         {
          "on": "notify",
          "at": "notify",
-         "hex": "DF48D14152D2A3"
+         "hex": "001B79D8B8A031"
         },
         {
          "expect": "write",
@@ -2662,17 +3315,17 @@
         {
          "on": "notify",
          "at": "notify",
-         "hex": "5A002A0007247C01017D10A2A6A9CDE79D9CB68E"
+         "hex": "5A002A0007247C01017D10BCC468E4A21918820A"
         },
         {
          "on": "notify",
          "at": "notify",
-         "hex": "78B1819ACFDA987E1059EE4546A9BAA58FAEC628"
+         "hex": "C35EDE236E85D07E102356CA7B75AB7C9F2ACB02"
         },
         {
          "on": "notify",
          "at": "notify",
-         "hex": "9DE8FD94C802BA"
+         "hex": "91E1469B3880F8"
         },
         {
          "expect": "write",
@@ -2682,17 +3335,17 @@
         {
          "on": "notify",
          "at": "notify",
-         "hex": "5A002A0007027C01017D10E315BE5A67CA5005AA"
+         "hex": "5A002A0007027C01017D10A65D798CD1EFFBDAE8"
         },
         {
          "on": "notify",
          "at": "notify",
-         "hex": "5840E7C3F0D5DF7E1002E1BA308FD85466D22864"
+         "hex": "45FD346D3D25467E1038ED5FB699A97EE2A4C52D"
         },
         {
          "on": "notify",
          "at": "notify",
-         "hex": "920E4FDF6FA2B9"
+         "hex": "7FEEAEF89B9D38"
         },
         {
          "expect": "write",
@@ -2702,17 +3355,62 @@
         {
          "on": "notify",
          "at": "notify",
-         "hex": "5A002A0018017C01017D10CBFAED16339150834A"
+         "hex": "5A002A0018017C01017D10367F08F6CE7CAAD128"
         },
         {
          "on": "notify",
          "at": "notify",
-         "hex": "5C8206B9037F417E107A488D0D2CA00672A3EE4E"
+         "hex": "C44A07372E81B57E10DF5E47D7C4C6041194AA89"
         },
         {
          "on": "notify",
          "at": "notify",
-         "hex": "9EEF93D25E8CF1"
+         "hex": "7000998A7C5C61"
+        },
+        {
+         "expect": "write",
+         "at": "write",
+         "hex": "5A002A0002027C01017D100102030405060708090A0B0C0000003C7E10928221E17579B3156B4A6AC349144FF27F4F"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "5A003A0002027C01017D10C264646D5A04B98896"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "067E0CD0197D747E205938FAC5B037FF55F90184"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "40F715A363870FE30072128F1D9AD02A873D6363"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "4C1C0E"
+        },
+        {
+         "expect": "write",
+         "at": "write",
+         "hex": "5A002A0002047C01017D100102030405060708090A0B0C0000003D7E10382B9EB912B2D4FD3FC03AC9427C106C066B"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "5A002A0002047C01017D10FFECE98C231DCD23BE"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "7B1AE4414249B57E1055502E4DF29D8E9F2784E4"
+        },
+        {
+         "on": "notify",
+         "at": "notify",
+         "hex": "02F32BD32CA8F8"
         },
         {
          "expect": "ready",
@@ -2747,12 +3445,12 @@
         {
          "on": "notify",
          "at": "notify",
-         "hex": "0A0512000304FA03C4AE477D64C4A51338589F34"
+         "hex": "0A0512000386155E35749808EBA483655F11750D"
         },
         {
          "on": "notify",
          "at": "notify",
-         "hex": "8607010408010009010091C9"
+         "hex": "980701040801000901002B5B"
         },
         {
          "expect": "write",
@@ -2843,6 +3541,16 @@
       "minutes), after each workout and with **Sync now**. The first sync reads up to 30 days, as far as the band still has",
       "them, and can take a few minutes.",
       "",
+      "## Phone notifications",
+      "",
+      "KinAttic can show your phone's notifications on the band: messages (WhatsApp and others), e-mails and calls.",
+      "",
+      "1. On the band's page in KinAttic, turn on **Show phone notifications** in the card **Phone notifications**.",
+      "2. Tap **Allow notification access** and turn KinAttic on in Android's list. If Android says the setting is restricted (it does for apps installed from a file), open Android settings › Apps › KinAttic, tap ⋮ at the top right, choose **Allow restricted settings**, and try again.",
+      "3. Apps show up in the card after their first notification. Tap the ones you want; with **All**, every app's notifications go to the band.",
+      "",
+      "While this is on, the band stays connected, also with KinAttic closed, so that notifications arrive right away. What you silenced on the phone stays silent. A call rings on the band until you answer it or it ends. Other notifications stay on the band until you read them there. Answering, declining or replying from the band doesn't work yet. Notifications were not yet tried on a real band.",
+      "",
       "## Good to know",
       "",
       "- **Live heart rate** counts like a chest strap: it is recorded with the workout and used for zones and calories. If you",
@@ -2856,7 +3564,7 @@
       "  band itself, then tap **Sync now** to get the value. Measuring heart rate every second doesn't measure blood oxygen.",
       "- **Sleep** comes as light and deep sleep. The band's finer sleep analysis needs Huawei Health and is not available",
       "  here.",
-      "- **Notifications** from your phone no longer reach the band; Gadgetbridge or Huawei Health did that.",
+      "- **Notifications** from your phone only reach the band when you turn them on (see above); before, Gadgetbridge or Huawei Health did that.",
       "- **GPS** is never sent live. If you also start an outdoor workout on the band, its route comes with the next sync.",
       "  Huawei Health also sends the band satellite data to find its position faster. KinAttic doesn't have it, so the first",
       "  GPS fix on the band can take longer.",
@@ -2888,6 +3596,16 @@
       "Verbinden (höchstens alle 10 Minuten), nach jedem Training und mit **Jetzt synchronisieren**. Die erste Synchronisierung",
       "liest bis zu 30 Tage, soweit das Band sie noch hat, und kann ein paar Minuten dauern.",
       "",
+      "## Benachrichtigungen des Handys",
+      "",
+      "KinAttic kann die Benachrichtigungen des Handys auf dem Band zeigen: Nachrichten (WhatsApp und andere), E-Mails und Anrufe.",
+      "",
+      "1. Schalte auf der Seite des Bands in KinAttic in der Karte **Benachrichtigungen des Handys** den Schalter **Benachrichtigungen des Handys zeigen** ein.",
+      "2. Tippe auf **Benachrichtigungszugriff erlauben** und schalte KinAttic in der Liste von Android ein. Sagt Android, dass die Einstellung eingeschränkt ist (so bei Apps, die aus einer Datei installiert wurden), öffne Android-Einstellungen › Apps › KinAttic, tippe oben rechts auf ⋮, wähle **Eingeschränkte Einstellungen zulassen** und versuche es noch einmal.",
+      "3. Apps erscheinen in der Karte nach ihrer ersten Benachrichtigung. Tippe die an, die du willst; mit **Alle** kommen die Benachrichtigungen aller Apps an.",
+      "",
+      "Solange das an ist, bleibt das Band verbunden, auch wenn KinAttic geschlossen ist, damit Benachrichtigungen sofort ankommen. Was du auf dem Handy stumm geschaltet hast, bleibt stumm. Ein Anruf klingelt auf dem Band, bis du ihn annimmst oder er endet. Andere Benachrichtigungen bleiben auf dem Band, bis du sie dort liest. Annehmen, ablehnen oder antworten am Band geht noch nicht. Die Benachrichtigungen wurden noch nicht an einem echten Band ausprobiert.",
+      "",
       "## Gut zu wissen",
       "",
       "- **Die Live-Herzfrequenz** zählt wie ein Brustgurt: Sie wird mit dem Training aufgezeichnet und für Zonen und Kalorien",
@@ -2902,7 +3620,7 @@
       "  Sekunde zu messen misst keinen Blutsauerstoff.",
       "- **Der Schlaf** kommt als leichter und tiefer Schlaf. Die feinere Schlafanalyse des Bands braucht Huawei Health und ist",
       "  hier nicht verfügbar.",
-      "- **Benachrichtigungen** vom Telefon kommen nicht mehr auf das Band; das haben Gadgetbridge oder Huawei Health erledigt.",
+      "- **Benachrichtigungen** vom Telefon kommen nur auf das Band, wenn du sie einschaltest (siehe oben); vorher haben das Gadgetbridge oder Huawei Health erledigt.",
       "- **GPS** wird nie live gesendet. Startest du auch am Band ein Training im Freien, kommt dessen Strecke mit der nächsten",
       "  Synchronisierung. Huawei Health schickt dem Band außerdem Satellitendaten, damit es seine Position schneller findet.",
       "  KinAttic hat sie nicht, deshalb kann das erste GPS-Signal am Band länger dauern.",
@@ -2934,6 +3652,16 @@
       "conectarse (como máximo cada 10 minutos), después de cada entrenamiento y con **Sincronizar ahora**. La primera",
       "sincronización lee hasta 30 días, si la pulsera todavía los tiene, y puede tardar unos minutos.",
       "",
+      "## Notificaciones del teléfono",
+      "",
+      "KinAttic puede mostrar las notificaciones del teléfono en la pulsera: mensajes (WhatsApp y otros), correos y llamadas.",
+      "",
+      "1. En la página de la pulsera en KinAttic, activa **Mostrar notificaciones del teléfono** en la tarjeta **Notificaciones del teléfono**.",
+      "2. Toca **Permitir acceso a las notificaciones** y activa KinAttic en la lista de Android. Si Android dice que el ajuste está restringido (lo hace con las apps instaladas desde un archivo), abre Ajustes de Android › Apps › KinAttic, toca ⋮ arriba a la derecha, elige **Permitir ajustes restringidos** y vuelve a intentarlo.",
+      "3. Las apps aparecen en la tarjeta después de su primera notificación. Toca las que quieras; con **Todo**, le llegan las notificaciones de todas las apps.",
+      "",
+      "Mientras esto está activo, la pulsera sigue conectada, también con KinAttic cerrada, para que las notificaciones lleguen enseguida. Lo que silenciaste en el teléfono sigue en silencio. Una llamada suena en la pulsera hasta que la contestas o termina. Las demás notificaciones quedan en la pulsera hasta que las leas allí. Contestar, rechazar o responder desde la pulsera aún no funciona. Las notificaciones aún no se probaron en una pulsera real.",
+      "",
       "## Bueno saberlo",
       "",
       "- **La frecuencia cardiaca en vivo** cuenta como una banda de pecho: se registra con el entrenamiento y se usa para las",
@@ -2948,7 +3676,7 @@
       "  segundo no mide el oxígeno en sangre.",
       "- **El sueño** llega como sueño ligero y profundo. El análisis más fino de la pulsera necesita Huawei Health y no está",
       "  disponible aquí.",
-      "- **Las notificaciones** del teléfono ya no llegan a la pulsera; de eso se encargaban Gadgetbridge o Huawei Health.",
+      "- **Las notificaciones** del teléfono solo llegan a la pulsera si las activas (ver arriba); antes de eso se encargaban Gadgetbridge o Huawei Health.",
       "- **El GPS** nunca se envía en vivo. Si también inicias en la pulsera un entrenamiento al aire libre, su ruta llega con",
       "  la siguiente sincronización. Huawei Health además le envía a la pulsera datos de satélites para que encuentre su",
       "  posición más rápido. KinAttic no los tiene, así que la primera señal GPS de la pulsera puede tardar más.",
@@ -2964,7 +3692,7 @@
  },
  "translations": {
   "es-419": {
-   "Live heart rate for every workout, and the steps, heart rate, sleep, blood oxygen and workouts with their routes, straight from a Huawei or Honor band over Bluetooth. No Huawei app needed.": "Frecuencia cardiaca en vivo para cada entrenamiento, y pasos, frecuencia cardiaca, sueño, oxígeno en sangre y entrenamientos con sus rutas, directo por Bluetooth desde una pulsera Huawei u Honor. No necesitas la app de Huawei.",
+   "Live heart rate for every workout, and the steps, heart rate, sleep, blood oxygen and workouts with their routes, straight from a Huawei or Honor band over Bluetooth. No Huawei app needed. It can also show your phone's notifications (messages, e-mails, calls).": "Frecuencia cardiaca en vivo para cada entrenamiento, y pasos, frecuencia cardiaca, sueño, oxígeno en sangre y entrenamientos con sus rutas, directo por Bluetooth desde una pulsera Huawei u Honor. No necesitas la app de Huawei. También puede mostrar las notificaciones del teléfono (mensajes, correos, llamadas).",
    "Huawei Band 4 Pro": "Huawei Band 4 Pro",
    "Similar Huawei and Honor bands (not confirmed)": "Pulseras Huawei y Honor parecidas (sin confirmar)",
    "No": "No",
@@ -2976,7 +3704,7 @@
    "Keep the band next to the phone and tap Search.": "Pon la pulsera junto al teléfono y toca Buscar.",
    "Tap your band in the list. If the band shows a question, confirm it on its screen.": "Toca tu pulsera en la lista. Si la pulsera muestra una pregunta, confírmala en su pantalla.",
    "If the band refuses, reset it (on the band: Settings › System › Reset) and pair again. A reset deletes what is stored on the band.": "Si la pulsera se niega, restablécela (en la pulsera: Ajustes › Sistema › Restablecer) y vincúlala de nuevo. Al restablecerla se borra lo que guarda.",
-   "Made for the Huawei Band 4 Pro; similar bands that use the same pairing may work too. Notifications from your phone don't reach the band through KinAttic.": "Hecho para la Huawei Band 4 Pro; pulseras parecidas con la misma forma de vincularse también pueden funcionar. Las notificaciones del teléfono no llegan a la pulsera a través de KinAttic.",
+   "Made for the Huawei Band 4 Pro; similar bands that use the same pairing may work too. It can show your phone's notifications: turn them on on its page.": "Hecho para la Huawei Band 4 Pro; pulseras parecidas con la misma forma de vincularse también pueden funcionar. Puede mostrar las notificaciones del teléfono: actívalas en su página.",
    "Heart rate between workouts": "Frecuencia cardiaca entre entrenamientos",
    "Don't measure": "No medir",
    "Every 10 minutes": "Cada 10 minutos",
@@ -3018,7 +3746,7 @@
    "Workout": "Entrenamiento"
   },
   "de": {
-   "Live heart rate for every workout, and the steps, heart rate, sleep, blood oxygen and workouts with their routes, straight from a Huawei or Honor band over Bluetooth. No Huawei app needed.": "Live-Herzfrequenz für jedes Training, dazu Schritte, Herzfrequenz, Schlaf, Blutsauerstoff und Trainings mit ihren Routen, direkt per Bluetooth von einem Band von Huawei oder Honor. Ohne App von Huawei.",
+   "Live heart rate for every workout, and the steps, heart rate, sleep, blood oxygen and workouts with their routes, straight from a Huawei or Honor band over Bluetooth. No Huawei app needed. It can also show your phone's notifications (messages, e-mails, calls).": "Live-Herzfrequenz für jedes Training, dazu Schritte, Herzfrequenz, Schlaf, Blutsauerstoff und Trainings mit ihren Routen, direkt per Bluetooth von einem Band von Huawei oder Honor. Ohne App von Huawei. Auf Wunsch zeigt es auch die Benachrichtigungen des Handys (Nachrichten, E-Mails, Anrufe).",
    "Huawei Band 4 Pro": "Huawei Band 4 Pro",
    "Similar Huawei and Honor bands (not confirmed)": "Ähnliche Bänder von Huawei und Honor (nicht bestätigt)",
    "No": "Nein",
@@ -3030,7 +3758,7 @@
    "Keep the band next to the phone and tap Search.": "Leg das Band neben das Telefon und tippe auf Suchen.",
    "Tap your band in the list. If the band shows a question, confirm it on its screen.": "Tippe in der Liste auf dein Band. Zeigt das Band eine Frage, bestätige sie auf seinem Bildschirm.",
    "If the band refuses, reset it (on the band: Settings › System › Reset) and pair again. A reset deletes what is stored on the band.": "Lehnt das Band ab, setz es zurück (am Band: Einstellungen › System › Zurücksetzen) und koppel es erneut. Dabei wird gelöscht, was auf dem Band gespeichert ist.",
-   "Made for the Huawei Band 4 Pro; similar bands that use the same pairing may work too. Notifications from your phone don't reach the band through KinAttic.": "Gemacht für das Huawei Band 4 Pro; ähnliche Bänder mit derselben Kopplung können auch funktionieren. Benachrichtigungen vom Telefon kommen über KinAttic nicht auf das Band.",
+   "Made for the Huawei Band 4 Pro; similar bands that use the same pairing may work too. It can show your phone's notifications: turn them on on its page.": "Gemacht für das Huawei Band 4 Pro; ähnliche Bänder mit derselben Kopplung können auch funktionieren. Es kann die Benachrichtigungen des Handys zeigen: Schalte sie auf seiner Seite ein.",
    "Heart rate between workouts": "Herzfrequenz zwischen den Trainings",
    "Don't measure": "Nicht messen",
    "Every 10 minutes": "Alle 10 Minuten",

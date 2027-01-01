@@ -632,7 +632,7 @@ from the standard Bluetooth Weight Scale service:
 
 | Field | Needed | Meaning |
 | --- | --- | --- |
-| `api` | yes | `3`, the version that brought `colors`, `6` for anything marked **(6)** below, `7` for anything marked **(7)**, `8` for anything marked **(8)**, `9` for anything marked **(9)**, `10` for anything marked **(10)**, `11` for anything marked **(11)**, `12` for anything marked **(12)**, `13` for anything marked **(13)**, or `14` for anything marked **(14)**. Take `14` for a new plugin |
+| `api` | yes | `3`, the version that brought `colors`, `6` for anything marked **(6)** below, `7` for anything marked **(7)**, `8` for anything marked **(8)**, `9` for anything marked **(9)**, `10` for anything marked **(10)**, `11` for anything marked **(11)**, `12` for anything marked **(12)**, `13` for anything marked **(13)**, `14` for anything marked **(14)**, or `15` for anything marked **(15)**. Take `15` for a new plugin |
 | `name`, `models` | `name` | The device, and which models work |
 | `marker` | yes, except for a controller **(7)** or a watch **(9)** | What it measures, see below. A device whose code has `controls` can go without, and then has no `effect`, `prompt`, Home card or tab |
 | `bluetooth` | one of these | How to read it over Bluetooth |
@@ -728,6 +728,7 @@ the talking and **translates what it learns into data every plugin understands**
 | `wrist` **(6)** | no | `true` for a band or watch. Its heart rate only counts while no strap has one |
 | `freshSeconds` **(6)** | no | How long a live value counts, 1 to 600, for a device that reports less often than every 5 seconds |
 | `mtu` | no | For packets of more than 20 bytes: the longest one plus 3 |
+| `notifications` **(15)** | no | `true` for a [band or watch](#bands-and-watches) that shows the phone's notifications |
 | `script` | yes | The program, one line per entry, up to 40,000 characters (100,000 for a [watch](#bands-and-watches)). Plain JavaScript with `let`, `const` and arrow functions, without classes or promises |
 | `tests` | yes | Conversations with a pretend device |
 
@@ -912,7 +913,22 @@ one, so when in doubt ask for a little more than what is new.
 4. `onSync` when the app opens, after a workout, after `watch.news()`, and when the person asks for it. The app stays connected
    until the sync has ended. If the script does nothing more for a while, the app ends the sync.
 
-**In tests**, `on` can also be `sync` (with `value` as `since`) and `settings`, and `expect` can be `ready` (`text`: the model),
+**Phone notifications (15).** A band or watch that can show the phone's notifications says so with `"notifications": true`
+in its `code`. Its page then has a **Phone notifications** card: the person turns it on, gives KinAttic Android's notification
+access and picks the apps. While it is on, the app keeps the device connected, also with KinAttic closed, and calls:
+
+| Function | Called when |
+| --- | --- |
+| `onNotification(n)` | The phone shows a notification of one of the chosen apps, or the app changed it (the same `id` again) |
+| `onNotificationGone(id)` | It is gone from the phone: read, swiped away, or for a call answered or over |
+
+`n` has `id` (a number that stays the same while the notification does), `app` (the app's package name, such as
+`com.whatsapp`), `appName`, `title` (often the sender), `text`, `time` (when it was posted, seconds since 1970) and `kind`:
+`call` (someone is calling), `missedCall`, `message`, `email`, `event` (a reminder or alarm) or `other`. Titles have up to 200
+characters, texts up to 1,000. Only the device sees them: the code can't keep them or send them anywhere else. Notifications
+of KinAttic itself, ongoing ones (music, navigation, downloads) and silent summaries never come.
+
+**In tests**, `on` can also be `sync` (with `value` as `since`), `settings`, `notification` (with the notification in `data`; what is left out is made up) and `notificationGone` (`value`: the `id`), and `expect` can be `ready` (`text`: the model),
 `battery` (`value`), `news`, `progress`, `synced`, `syncFailed`, `reconnect`, `copied` (`text`: the key), `fit` (`hex`: the file, `text`: the key), and
 `minutes`, `sleep`, `day` or `workout` with what was handed over in `data`. At least one test has to end in something the watch
 saved. When a timer rings, the clock of the test moves on by its time. The address is `AA:BB:CC:DD:EE:FF`, 100 bytes fit in a packet, the phone is a `Model` by

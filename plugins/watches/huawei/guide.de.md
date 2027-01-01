@@ -20,6 +20,16 @@ KinAttic hält das Band verbunden, solange die App offen ist und während jedes 
 Verbinden (höchstens alle 10 Minuten), nach jedem Training und mit **Jetzt synchronisieren**. Die erste Synchronisierung
 liest bis zu 30 Tage, soweit das Band sie noch hat, und kann ein paar Minuten dauern.
 
+## Benachrichtigungen des Handys
+
+KinAttic kann die Benachrichtigungen des Handys auf dem Band zeigen: Nachrichten (WhatsApp und andere), E-Mails und Anrufe.
+
+1. Schalte auf der Seite des Bands in KinAttic in der Karte **Benachrichtigungen des Handys** den Schalter **Benachrichtigungen des Handys zeigen** ein.
+2. Tippe auf **Benachrichtigungszugriff erlauben** und schalte KinAttic in der Liste von Android ein. Sagt Android, dass die Einstellung eingeschränkt ist (so bei Apps, die aus einer Datei installiert wurden), öffne Android-Einstellungen › Apps › KinAttic, tippe oben rechts auf ⋮, wähle **Eingeschränkte Einstellungen zulassen** und versuche es noch einmal.
+3. Apps erscheinen in der Karte nach ihrer ersten Benachrichtigung. Tippe die an, die du willst; mit **Alle** kommen die Benachrichtigungen aller Apps an.
+
+Solange das an ist, bleibt das Band verbunden, auch wenn KinAttic geschlossen ist, damit Benachrichtigungen sofort ankommen. Was du auf dem Handy stumm geschaltet hast, bleibt stumm. Ein Anruf klingelt auf dem Band, bis du ihn annimmst oder er endet. Andere Benachrichtigungen bleiben auf dem Band, bis du sie dort liest. Annehmen, ablehnen oder antworten am Band geht noch nicht. Die Benachrichtigungen wurden noch nicht an einem echten Band ausprobiert.
+
 ## Gut zu wissen
 
 - **Die Live-Herzfrequenz** zählt wie ein Brustgurt: Sie wird mit dem Training aufgezeichnet und für Zonen und Kalorien
@@ -34,7 +44,7 @@ liest bis zu 30 Tage, soweit das Band sie noch hat, und kann ein paar Minuten da
   Sekunde zu messen misst keinen Blutsauerstoff.
 - **Der Schlaf** kommt als leichter und tiefer Schlaf. Die feinere Schlafanalyse des Bands braucht Huawei Health und ist
   hier nicht verfügbar.
-- **Benachrichtigungen** vom Telefon kommen nicht mehr auf das Band; das haben Gadgetbridge oder Huawei Health erledigt.
+- **Benachrichtigungen** vom Telefon kommen nur auf das Band, wenn du sie einschaltest (siehe oben); vorher haben das Gadgetbridge oder Huawei Health erledigt.
 - **GPS** wird nie live gesendet. Startest du auch am Band ein Training im Freien, kommt dessen Strecke mit der nächsten
   Synchronisierung. Huawei Health schickt dem Band außerdem Satellitendaten, damit es seine Position schneller findet.
   KinAttic hat sie nicht, deshalb kann das erste GPS-Signal am Band länger dauern.

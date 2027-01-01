@@ -20,6 +20,16 @@ KinAttic mantiene la pulsera conectada mientras la app está abierta y durante l
 conectarse (como máximo cada 10 minutos), después de cada entrenamiento y con **Sincronizar ahora**. La primera
 sincronización lee hasta 30 días, si la pulsera todavía los tiene, y puede tardar unos minutos.
 
+## Notificaciones del teléfono
+
+KinAttic puede mostrar las notificaciones del teléfono en la pulsera: mensajes (WhatsApp y otros), correos y llamadas.
+
+1. En la página de la pulsera en KinAttic, activa **Mostrar notificaciones del teléfono** en la tarjeta **Notificaciones del teléfono**.
+2. Toca **Permitir acceso a las notificaciones** y activa KinAttic en la lista de Android. Si Android dice que el ajuste está restringido (lo hace con las apps instaladas desde un archivo), abre Ajustes de Android › Apps › KinAttic, toca ⋮ arriba a la derecha, elige **Permitir ajustes restringidos** y vuelve a intentarlo.
+3. Las apps aparecen en la tarjeta después de su primera notificación. Toca las que quieras; con **Todo**, le llegan las notificaciones de todas las apps.
+
+Mientras esto está activo, la pulsera sigue conectada, también con KinAttic cerrada, para que las notificaciones lleguen enseguida. Lo que silenciaste en el teléfono sigue en silencio. Una llamada suena en la pulsera hasta que la contestas o termina. Las demás notificaciones quedan en la pulsera hasta que las leas allí. Contestar, rechazar o responder desde la pulsera aún no funciona. Las notificaciones aún no se probaron en una pulsera real.
+
 ## Bueno saberlo
 
 - **La frecuencia cardiaca en vivo** cuenta como una banda de pecho: se registra con el entrenamiento y se usa para las
@@ -34,7 +44,7 @@ sincronización lee hasta 30 días, si la pulsera todavía los tiene, y puede ta
   segundo no mide el oxígeno en sangre.
 - **El sueño** llega como sueño ligero y profundo. El análisis más fino de la pulsera necesita Huawei Health y no está
   disponible aquí.
-- **Las notificaciones** del teléfono ya no llegan a la pulsera; de eso se encargaban Gadgetbridge o Huawei Health.
+- **Las notificaciones** del teléfono solo llegan a la pulsera si las activas (ver arriba); antes de eso se encargaban Gadgetbridge o Huawei Health.
 - **El GPS** nunca se envía en vivo. Si también inicias en la pulsera un entrenamiento al aire libre, su ruta llega con
   la siguiente sincronización. Huawei Health además le envía a la pulsera datos de satélites para que encuentre su
   posición más rápido. KinAttic no los tiene, así que la primera señal GPS de la pulsera puede tardar más.

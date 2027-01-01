@@ -4,6 +4,7 @@ import android.bluetooth.BluetoothGattCharacteristic
 import app.fittrack.plugin.Metric
 import app.fittrack.plugin.WorkoutControl
 import app.fittrack.plugin.tr
+import app.fittrack.pluginkit.PhoneNotification
 import app.fittrack.pluginkit.CodeException
 import app.fittrack.pluginkit.DeviceAction
 import app.fittrack.pluginkit.DevicePlugin
@@ -91,6 +92,15 @@ internal class DeviceConversation(
 
     /** Asks a band or watch for everything it saved since then. */
     fun sync(sinceSeconds: Long) { events.trySend { session.onSync(sinceSeconds) } }
+
+    /** A notification of the phone for a band or watch that shows them; only once it let us in. */
+    fun notification(n: PhoneNotification) { events.trySend { session.onNotification(n) } }
+
+    /** That notification is gone from the phone. */
+    fun notificationGone(id: Int) { events.trySend { session.onNotificationGone(id) } }
+
+    /** True once the device is paired and its code has started its work. */
+    val isReady: Boolean get() = ready.isCompleted && !ready.isCancelled
 
     /** The person changed a setting of the plugin. */
     fun settings(now: Map<String, Double>) { events.trySend { session.onSettings(now) } }

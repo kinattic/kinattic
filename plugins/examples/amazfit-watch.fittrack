@@ -2,15 +2,15 @@
  "format": "fittrack-pack",
  "formatVersion": 1,
  "id": "amazfit-watch",
- "version": 3,
+ "version": 4,
  "name": "Amazfit watch",
- "description": "Live heart rate for every workout, and the steps, heart rate, sleep, stress, blood oxygen and workouts with their GPS routes, straight from an Amazfit watch with Zepp OS over Bluetooth. Needs the watch's auth key from your Zepp account once.",
+ "description": "Live heart rate for every workout, and the steps, heart rate, sleep, stress, blood oxygen and workouts with their GPS routes, straight from an Amazfit watch with Zepp OS over Bluetooth. Needs the watch's auth key from your Zepp account once. It can also show your phone's notifications (messages, e-mails, calls).",
  "author": "KinAttic",
  "attribution": "Based on Gadgetbridge (gadgetbridge.org), Copyright (C) 2022-2026 Andreas Shimokawa, José Rebelo and others; key exchange after tiny-ECDH-c by kokke. License: AGPL-3.0-or-later, https://www.gnu.org/licenses/agpl-3.0.html; source in plugins/watches of KinAttic. Not made or supported by Zepp Health or Amazfit.",
  "content": {
   "devices": [
    {
-    "api": 13,
+    "api": 15,
     "name": "Amazfit watch",
     "models": [
      "Amazfit Active Max",
@@ -71,6 +71,7 @@
       "HEART_RATE"
      ],
      "wrist": true,
+     "notifications": true,
      "freshSeconds": 15,
      "mtu": 247,
      "script": [
@@ -80,7 +81,7 @@
       "// both sides work out from the auth key and an elliptic curve key exchange. What the watch saved is fetched on two",
       "// other characteristics, one kind at a time, from a time on.",
       "",
-      "const SERVICES = 0x0000, CONNECTION = 0x0015, HEART = 0x001D, BATTERY = 0x0029, AUTH = 0x0082;",
+      "const SERVICES = 0x0000, CONNECTION = 0x0015, HEART = 0x001D, NOTIFY = 0x001E, BATTERY = 0x0029, AUTH = 0x0082;",
       "const ANSWER_MS = 10000, FETCH_MS = 20000;",
       "const DAY_S = 86400, FIRST_DAYS = 7;",
       "",
@@ -316,6 +317,7 @@
       "    tell(\"services\", list);",
       "  } else if (endpoint === CONNECTION && b[0] === 2 && b.length >= 3) watchMtu = Math.max(23, le(b, 1, 2) + 3);",
       "  else if (endpoint === CONNECTION && b[0] === 3) send(CONNECTION, [4]);",
+      "  else if (endpoint === NOTIFY) notifyArrived(b);",
       "  else if (endpoint === BATTERY && b[0] === 4 && b.length >= 3 && b[2] <= 100) {",
       "    battery = b[2];",
       "    if (!tell(\"battery\", battery) && ready) watch.battery(battery);",
@@ -345,7 +347,7 @@
       "function onConnect() {",
       "  if (![\"write\", \"read\", \"fetch\", \"data\"].every(c => device.has(c))) { device.fail(NOT_ZEPP); return; }",
       "  if (cleanKey(device.recall(\"authKey\")) === null) { device.fail(NO_KEY); return; }",
-      "  ready = false; syncing = false; fetching = null; session = null; secured = {}; handle = 0; watchMtu = 23; incoming = null; battery = null; beating = false;",
+      "  ready = false; syncing = false; fetching = null; noteVersion = -1; notePictures = false; noteKey = false; ringing = null; session = null; secured = {}; handle = 0; watchMtu = 23; incoming = null; battery = null; beating = false;",
       "  [\"read\", \"fetch\", \"data\", \"heart\"].forEach(c => { if (device.has(c)) device.subscribe(c); });",
       "  start(connect());",
       "}",
@@ -389,6 +391,8 @@
       "    send(SERVICES, [3]);",
       "    var list = yield until(\"services\", ANSWER_MS);",
       "    (list || []).forEach(s => { secured[s[0]] = s[1]; });",
+      "    // What its notifications can show; the answer comes by itself.",
+      "    if ((list || []).some(s => s[0] === NOTIFY)) send(NOTIFY, [1]);",
       "    send(BATTERY, [3]);",
       "    var charge = battery;",
       "    if (charge === null) charge = yield until(\"battery\", 3000);",
@@ -429,6 +433,58 @@
       "  if (!beating || p.length < 2) return;",
       "  let bpm = sensible(p[0] & 1 ? (p.length >= 3 ? le(p, 1, 2) : 0) : p[1]);",
       "  if (bpm !== null) device.sensor(\"HEART_RATE\", bpm);",
+      "}",
+      "",
+      "// ---- the phone's notifications (ZeppOsNotificationService in Gadgetbridge) ----",
+      "// 03, the number, the type, 00 to show or 02 to take away, then texts that each end in a zero byte.",
+      "",
+      "const NOTE_NORMAL = 0xFA, NOTE_CALL = 0x03, NOTE_SHOW = 0x00, NOTE_REMOVE = 0x02;",
+      "const NOTE_TEXT = 512; // Gadgetbridge's longest text.",
+      "let noteVersion = -1, notePictures = false, noteKey = false;",
+      "let ringing = null; // The number of the call that rings on the wrist.",
+      "",
+      "// A text as the watch takes it: UTF-8 and a zero byte, with no zero inside.",
+      "function zero(text, most) {",
+      "  let t = String(text || \"\").replace(/\\u0000/g, \"\");",
+      "  if (most && t.length > most) t = t.slice(0, most - 1) + \"\\u2026\";",
+      "  return bytes.text(t).concat([0]);",
+      "}",
+      "",
+      "function notifyArrived(b) {",
+      "  if (b[0] === 2 && b.length >= 2) {",
+      "    // 02 version [unknown(2) unknown(1) hasList [count(2) list]] [pictures key ...]: which fields a notification has.",
+      "    noteVersion = b[1];",
+      "    let at = 2;",
+      "    if (noteVersion >= 4 && b.length >= at + 4) { let list = b[at + 3]; at += 4; if (list !== 0 && b.length >= at + 2) at += 2 + le(b, at, 2); }",
+      "    if (noteVersion >= 5 && b.length >= at + 2) { notePictures = b[at] !== 0; noteKey = b[at + 1] !== 0; }",
+      "    device.log(\"notifications: version \" + noteVersion + (notePictures ? \", pictures\" : \"\") + (noteKey ? \", keys\" : \"\"));",
+      "  }",
+      "  // 05 is the person dismissing it on the wrist (03), muting (02) or rejecting a call (01); 10 asks for the app's icon,",
+      "  // which it then leaves out. Neither can be done from here yet.",
+      "  else if (b[0] === 5 && b.length >= 2) device.log(\"notifications: dismissed on the watch (\" + b[1] + \")\");",
+      "  else if (b[0] === 0x10) device.log(\"notifications: the watch asks for an icon\");",
+      "}",
+      "",
+      "function call(n, rings) {",
+      "  // The number of a call is always 0: there is one at a time. Then the caller, two zero bytes, the phone number (none",
+      "  // here) and whether it can be answered with a message (not without a number).",
+      "  send(NOTIFY, [3].concat(le32(0), [NOTE_CALL, rings ? 0 : 2, 0], zero(n ? n.title || n.appName : \"\", 100), [0, 0], zero(\"\"), [0]));",
+      "}",
+      "",
+      "function onNotification(n) {",
+      "  if (!ready) return;",
+      "  if (n.kind === \"call\") { ringing = n.id; call(n, true); return; }",
+      "  let b = [3].concat(le32(n.id), [NOTE_NORMAL, NOTE_SHOW], zero(n.app, 100), zero(n.title || n.appName, 100), zero(n.text, NOTE_TEXT), zero(n.appName, 100), [0]);",
+      "  if (noteVersion >= 5) b.push(0); // 1 would be silent.",
+      "  if (notePictures) b.push(0);",
+      "  if (noteKey) b = b.concat(zero(String(n.id)));",
+      "  send(NOTIFY, b);",
+      "}",
+      "",
+      "function onNotificationGone(id) {",
+      "  if (!ready) return;",
+      "  if (id === ringing) { ringing = null; call(null, false); return; }",
+      "  send(NOTIFY, [3].concat(le32(id), [NOTE_NORMAL, NOTE_REMOVE, 0, 0, 0, 0, 0]));",
       "}",
       "",
       "// ---- what arrives ----",
@@ -1136,7 +1192,7 @@
         {
          "on": "notify",
          "at": "read",
-         "hex": "03070004000F00000000000404001500001D0001290001820000"
+         "hex": "03070004001200000000000405001500001D00011E0001290001820000"
         },
         {
          "expect": "write",
@@ -1146,7 +1202,12 @@
         {
          "expect": "write",
          "at": "write",
-         "hex": "030F00050001000000290027BF9FD3A913EAB055E5B8C88CC6C631"
+         "hex": "030F000500010000001E003EBA002AE07F5F73471795003082BF9F"
+        },
+        {
+         "expect": "write",
+         "at": "write",
+         "hex": "030F000600010000002900D23C1312F1999968C8D7D794AE283DAE"
         },
         {
          "expect": "timer",
@@ -1155,12 +1216,22 @@
         {
          "on": "notify",
          "at": "read",
-         "hex": "030F000500150000002900455794F7E39C065B6937E5C4EEB70D3DF72D659D3CAE2591A1AEA4C43D4B8F03"
+         "hex": "030F000500090000001E003127B19B09257957B4EF62430775B318024816E07631518DCAD2EC4C4C92CD88"
         },
         {
          "expect": "write",
          "at": "read",
          "hex": "0400050100"
+        },
+        {
+         "on": "notify",
+         "at": "read",
+         "hex": "030F0006001500000029009AE9351773A1AC8E5155573F2FDC4D39362C06DC250C7A5EB7F4FE28C19BDC4E"
+        },
+        {
+         "expect": "write",
+         "at": "read",
+         "hex": "0400060100"
         },
         {
          "expect": "read",
@@ -1752,7 +1823,7 @@
         {
          "expect": "write",
          "at": "write",
-         "hex": "030F000600010000002900D23C1312F1999968C8D7D794AE283DAE"
+         "hex": "030F000700010000002900F93BC6A0B42C3E120608AA07A166432E"
         },
         {
          "expect": "synced"
@@ -1760,12 +1831,12 @@
         {
          "on": "notify",
          "at": "read",
-         "hex": "030F0006001500000029009AE9351773A1AC8E5155573F2FDC4D39362C06DC250C7A5EB7F4FE28C19BDC4E"
+         "hex": "030F0007001500000029005317A26C4D1B5C113823B626D48F035AF13E8FB8804EF69BD66B65C333AC2C9C"
         },
         {
          "expect": "write",
          "at": "read",
-         "hex": "0400060100"
+         "hex": "0400070100"
         },
         {
          "expect": "battery",
@@ -1781,7 +1852,7 @@
         {
          "expect": "write",
          "at": "write",
-         "hex": "030F000700020000001D00CEA47764CBB0805060224EB402483602"
+         "hex": "030F000800020000001D005A406BDD8B16189DFCAC0151512EC823"
         },
         {
          "expect": "timer",
@@ -1790,12 +1861,12 @@
         {
          "on": "notify",
          "at": "read",
-         "hex": "030F000700020000001D00D0C41E530BD448292EB5CC150571E3AB"
+         "hex": "030F000800020000001D00780FADF413CD89E5A59CE59A85C0D355"
         },
         {
          "expect": "write",
          "at": "read",
-         "hex": "0400070100"
+         "hex": "0400080100"
         },
         {
          "on": "notify",
@@ -1811,28 +1882,6 @@
          "on": "notify",
          "at": "heart",
          "hex": "00FF"
-        },
-        {
-         "on": "timer"
-        },
-        {
-         "expect": "write",
-         "at": "write",
-         "hex": "030F000800020000001D00D717F7D22832DB1B3AA3C0B6B13CB52A"
-        },
-        {
-         "expect": "timer",
-         "ms": 10000
-        },
-        {
-         "on": "notify",
-         "at": "read",
-         "hex": "030F000800020000001D00780FADF413CD89E5A59CE59A85C0D355"
-        },
-        {
-         "expect": "write",
-         "at": "read",
-         "hex": "0400080100"
         },
         {
          "on": "timer"
@@ -1857,13 +1906,16 @@
          "hex": "0400090100"
         },
         {
-         "on": "wanted",
-         "text": ""
+         "on": "timer"
         },
         {
          "expect": "write",
          "at": "write",
-         "hex": "030F000A00020000001D00CFE8835B568F59F57C61C6341655FEBF"
+         "hex": "030F000A00020000001D0056081BCDDC919081BF7D43E442CCB977"
+        },
+        {
+         "expect": "timer",
+         "ms": 10000
         },
         {
          "on": "notify",
@@ -1874,6 +1926,396 @@
          "expect": "write",
          "at": "read",
          "hex": "04000A0100"
+        },
+        {
+         "on": "wanted",
+         "text": ""
+        },
+        {
+         "expect": "write",
+         "at": "write",
+         "hex": "030F000B00020000001D0066D59B511A2BB60AEC6DA87E76F4A6D5"
+        },
+        {
+         "on": "notify",
+         "at": "read",
+         "hex": "030F000B00020000001D009BC9D0101A64FC7BD2DC8834E7D16772"
+        },
+        {
+         "expect": "write",
+         "at": "read",
+         "hex": "04000B0100"
+        }
+       ]
+      },
+      {
+       "name": "Shows a message and a call",
+       "remembered": {
+        "authKey": "0123456789abcdef0123456789abcdef",
+        "private": "0102030405060708090a0b0c0d0e0f101112131415161718",
+        "public": "a1e4ad02c2a44ea24152962c140ea063c69b2e5c07000000cd5073a06d67b78a3bc5f519ab85fb9cf5855dc801000000"
+       },
+       "steps": [
+        {
+         "on": "connect"
+        },
+        {
+         "expect": "subscribe",
+         "at": "read"
+        },
+        {
+         "expect": "subscribe",
+         "at": "fetch"
+        },
+        {
+         "expect": "subscribe",
+         "at": "data"
+        },
+        {
+         "expect": "subscribe",
+         "at": "heart"
+        },
+        {
+         "expect": "write",
+         "at": "write",
+         "hex": "030100010034000000820004020002A1E4AD02C2A44EA241"
+        },
+        {
+         "expect": "write",
+         "at": "write",
+         "hex": "030000010152962C140EA063C69B2E5C07000000CD5073A0"
+        },
+        {
+         "expect": "write",
+         "at": "write",
+         "hex": "03000001026D67B78A3BC5F519AB85FB9CF5855DC8010000"
+        },
+        {
+         "expect": "write",
+         "at": "write",
+         "hex": "030600010300"
+        },
+        {
+         "expect": "timer",
+         "ms": 10000
+        },
+        {
+         "on": "notify",
+         "at": "read",
+         "hex": "0307000100430000008200100401A0A1A2A3A4A5A6A7A8A9AAABACADAEAF513942445C51F2684CA6E07624BA1DCE2A7AE7CF070000001FBF83A97A3655C1A6D75249275F67B59D32543E01000000"
+        },
+        {
+         "expect": "write",
+         "at": "read",
+         "hex": "0400010100"
+        },
+        {
+         "expect": "timer",
+         "ms": 100
+        },
+        {
+         "on": "timer"
+        },
+        {
+         "expect": "timer",
+         "ms": 100
+        },
+        {
+         "on": "timer"
+        },
+        {
+         "expect": "timer",
+         "ms": 100
+        },
+        {
+         "on": "timer"
+        },
+        {
+         "expect": "timer",
+         "ms": 100
+        },
+        {
+         "on": "timer"
+        },
+        {
+         "expect": "timer",
+         "ms": 100
+        },
+        {
+         "on": "timer"
+        },
+        {
+         "expect": "timer",
+         "ms": 100
+        },
+        {
+         "on": "timer"
+        },
+        {
+         "expect": "timer",
+         "ms": 100
+        },
+        {
+         "on": "timer"
+        },
+        {
+         "expect": "timer",
+         "ms": 100
+        },
+        {
+         "on": "timer"
+        },
+        {
+         "expect": "timer",
+         "ms": 100
+        },
+        {
+         "on": "timer"
+        },
+        {
+         "expect": "timer",
+         "ms": 100
+        },
+        {
+         "on": "timer"
+        },
+        {
+         "expect": "timer",
+         "ms": 100
+        },
+        {
+         "on": "timer"
+        },
+        {
+         "expect": "timer",
+         "ms": 100
+        },
+        {
+         "on": "timer"
+        },
+        {
+         "expect": "timer",
+         "ms": 100
+        },
+        {
+         "on": "timer"
+        },
+        {
+         "expect": "timer",
+         "ms": 100
+        },
+        {
+         "on": "timer"
+        },
+        {
+         "expect": "timer",
+         "ms": 100
+        },
+        {
+         "on": "timer"
+        },
+        {
+         "expect": "timer",
+         "ms": 100
+        },
+        {
+         "on": "timer"
+        },
+        {
+         "expect": "timer",
+         "ms": 100
+        },
+        {
+         "on": "timer"
+        },
+        {
+         "expect": "timer",
+         "ms": 100
+        },
+        {
+         "on": "timer"
+        },
+        {
+         "expect": "timer",
+         "ms": 100
+        },
+        {
+         "on": "timer"
+        },
+        {
+         "expect": "write",
+         "at": "write",
+         "hex": "030100020021000000820005ECE158FF91C99FCF1B779467"
+        },
+        {
+         "expect": "write",
+         "at": "write",
+         "hex": "030000020170D3A8F94AAC541F1004FAE102128CD070D8F8"
+        },
+        {
+         "expect": "write",
+         "at": "write",
+         "hex": "030600020276"
+        },
+        {
+         "expect": "timer",
+         "ms": 10000
+        },
+        {
+         "on": "notify",
+         "at": "read",
+         "hex": "0307000200030000008200100501"
+        },
+        {
+         "expect": "write",
+         "at": "read",
+         "hex": "0400020100"
+        },
+        {
+         "expect": "write",
+         "at": "time",
+         "hex": "EA07010100000104000800"
+        },
+        {
+         "expect": "write",
+         "at": "write",
+         "hex": "030700030001000000150001"
+        },
+        {
+         "expect": "write",
+         "at": "write",
+         "hex": "030700040001000000000003"
+        },
+        {
+         "on": "notify",
+         "at": "read",
+         "hex": "030700030003000000150002F400"
+        },
+        {
+         "expect": "write",
+         "at": "read",
+         "hex": "0400030100"
+        },
+        {
+         "on": "notify",
+         "at": "read",
+         "hex": "03070004001200000000000405001500001D00011E0001290001820000"
+        },
+        {
+         "expect": "write",
+         "at": "read",
+         "hex": "0400040100"
+        },
+        {
+         "expect": "write",
+         "at": "write",
+         "hex": "030F000500010000001E003EBA002AE07F5F73471795003082BF9F"
+        },
+        {
+         "expect": "write",
+         "at": "write",
+         "hex": "030F000600010000002900D23C1312F1999968C8D7D794AE283DAE"
+        },
+        {
+         "expect": "timer",
+         "ms": 3000
+        },
+        {
+         "on": "notify",
+         "at": "read",
+         "hex": "030F000500090000001E003127B19B09257957B4EF62430775B318024816E07631518DCAD2EC4C4C92CD88"
+        },
+        {
+         "expect": "write",
+         "at": "read",
+         "hex": "0400050100"
+        },
+        {
+         "on": "notify",
+         "at": "read",
+         "hex": "030F0006001500000029009AE9351773A1AC8E5155573F2FDC4D39362C06DC250C7A5EB7F4FE28C19BDC4E"
+        },
+        {
+         "expect": "write",
+         "at": "read",
+         "hex": "0400060100"
+        },
+        {
+         "expect": "read",
+         "at": "name"
+        },
+        {
+         "on": "read",
+         "at": "name",
+         "hex": "416D617A66697420416374697665204D6178"
+        },
+        {
+         "expect": "read",
+         "at": "software"
+        },
+        {
+         "on": "read",
+         "at": "software",
+         "hex": "332E31382E352E31"
+        },
+        {
+         "expect": "ready",
+         "text": "Amazfit Active Max"
+        },
+        {
+         "on": "timer"
+        },
+        {
+         "on": "notification",
+         "data": {
+          "id": 4,
+          "app": "com.whatsapp",
+          "appName": "WhatsApp",
+          "title": "Ana",
+          "text": "Hola",
+          "kind": "message",
+          "time": 1767225600
+         }
+        },
+        {
+         "expect": "write",
+         "at": "write",
+         "hex": "030F0007002B0000001E0065F33A229F4429B6BEC3B9F9695CA0415A0671B21A1D0CAFD1834BAED8377D0E3929F25259C41613D47D762997BC839B25BE2D3DDAE7B748F0A31C94B17220BC"
+        },
+        {
+         "on": "notificationGone",
+         "value": 4.0
+        },
+        {
+         "expect": "write",
+         "at": "write",
+         "hex": "030F0008000C0000001E00B144F19CAF859055039BF73631958A3AA7EFC2F1BA55F36C44EEBA6350A53796"
+        },
+        {
+         "on": "notification",
+         "data": {
+          "id": 5,
+          "app": "com.android.dialer",
+          "appName": "Phone",
+          "title": "Ana",
+          "text": "Incoming call",
+          "kind": "call",
+          "time": 1767225600
+         }
+        },
+        {
+         "expect": "write",
+         "at": "write",
+         "hex": "030F000900100000001E0069B687002D00091DF43DE8E8C03A47AB67954E818474E82C39294F96C0C684F1"
+        },
+        {
+         "on": "notificationGone",
+         "value": 5.0
+        },
+        {
+         "expect": "write",
+         "at": "write",
+         "hex": "030F000A000D0000001E00E55E16A909A805DB4DEB82EA98E8A7F3D74698C06561790F140858C21089FB07"
         }
        ]
       },
@@ -2156,6 +2598,16 @@
       "KinAttic syncs when it connects, after each workout and with **Sync now**. What was copied is marked on the watch as",
       "saved, as Gadgetbridge does.",
       "",
+      "## Phone notifications",
+      "",
+      "KinAttic can show your phone's notifications on the watch: messages (WhatsApp and others), e-mails and calls.",
+      "",
+      "1. On the watch's page in KinAttic, turn on **Show phone notifications** in the card **Phone notifications**.",
+      "2. Tap **Allow notification access** and turn KinAttic on in Android's list. If Android says the setting is restricted (it does for apps installed from a file), open Android settings › Apps › KinAttic, tap ⋮ at the top right, choose **Allow restricted settings**, and try again.",
+      "3. Apps show up in the card after their first notification. Tap the ones you want; with **All**, every app's notifications go to the watch.",
+      "",
+      "While this is on, the watch stays connected, also with KinAttic closed, so that notifications arrive right away. What you silenced on the phone stays silent. A call rings on the watch until you answer it or it ends. Answering, declining or replying from the watch doesn't work yet, and the watch shows a general icon instead of the app's. Not yet tried on a real watch.",
+      "",
       "## Good to know",
       "",
       "- **Live heart rate** counts like a chest strap: it is recorded with the workout and used for zones and calories. If you",
@@ -2169,7 +2621,7 @@
       "  app's sleep score is not available.",
       "- **Firmware updates** still come through the Zepp app. Allow it again for an update, without removing the watch there,",
       "  then take the permission away again.",
-      "- **Notifications**, weather and watch faces are not sent to the watch.",
+      "- Weather and watch faces are not sent to the watch.",
       "- **Balance 2 and newer firmware:** Gadgetbridge reports that a Balance 2 with firmware 3.30.2.1 or newer sometimes only",
       "  connects over classic Bluetooth, which plugins can't use. If yours doesn't connect, send the connection log.",
       "- **Copy connection log** at the bottom of the page helps to find out why something doesn't work.",
@@ -2212,6 +2664,16 @@
       "dauern. Danach synchronisiert KinAttic beim Verbinden, nach jedem Training und mit **Jetzt synchronisieren**. Was",
       "kopiert wurde, ist auf der Uhr als gespeichert markiert, wie bei Gadgetbridge.",
       "",
+      "## Benachrichtigungen des Handys",
+      "",
+      "KinAttic kann die Benachrichtigungen des Handys auf der Uhr zeigen: Nachrichten (WhatsApp und andere), E-Mails und Anrufe.",
+      "",
+      "1. Schalte auf der Seite der Uhr in KinAttic in der Karte **Benachrichtigungen des Handys** den Schalter **Benachrichtigungen des Handys zeigen** ein.",
+      "2. Tippe auf **Benachrichtigungszugriff erlauben** und schalte KinAttic in der Liste von Android ein. Sagt Android, dass die Einstellung eingeschränkt ist (so bei Apps, die aus einer Datei installiert wurden), öffne Android-Einstellungen › Apps › KinAttic, tippe oben rechts auf ⋮, wähle **Eingeschränkte Einstellungen zulassen** und versuche es noch einmal.",
+      "3. Apps erscheinen in der Karte nach ihrer ersten Benachrichtigung. Tippe die an, die du willst; mit **Alle** kommen die Benachrichtigungen aller Apps an.",
+      "",
+      "Solange das an ist, bleibt die Uhr verbunden, auch wenn KinAttic geschlossen ist, damit Benachrichtigungen sofort ankommen. Was du auf dem Handy stumm geschaltet hast, bleibt stumm. Ein Anruf klingelt auf der Uhr, bis du ihn annimmst oder er endet. Annehmen, ablehnen oder antworten an der Uhr geht noch nicht, und die Uhr zeigt ein allgemeines Symbol statt dem der App. Noch nicht an einer echten Uhr ausprobiert.",
+      "",
       "## Gut zu wissen",
       "",
       "- **Live-Herzfrequenz** zählt wie ein Brustgurt: Sie wird mit dem Training aufgezeichnet und für Zonen und Kalorien",
@@ -2225,7 +2687,7 @@
       "  Der Schlafwert der Zepp-App ist nicht verfügbar.",
       "- **Firmware-Updates** kommen weiter über die Zepp-App. Gib ihr für ein Update die Berechtigung zurück, ohne die Uhr",
       "  dort zu entfernen, und nimm sie danach wieder weg.",
-      "- **Benachrichtigungen**, Wetter und Zifferblätter werden nicht an die Uhr geschickt.",
+      "- Wetter und Zifferblätter werden nicht an die Uhr geschickt.",
       "- **Balance 2 und neue Firmware:** Laut Gadgetbridge verbindet sich eine Balance 2 mit Firmware 3.30.2.1 oder neuer",
       "  manchmal nur über klassisches Bluetooth, das Plugins nicht nutzen können. Verbindet sich deine nicht, schick das Verbindungsprotokoll.",
       "- **Verbindungsprotokoll kopieren** unten auf der Seite hilft herauszufinden, warum etwas nicht klappt.",
@@ -2269,6 +2731,16 @@
       "minutos. Después, KinAttic sincroniza al conectarse, después de cada entrenamiento y con **Sincronizar ahora**. Lo que",
       "se copió queda marcado en el reloj como guardado, como hace Gadgetbridge.",
       "",
+      "## Notificaciones del teléfono",
+      "",
+      "KinAttic puede mostrar las notificaciones del teléfono en el reloj: mensajes (WhatsApp y otros), correos y llamadas.",
+      "",
+      "1. En la página del reloj en KinAttic, activa **Mostrar notificaciones del teléfono** en la tarjeta **Notificaciones del teléfono**.",
+      "2. Toca **Permitir acceso a las notificaciones** y activa KinAttic en la lista de Android. Si Android dice que el ajuste está restringido (lo hace con las apps instaladas desde un archivo), abre Ajustes de Android › Apps › KinAttic, toca ⋮ arriba a la derecha, elige **Permitir ajustes restringidos** y vuelve a intentarlo.",
+      "3. Las apps aparecen en la tarjeta después de su primera notificación. Toca las que quieras; con **Todo**, le llegan las notificaciones de todas las apps.",
+      "",
+      "Mientras esto está activo, el reloj sigue conectado, también con KinAttic cerrada, para que las notificaciones lleguen enseguida. Lo que silenciaste en el teléfono sigue en silencio. Una llamada suena en el reloj hasta que la contestas o termina. Contestar, rechazar o responder desde el reloj aún no funciona, y el reloj muestra un ícono general en vez del de la app. Aún no se probó en un reloj real.",
+      "",
       "## Bueno saber",
       "",
       "- La **frecuencia cardiaca en vivo** cuenta como la de una banda de pecho: se registra con el entrenamiento y se usa",
@@ -2282,7 +2754,7 @@
       "  Gadgetbridge. La puntuación de sueño de la app Zepp no está disponible.",
       "- Las **actualizaciones del reloj** siguen llegando por la app Zepp. Vuelve a darle el permiso para una actualización,",
       "  sin quitar el reloj ahí, y luego quítaselo otra vez.",
-      "- Las **notificaciones**, el clima y las esferas no se envían al reloj.",
+      "- El clima y las esferas no se envían al reloj.",
       "- **Balance 2 y firmware nuevo:** Gadgetbridge cuenta que un Balance 2 con firmware 3.30.2.1 o más nuevo a veces solo",
       "  se conecta por Bluetooth clásico, que los plugins no pueden usar. Si el tuyo no se conecta, envía el registro de conexión.",
       "- **Copiar registro de conexión**, al final de la página, ayuda a encontrar por qué algo no funciona.",
@@ -2295,7 +2767,7 @@
  },
  "translations": {
   "es-419": {
-   "Live heart rate for every workout, and the steps, heart rate, sleep, stress, blood oxygen and workouts with their GPS routes, straight from an Amazfit watch with Zepp OS over Bluetooth. Needs the watch's auth key from your Zepp account once.": "Frecuencia cardiaca en vivo para cada entrenamiento, y pasos, frecuencia cardiaca, sueño, estrés, oxígeno en sangre y entrenamientos con sus rutas GPS, directo por Bluetooth desde un reloj Amazfit con Zepp OS. Necesita una vez la clave de autenticación del reloj de tu cuenta Zepp.",
+   "Live heart rate for every workout, and the steps, heart rate, sleep, stress, blood oxygen and workouts with their GPS routes, straight from an Amazfit watch with Zepp OS over Bluetooth. Needs the watch's auth key from your Zepp account once. It can also show your phone's notifications (messages, e-mails, calls).": "Frecuencia cardiaca en vivo para cada entrenamiento, y pasos, frecuencia cardiaca, sueño, estrés, oxígeno en sangre y entrenamientos con sus rutas GPS, directo por Bluetooth desde un reloj Amazfit con Zepp OS. Necesita una vez la clave de autenticación del reloj de tu cuenta Zepp. También puede mostrar las notificaciones del teléfono (mensajes, correos, llamadas).",
    "Amazfit watch": "Reloj Amazfit",
    "Amazfit Active Max": "Amazfit Active Max",
    "Amazfit Balance 2 and Balance 2 XT": "Amazfit Balance 2 y Balance 2 XT",
@@ -2347,7 +2819,7 @@
    "Soccer": "Fútbol"
   },
   "de": {
-   "Live heart rate for every workout, and the steps, heart rate, sleep, stress, blood oxygen and workouts with their GPS routes, straight from an Amazfit watch with Zepp OS over Bluetooth. Needs the watch's auth key from your Zepp account once.": "Live-Herzfrequenz für jedes Training, dazu Schritte, Herzfrequenz, Schlaf, Stress, Blutsauerstoff und Trainings mit ihren GPS-Routen, direkt per Bluetooth von einer Amazfit-Uhr mit Zepp OS. Braucht einmal den Authentifizierungsschlüssel der Uhr aus deinem Zepp-Konto.",
+   "Live heart rate for every workout, and the steps, heart rate, sleep, stress, blood oxygen and workouts with their GPS routes, straight from an Amazfit watch with Zepp OS over Bluetooth. Needs the watch's auth key from your Zepp account once. It can also show your phone's notifications (messages, e-mails, calls).": "Live-Herzfrequenz für jedes Training, dazu Schritte, Herzfrequenz, Schlaf, Stress, Blutsauerstoff und Trainings mit ihren GPS-Routen, direkt per Bluetooth von einer Amazfit-Uhr mit Zepp OS. Braucht einmal den Authentifizierungsschlüssel der Uhr aus deinem Zepp-Konto. Auf Wunsch zeigt sie auch die Benachrichtigungen des Handys (Nachrichten, E-Mails, Anrufe).",
    "Amazfit watch": "Amazfit-Uhr",
    "Amazfit Active Max": "Amazfit Active Max",
    "Amazfit Balance 2 and Balance 2 XT": "Amazfit Balance 2 und Balance 2 XT",

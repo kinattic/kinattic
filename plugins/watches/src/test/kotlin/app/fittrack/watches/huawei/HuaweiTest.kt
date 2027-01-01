@@ -4,6 +4,7 @@ package app.fittrack.watches.huawei
 import app.fittrack.plugin.ActivityType
 import app.fittrack.plugin.Metric
 import app.fittrack.pluginkit.ConnectedDevice
+import app.fittrack.pluginkit.PhoneNotification
 import app.fittrack.plugin.SampleRecord
 import app.fittrack.plugin.SessionRecord
 import app.fittrack.shared.health.HealthImport
@@ -49,6 +50,46 @@ class HuaweiTest {
             assertNotNull(meet(again, memory).ready)
             assertEquals(0, again.bondings)
         }
+    }
+
+    @Test fun `shows the phone's notifications`() {
+        val band = FakeBand()
+        val phone = meet(band)
+        assertTrue(band.notesOn)
+        phone.notification(PhoneNotification(3, "com.whatsapp", "WhatsApp", "Ana", "Hola", "message", t0))
+        val n = band.notes.single()
+        assertEquals(1, n.int(1))
+        assertEquals(0x7F, n.int(2))
+        assertEquals("com.whatsapp", n.text(0x11))
+        val texts = n.list(0x84)!!.list(0x8C)!!.lists(0x8D)
+        assertEquals(listOf(3, 2, 1), texts.map { it.int(0x0E) })
+        assertEquals(listOf("Ana", null, "Hola"), texts.map { it.text(0x10) })
+        assertEquals(listOf(2, 2, 2), texts.map { it.int(0x0F) })
+        // Only a call is taken away again: the band keeps the others until they are read.
+        phone.notificationGone(3)
+        assertEquals(1, band.notes.size)
+    }
+
+    @Test fun `long texts are cut to what the band shows`() {
+        val band = FakeBand().also { it.noteLength = 100 }
+        val phone = meet(band)
+        phone.notification(PhoneNotification(1, "com.google.android.gm", "Gmail", "", "y".repeat(300), "email", t0))
+        val n = band.notes.single()
+        assertEquals(0x0F, n.int(2))
+        val texts = n.list(0x84)!!.list(0x8C)!!.lists(0x8D)
+        assertEquals("Gmail", texts[0].text(0x10))
+        assertEquals("y".repeat(87) + "...", texts[2].text(0x10))
+    }
+
+    @Test fun `a call rings until it is answered`() {
+        val band = FakeBand()
+        val phone = meet(band)
+        phone.notification(PhoneNotification(5, "com.android.dialer", "Phone", "Ana", "Incoming call", "call", t0))
+        assertEquals(1, band.notes[0].int(2))
+        assertNull(band.notes[0].text(0x11))
+        assertEquals("Ana", band.notes[0].list(0x84)!!.list(0x8C)!!.lists(0x8D).single().text(0x10))
+        phone.notificationGone(5)
+        assertEquals(0x0C, band.notes[1].int(2))
     }
 
     /** The key as the band plugin that was part of the app saved it. */

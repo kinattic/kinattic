@@ -129,7 +129,7 @@
       "id": "language-de",
       "version": 106,
       "file": "packs/language-de.json",
-      "sha256": "50ad3b8ffe43672adc2408c237c311bc937d116b5db7e25e1446146a91adf533",
+      "sha256": "7a5afa8bea3a91112d69118909f0f9f5463d336f6d2f80d36d19e54aa62b0e50",
       "contents": {
         "languages": 1
       }
@@ -138,7 +138,7 @@
       "id": "language-es-419",
       "version": 106,
       "file": "packs/language-es-419.json",
-      "sha256": "33065a8b4488c19b42ffff1edc16f5f0d40645c0951ce958be62c21da7341667",
+      "sha256": "bb986221664e39b6e3c13968efe0345c304a41980f1cdd25ff555260b4bd59d7",
       "contents": {
         "languages": 1
       }

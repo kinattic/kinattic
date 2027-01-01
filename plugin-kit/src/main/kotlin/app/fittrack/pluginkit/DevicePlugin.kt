@@ -72,6 +72,9 @@ class DevicePlugin(val pack: ContentPack, val spec: DeviceSpec) : InstalledDevic
     val characteristics: Map<String, Pair<UUID, UUID>> = spec.code?.classic?.let { mapOf(SOCKET to (uuid(it) to uuid(it))) }
         ?: spec.code?.characteristics.orEmpty().mapValues { (_, c) -> uuid(c.service) to uuid(c.characteristic) }
 
+    /** Whether it shows the phone's notifications, see [CodeSpec.notifications]. */
+    val notifications: Boolean = spec.code?.notifications == true
+
     /** The service of the serial port of a band or watch that talks over classic Bluetooth, see [CodeSpec.classic]. */
     val classic: UUID? = spec.code?.classic?.let(::uuid)
 
@@ -150,6 +153,10 @@ class DevicePlugin(val pack: ContentPack, val spec: DeviceSpec) : InstalledDevic
             require(spec.api >= PluginSections.API_CLASSIC) { "classic needs \"api\": ${PluginSections.API_CLASSIC}" }
             require(isWatch) { "classic Bluetooth is for a band or watch (\"watch\")" }
             require(spec.code!!.characteristics.isEmpty() && spec.code!!.mtu == null) { "a device with \"classic\" has no \"characteristics\" or \"mtu\": its code uses \"$SOCKET\"" }
+        }
+        if (spec.code?.notifications == true) {
+            require(spec.api >= PluginSections.API_NOTIFICATIONS) { "notifications need \"api\": ${PluginSections.API_NOTIFICATIONS}" }
+            require(isWatch) { "only a band or watch (\"watch\") shows the phone's notifications" }
         }
         if (spec.api >= PluginSections.API_EVENTS) require(spec.code?.controls.isNullOrEmpty()) { "from \"api\": ${PluginSections.API_EVENTS} a controller names its \"buttons\" and the sports choose what they do: leave out \"controls\"" }
         if (buttons.isNotEmpty()) {

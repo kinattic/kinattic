@@ -3,6 +3,7 @@ package app.fittrack.watches.zepp
 
 import app.fittrack.plugin.ActivityType
 import app.fittrack.plugin.Metric
+import app.fittrack.pluginkit.PhoneNotification
 import app.fittrack.shared.health.SleepStage
 import app.fittrack.shared.health.WatchStore
 import app.fittrack.watches.Files
@@ -54,6 +55,42 @@ class ZeppTest {
         assertTrue(again.loggedIn)
         assertEquals(0, next.asked.size)
         assertNotNull(next.ready)
+    }
+
+    @Test fun `shows the phone's notifications and takes them away`() {
+        val watch = FakeZepp()
+        val phone = pair(watch)
+        assertTrue(phone.log.toString(), phone.log.any { it.contains("notifications: version 5, pictures, keys") })
+        phone.notification(PhoneNotification(7, "com.whatsapp", "WhatsApp", "Ana", "Hola, ¿vienes?", "message", T0))
+        val shown = watch.notifications.single()
+        val texts = "com.whatsapp\u0000Ana\u0000Hola, ¿vienes?\u0000WhatsApp\u0000".toByteArray()
+        assertEquals(
+            (byteArrayOf(3, 7, 0, 0, 0, 0xFA.toByte(), 0) + texts + byteArrayOf(0, 0, 0) + "7\u0000".toByteArray()).toList(),
+            shown.toList(),
+        )
+        phone.notificationGone(7)
+        assertEquals(listOf<Byte>(3, 7, 0, 0, 0, 0xFA.toByte(), 2, 0, 0, 0, 0, 0), watch.notifications[1].toList())
+        // All of it went encrypted, in order.
+        assertEquals(emptyList<String>(), watch.rejected)
+    }
+
+    @Test fun `a call rings on the wrist until it is answered`() {
+        val watch = FakeZepp()
+        val phone = pair(watch)
+        phone.notification(PhoneNotification(9, "com.android.dialer", "Phone", "Ana", "Incoming call", "call", T0))
+        assertEquals((byteArrayOf(3, 0, 0, 0, 0, 3, 0, 0) + "Ana\u0000".toByteArray() + byteArrayOf(0, 0, 0, 0)).toList(), watch.notifications[0].toList())
+        phone.notificationGone(9)
+        assertEquals(listOf<Byte>(3, 0, 0, 0, 0, 3, 2, 0, 0, 0, 0, 0, 0), watch.notifications[1].toList())
+    }
+
+    @Test fun `long texts are cut and an older watch gets fewer fields`() {
+        val watch = FakeZepp(notifyCapabilities = byteArrayOf(2, 4, 0x64, 0, 1, 1, 2, 0, 1, 2))
+        val phone = pair(watch)
+        phone.notification(PhoneNotification(1, "com.google.android.gm", "Gmail", "", "x".repeat(900), "email", T0))
+        val b = watch.notifications.single()
+        // No title: the app's name takes its place. The text ends in "…" after 511 letters. Then no silent, picture or key field.
+        val expected = byteArrayOf(3, 1, 0, 0, 0, 0xFA.toByte(), 0) + "com.google.android.gm\u0000Gmail\u0000".toByteArray() + ("x".repeat(511) + "…\u0000").toByteArray() + "Gmail\u0000".toByteArray() + byteArrayOf(0)
+        assertEquals(expected.toList(), b.toList())
     }
 
     @Test fun `a key the watch does not know is refused`() {

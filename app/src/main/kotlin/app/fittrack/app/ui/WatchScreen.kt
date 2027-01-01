@@ -21,6 +21,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -43,9 +44,11 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.fittrack.app.FitTrackApp
 import app.fittrack.app.plugins.NearbyWatch
+import app.fittrack.app.plugins.PhoneNotifications
 import app.fittrack.app.plugins.Watch
 import app.fittrack.app.plugins.WatchState
 import app.fittrack.insights.Records
@@ -66,6 +69,9 @@ import app.fittrack.ui.WorkoutPage
 import app.fittrack.ui.bandWorkoutDetails
 import app.fittrack.ui.BandWorkoutsCard
 import app.fittrack.ui.BarProgress
+import app.fittrack.ui.ChipRows
+import app.fittrack.ui.SettingNote
+import app.fittrack.ui.SettingToggle
 import app.fittrack.ui.ColorPair
 import app.fittrack.ui.EyebrowStyle
 import app.fittrack.ui.FitAccents
@@ -154,6 +160,7 @@ internal fun WatchScreen(app: FitTrackApp, plugin: InstalledPlugin, watch: Watch
                 } else {
                     card("status") { StatusCard(state, onSync = watch::syncNow, onRetry = { withBluetooth(watch::retry) }) }
                     card("live", tr("Live")) { LiveCard(state) }
+                    if (plugin.device?.notifications == true) card("notifications", tr("Phone notifications")) { NotificationsCard(watch) }
                     card("settings", tr("Settings")) { SettingsCard(app, plugin) { confirmForget = true } }
                 }
                 if (days.isNotEmpty()) section("days", tr("Days")) {
@@ -310,6 +317,36 @@ private fun PairCard(plugin: InstalledPlugin, spec: WatchSpec, searching: Boolea
             )
         }
         plugin.device?.spec?.models?.takeIf { it.isNotEmpty() }?.let { models -> Text(tr("Made for: {0}", models.joinToString { plugin.pack.text(it) }), style = MaterialTheme.typography.bodySmall) }
+    }
+}
+
+/** Whether it shows the phone's notifications, of which apps, and Android's permission for it. */
+@Composable
+private fun NotificationsCard(watch: Watch) {
+    val context = LocalContext.current
+    val n by watch.notify.collectAsStateWithLifecycle()
+    // The person gives the access in Android's settings and comes back.
+    var allowed by remember { mutableStateOf(PhoneNotifications.allowed(context)) }
+    LifecycleResumeEffect(Unit) { allowed = PhoneNotifications.allowed(context); onPauseOrDispose { } }
+    FitCard {
+        Text(tr("Phone notifications"), style = MaterialTheme.typography.titleMedium)
+        SettingToggle(
+            tr("Show phone notifications"), n.on,
+            detail = tr("Messages, e-mails and calls from the apps you choose appear on it. While this is on, it stays connected, also with KinAttic closed."),
+        ) { watch.setNotify(it) }
+        if (n.on && !allowed) {
+            Text(tr("KinAttic needs Android's notification access for this."), style = MaterialTheme.typography.bodyMedium, color = FitColors.Warning)
+            Button(onClick = { runCatching { context.startActivity(PhoneNotifications.settings(context)) } }) { Text(tr("Allow notification access")) }
+            SettingNote(tr("If Android says this setting is restricted: open Android settings › Apps › KinAttic, tap ⋮ at the top right, choose Allow restricted settings, and try again."))
+        }
+        if (n.on) {
+            Text(tr("Apps"), style = MaterialTheme.typography.titleSmall)
+            if (n.apps.isEmpty()) SettingNote(tr("Apps show up here after their first notification. Until you pick some, all of them go to it."))
+            else ChipRows {
+                FilterChip(selected = n.chosen.isEmpty(), onClick = watch::notifyEveryApp, label = { Text(tr("All"), maxLines = 1) })
+                n.apps.forEach { (app, name) -> FilterChip(selected = app in n.chosen, onClick = { watch.notifyToggle(app) }, label = { Text(name, maxLines = 1) }) }
+            }
+        }
     }
 }
 

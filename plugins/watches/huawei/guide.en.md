@@ -19,6 +19,16 @@ KinAttic keeps the band connected while the app is open and during workouts. It 
 minutes), after each workout and with **Sync now**. The first sync reads up to 30 days, as far as the band still has
 them, and can take a few minutes.
 
+## Phone notifications
+
+KinAttic can show your phone's notifications on the band: messages (WhatsApp and others), e-mails and calls.
+
+1. On the band's page in KinAttic, turn on **Show phone notifications** in the card **Phone notifications**.
+2. Tap **Allow notification access** and turn KinAttic on in Android's list. If Android says the setting is restricted (it does for apps installed from a file), open Android settings › Apps › KinAttic, tap ⋮ at the top right, choose **Allow restricted settings**, and try again.
+3. Apps show up in the card after their first notification. Tap the ones you want; with **All**, every app's notifications go to the band.
+
+While this is on, the band stays connected, also with KinAttic closed, so that notifications arrive right away. What you silenced on the phone stays silent. A call rings on the band until you answer it or it ends. Other notifications stay on the band until you read them there. Answering, declining or replying from the band doesn't work yet. Notifications were not yet tried on a real band.
+
 ## Good to know
 
 - **Live heart rate** counts like a chest strap: it is recorded with the workout and used for zones and calories. If you
@@ -32,7 +42,7 @@ them, and can take a few minutes.
   band itself, then tap **Sync now** to get the value. Measuring heart rate every second doesn't measure blood oxygen.
 - **Sleep** comes as light and deep sleep. The band's finer sleep analysis needs Huawei Health and is not available
   here.
-- **Notifications** from your phone no longer reach the band; Gadgetbridge or Huawei Health did that.
+- **Notifications** from your phone only reach the band when you turn them on (see above); before, Gadgetbridge or Huawei Health did that.
 - **GPS** is never sent live. If you also start an outdoor workout on the band, its route comes with the next sync.
   Huawei Health also sends the band satellite data to find its position faster. KinAttic doesn't have it, so the first
   GPS fix on the band can take longer.

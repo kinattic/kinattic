@@ -4,6 +4,7 @@ import app.fittrack.content.ContentPack
 import app.fittrack.plugin.Metric
 import app.fittrack.pluginkit.CodeStep
 import app.fittrack.pluginkit.ConnectedDevice
+import app.fittrack.pluginkit.PhoneNotification
 import app.fittrack.pluginkit.DeviceAction
 import app.fittrack.pluginkit.DevicePlugin
 import app.fittrack.pluginkit.DeviceSession
@@ -171,6 +172,17 @@ class Phone(
 
     fun sync(sinceS: Long = 0, forMs: Long = 20_000): Phone { happen(CodeStep(on = "sync", value = sinceS.toDouble())) { session.onSync(sinceS) }; run(forMs); return this }
     fun wanted(vararg metrics: Metric) { happen(CodeStep(on = "wanted", text = metrics.joinToString { it.name })) { session.onWanted(metrics.toSet()) }; run(100) }
+    fun notification(n: PhoneNotification) {
+        val data = kotlinx.serialization.json.buildJsonObject {
+            put("id", kotlinx.serialization.json.JsonPrimitive(n.id)); put("app", kotlinx.serialization.json.JsonPrimitive(n.app))
+            put("appName", kotlinx.serialization.json.JsonPrimitive(n.appName)); put("title", kotlinx.serialization.json.JsonPrimitive(n.title))
+            put("text", kotlinx.serialization.json.JsonPrimitive(n.text)); put("kind", kotlinx.serialization.json.JsonPrimitive(n.kind))
+            put("time", kotlinx.serialization.json.JsonPrimitive(n.timeS))
+        }
+        happen(CodeStep(on = "notification", data = data)) { session.onNotification(n) }
+        run(100)
+    }
+    fun notificationGone(id: Int) { happen(CodeStep(on = "notificationGone", value = id.toDouble())) { session.onNotificationGone(id) }; run(100) }
     fun settings(changed: Map<String, String>) { happen(CodeStep(on = "settings")) { session.onSettings(plugin.spec.ui.numbers(changed)) }; run(100) }
 
     companion object {
