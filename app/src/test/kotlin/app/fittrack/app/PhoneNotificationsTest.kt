@@ -42,7 +42,7 @@ class PhoneNotificationsTest {
         ).forEach { (category, kind) -> assertEquals(category, kind, PhoneNotifications.kindOf(builder().setCategory(category).build())) }
     }
 
-    @Test fun `a ringing call is known also without its category, and stops being one when answered`() {
+    @Test fun `a ringing call is known also without its category, and stops ringing when answered`() {
         val screen = android.app.PendingIntent.getActivity(context, 0, android.content.Intent(), android.app.PendingIntent.FLAG_IMMUTABLE)
         // As some phones' own call screens post it: ongoing, full screen, no category.
         val ringing = builder().setContentTitle("Ana").setContentText("Incoming call").setFullScreenIntent(screen, true).build()
@@ -51,10 +51,12 @@ class PhoneNotificationsTest {
         assertFalse(PhoneNotifications.isCall(ringing, ongoing = true, fromCallApp = false, pkg = "com.example.alarm"))
         assertFalse(PhoneNotifications.isCall(builder().build(), ongoing = true, fromCallApp = true))
         assertTrue(PhoneNotifications.isCall(builder().setCategory(Notification.CATEGORY_CALL).build(), ongoing = false, fromCallApp = false))
-        // A clock on a ringing call is not an answered call; without the full screen it is.
-        val clock = builder().setCategory(Notification.CATEGORY_CALL).setUsesChronometer(true)
-        assertFalse(PhoneNotifications.ongoingCall(clock.setFullScreenIntent(screen, true).build()))
-        assertTrue(PhoneNotifications.ongoingCall(builder().setCategory(Notification.CATEGORY_CALL).setUsesChronometer(true).build()))
+        // Samsung's ringing call has a running clock and no call type: the phone's sound tells ringing from answered.
+        val clock = builder().setCategory(Notification.CATEGORY_CALL).setUsesChronometer(true).build()
+        assertFalse(PhoneNotifications.answeredCall(clock, android.media.AudioManager.MODE_RINGTONE))
+        assertFalse(PhoneNotifications.answeredCall(clock, android.media.AudioManager.MODE_NORMAL))
+        assertTrue(PhoneNotifications.answeredCall(clock, android.media.AudioManager.MODE_IN_CALL))
+        assertTrue(PhoneNotifications.answeredCall(clock, android.media.AudioManager.MODE_IN_COMMUNICATION))
     }
 
     @Test fun `without the person's permission nothing is heard`() {

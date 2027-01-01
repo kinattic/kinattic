@@ -6,6 +6,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.media.AudioManager
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
@@ -27,23 +28,51 @@ import kotlinx.coroutines.flow.asStateFlow
  * it, through [events], and is forgotten.
  */
 class PhoneNotifications : NotificationListenerService() {
-    override fun onListenerConnected() { bound.value = true }
+    private val ringing = java.util.Collections.synchronizedSet(LinkedHashSet<String>())
+    private var modeListener: Any? = null
+    /** Whether each call was last seen answered, so the log only tells changes. */
+    private val callState = java.util.concurrent.ConcurrentHashMap<String, Boolean>()
 
-    override fun onListenerDisconnected() { bound.value = false }
+    override fun onListenerConnected() {
+        bound.value = true
+        // A call that is answered on the phone stops ringing on the wrist at once, whatever its notification does.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) try {
+            val audio = getSystemService(AudioManager::class.java) ?: return
+            val l = AudioManager.OnModeChangedListener { mode -> if (inCall(mode)) synchronized(ringing) { ringing.toList().also { ringing.clear() } }.forEach { gone(it) } }
+            audio.addOnModeChangedListener(mainExecutor, l)
+            modeListener = l
+        } catch (_: Exception) { /* Then the notification's own update says it. */ }
+    }
+
+    override fun onListenerDisconnected() {
+        bound.value = false
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) (modeListener as? AudioManager.OnModeChangedListener)?.let { l ->
+            try { getSystemService(AudioManager::class.java)?.removeOnModeChangedListener(l) } catch (_: Exception) {}
+        }
+        modeListener = null
+    }
+
+    private fun soundMode(): Int = try { getSystemService(AudioManager::class.java)?.mode ?: -1 } catch (_: Exception) { -1 }
 
     override fun onNotificationPosted(sbn: StatusBarNotification) {
         try { posted(sbn) } catch (_: Exception) { /* One odd notification must not stop the others. */ }
     }
 
-    override fun onNotificationRemoved(sbn: StatusBarNotification) { gone(sbn.key) }
+    override fun onNotificationRemoved(sbn: StatusBarNotification) { ringing.remove(sbn.key); callState.remove(sbn.key); gone(sbn.key) }
 
     private fun posted(sbn: StatusBarNotification) {
         if (sbn.packageName == packageName) return
         val n = sbn.notification ?: return
         val call = isCall(n, sbn.isOngoing, sbn.packageName in callApps(), sbn.packageName)
-        // A call that was answered goes on as a call with a running clock: the watch stops ringing.
-        if (call && ongoingCall(n)) { gone(sbn.key); skipped(sbn, "answered or ongoing"); return }
-        if (n.flags and Notification.FLAG_GROUP_SUMMARY != 0) { if (call) skipped(sbn, "group summary"); return }
+        if (call) {
+            val mode = soundMode()
+            val answered = answeredCall(n, mode)
+            if (callState.put(sbn.key, answered) != answered) seen(sbn, "${if (answered) "answered" else "ringing"} (type ${n.extras?.getInt(EXTRA_CALL_TYPE, 0)}, sound $mode, full screen ${n.fullScreenIntent != null})")
+            // An answered call goes on as a call: the watch stops ringing.
+            if (answered) { ringing.remove(sbn.key); gone(sbn.key); return }
+            ringing += sbn.key
+        }
+        if (n.flags and Notification.FLAG_GROUP_SUMMARY != 0) return
         if (!call && (sbn.isOngoing || n.flags and Notification.FLAG_FOREGROUND_SERVICE != 0)) return
         // What the person made silent on the phone stays silent on the wrist; a ringing call always counts.
         val ranking = Ranking()
@@ -67,7 +96,7 @@ class PhoneNotifications : NotificationListenerService() {
     } catch (_: Exception) { emptySet() }
 
     /** Only which app and why, never what it says, for the watch's connection log. */
-    private fun skipped(sbn: StatusBarNotification, why: String) { _events.tryEmit(Event.Skipped(sbn.packageName, why)) }
+    private fun seen(sbn: StatusBarNotification, what: String) { _events.tryEmit(Event.CallSeen(sbn.packageName, what)) }
 
     private fun label(pkg: String): String = try {
         packageManager.getApplicationLabel(packageManager.getApplicationInfo(pkg, 0)).toString()
@@ -78,8 +107,8 @@ class PhoneNotifications : NotificationListenerService() {
     sealed interface Event {
         data class Shown(val notification: PhoneNotification) : Event
         data class Gone(val id: Int) : Event
-        /** A call it heard and did not pass on. */
-        data class Skipped(val app: String, val why: String) : Event
+        /** A call it heard, and whether it counts as ringing. */
+        data class CallSeen(val app: String, val what: String) : Event
     }
 
     companion object {
@@ -143,10 +172,21 @@ class PhoneNotifications : NotificationListenerService() {
 
         private val CALL_SCREEN = Regex("incallui|telecom|dialer", RegexOption.IGNORE_CASE)
 
-        /** Answered: Android 12's call type says so, or a running clock on a call that no longer opens a full screen. */
-        internal fun ongoingCall(n: Notification): Boolean = n.extras?.getInt(EXTRA_CALL_TYPE, 0).let { type ->
-            type == CALL_ONGOING || (type == 0 && n.fullScreenIntent == null && n.extras?.getBoolean(Notification.EXTRA_SHOW_CHRONOMETER) == true)
+        /**
+         * Answered: Android 12's call type says so, or, where the app doesn't give one (Samsung's call screen shows a
+         * running clock also while it rings), the phone's sound is in a call rather than ringing.
+         */
+        internal fun answeredCall(n: Notification, soundMode: Int): Boolean = when (n.extras?.getInt(EXTRA_CALL_TYPE, 0)) {
+            CALL_ONGOING -> true
+            CALL_INCOMING, CALL_SCREENING -> false
+            else -> inCall(soundMode)
         }
+
+        private const val CALL_INCOMING = 1
+        private const val CALL_SCREENING = 3
+
+        /** In a call, a video call, or one being moved to another device: not ringing. */
+        internal fun inCall(mode: Int) = mode == AudioManager.MODE_IN_CALL || mode == AudioManager.MODE_IN_COMMUNICATION || mode == 5 || mode == 6
 
         /** What the app says it is about: see [PhoneNotification.KINDS]. */
         internal fun kindOf(n: Notification): String = when (n.category) {

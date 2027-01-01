@@ -531,7 +531,7 @@ class Watch(
                 waiting.removeAll { it.second.id == e.id }
                 if (given.remove(e.id)) conversation?.takeIf { it.isReady }?.notificationGone(e.id)
             }
-            is PhoneNotifications.Event.Skipped -> log("call from ${e.app} not passed on: ${e.why}")
+            is PhoneNotifications.Event.CallSeen -> log("call from ${e.app}: ${e.what}")
         }
     }
 
